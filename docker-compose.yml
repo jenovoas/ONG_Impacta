@@ -22,7 +22,6 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
-    logging: *log-rotation
 
   redis:
     image: redis:7-alpine
@@ -38,7 +37,6 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
-    logging: *log-rotation
 
   backend:
     build:
@@ -61,7 +59,6 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
-    logging: *log-rotation
 
 networks:
   default:
