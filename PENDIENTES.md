@@ -1,6 +1,6 @@
 ---
 titulo: Pendientes priorizados de Impacta+
-updated: 2026-11-06
+updated: 2026-12-16
 tags: [impacta, pendientes, openspec]
 ---
 
@@ -29,10 +29,6 @@ Fuente: `openspec/changes/campanas-p2p-recaudacion/`.
 - [ ] Añadir y ejecutar pruebas de ownership del recibo, aislamiento de rutas P2P y reentrancia de callbacks.
 - [ ] Implementar Webpay/Flow, alta de suscripción y cobro programado solo después de definir credenciales/entorno de pruebas y el contrato operativo.
 - [ ] Completar páginas `/p2p/:slug`, QR y lista/autoservicio de suscripciones en `/portal`.
-
-## P1 — Sincronización del grafo
-
-- [ ] Reanudar la actualización incremental Graphify de los documentos operativos. El intento del 2026-11-06 omitió 47/112 fuentes y el guard de reducción conservó el grafo raíz previo (2436 nodos). No usar `--allow-partial`; revisar la copia preservada `graphify-out/2026-11-06-before-update/` y reintentar con chunks menores.
 
 ## P2 — Gobierno, privacidad y runtime Sentinel
 
@@ -86,7 +82,6 @@ Fuentes: `openspec/changes/membresias-voluntariado-eventos/` y `comunicacion-gra
 
 - Refactor de despliegue fusionado vía [PR #2](https://github.com/jenovoas/ONG_Impacta/pull/2) en `main` (`70b55a5`); cabeza `96189bf`; ramas local/remota eliminadas.
 - CI `42152556855`: backend, frontend y landing aprobaron; backend completó migraciones efímeras, unitarias y e2e. Lint/build local pasaron en los tres proyectos.
-- Graphify actualizado y etiquetado: 2436 nodos, 3723 aristas, 183 comunidades; diagnóstico en cero para nodos sin verificar, endpoints faltantes/huérfanos y bucles.
 - Revisión estática inicial de la migración RAG: crea las dos tablas, índices y FKs esperados. No se ejecutó contra una base.
 - Revisión de código P2P detectó atomicidad/idempotencia, cierre/cancelación y casos unitarios ya implementados; se corrigieron sus checkboxes OpenSpec.
 - Recibo seguro: `ReceiptsController` en `/receipts/:captureId`, ownership por organización/miembro autenticado y PDF con procedencia P2P/suscripción; build y pruebas de backend aprobados en CI.
@@ -97,6 +92,5 @@ Fuentes: `openspec/changes/membresias-voluntariado-eventos/` y `comunicacion-gra
 - Variables privadas faltantes incorporadas a `.env` en Fenix con permisos `0600`; valores no registrados en Git, salida ni handoff.
 - Jaime confirmó la desactivación de Kilo en su panel. No existe integración local en workflows del repositorio.
 - Aviso de build: chunk `LandingPage` de 913.38 kB sin comprimir; build correcto. CI del PR `42152556855` aprobó backend, frontend y landing.
-- Cierres documentales `8defc8a`, `042de6b` y regla Graphify `487f29f` publicados en `origin/main`; CI de push `42159609305` y `42159877954` aprobaron backend, frontend y landing. Avisos no bloqueantes: Node.js 20 de las acciones, transición de `ubuntu-latest` y fuentes Next.
+- Cierres documentales `8defc8a` y `042de6b` publicados en `origin/main`; CI de push `42159609305` y `42159877954` aprobaron backend, frontend y landing. Avisos no bloqueantes: Node.js 20 de las acciones, transición de `ubuntu-latest` y fuentes Next.
 - La rotación de logs de `docker-compose.yml` (`json-file`, `50m × 2` para los tres servicios) quedó publicada en `4662935`. Es configuración local de desarrollo y no se aplicó a producción.
-- Graphify: intento incremental fallido con 47/112 fuentes omitidas; el guard conservó `graphify-out/graph.json` raíz. La copia previa de la carpeta fechada quedó preservada en `graphify-out/2026-11-06-before-update/`. Caché parcial e intérprete quedan en disco, ignorados por `.gitignore`; no aceptar ni versionar salida parcial.
