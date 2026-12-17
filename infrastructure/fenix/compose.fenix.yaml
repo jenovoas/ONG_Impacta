@@ -1,0 +1,48 @@
+name: impacta
+services:
+  postgres:
+    image: postgres:16-alpine
+    env_file: /etc/impacta/postgres.env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U impacta -d impacta"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks: [impacta]
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks: [impacta]
+  backend:
+    image: impacta-backend:13535b3
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    env_file: /etc/impacta/app.env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+    networks: [impacta]
+  frontend:
+    image: impacta-frontend:13535b3
+    build:
+      context: ../..
+      dockerfile: infrastructure/fenix/Dockerfile.frontend
+    ports: ["127.0.0.1:8085:80"]
+    depends_on: [backend]
+    restart: unless-stopped
+    networks: [impacta]
+networks:
+  impacta:
+    driver: bridge
+volumes:
+  postgres_data:
