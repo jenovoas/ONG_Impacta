@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
@@ -8,6 +8,8 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { TenantContextInterceptor } from '../common/interceptors/tenant-context.interceptor';
 import { OAuthModule } from './oauth/oauth.module';
 import { DatabaseModule } from '../database/database.module';
 
@@ -46,6 +48,16 @@ import { DatabaseModule } from '../database/database.module';
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    // RolesGuard aplica RBAC y validación de pertenencia a tenant globalmente.
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+    // TenantContextInterceptor inicializa tenantContextStorage en cada request autenticado.
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TenantContextInterceptor,
     },
   ],
   controllers: [AuthController],

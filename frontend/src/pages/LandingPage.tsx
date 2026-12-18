@@ -509,8 +509,20 @@ export const LandingPage: React.FC = () => {
               <span className="font-bold text-white font-headline">Impacta+</span>
               <span>— Plataforma SaaS para ONGs y Conservación</span>
             </div>
-            <div>
-              © {new Date().getFullYear()} Impacta+. Todos los derechos reservados.
+            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-right">
+              <span>© {new Date().getFullYear()} Impacta+. Todos los derechos reservados.</span>
+              <span className="hidden sm:inline text-[#2a2a2a]">|</span>
+              <span className="inline-flex items-center gap-1.5 text-[#95ccff]/90 font-medium">
+                Operado por{' '}
+                <a
+                  href="https://pinguinoseguro.cl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white hover:text-[#00d4aa] transition-colors font-semibold"
+                >
+                  Pingüino Seguro
+                </a>
+              </span>
             </div>
           </div>
         </footer>

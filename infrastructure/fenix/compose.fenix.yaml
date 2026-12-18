@@ -1,17 +1,22 @@
 name: impacta
+
 services:
   postgres:
     image: postgres:16-alpine
-    env_file: /etc/impacta/postgres.env
+    env_file:
+      - path: /etc/impacta/postgres.env
+        required: false
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U impacta -d impacta"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-impacta} -d $${POSTGRES_DB:-impacta}"]
       interval: 10s
       timeout: 5s
       retries: 10
     restart: unless-stopped
-    networks: [impacta]
+    networks:
+      - impacta
+
   redis:
     image: redis:7-alpine
     healthcheck:
@@ -20,29 +25,58 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
-    networks: [impacta]
+    networks:
+      - impacta
+
   backend:
-    image: impacta-backend:13535b3
+    image: ${IMPACTA_BACKEND_IMAGE:-impacta-backend:latest}
     build:
       context: ../../backend
       dockerfile: Dockerfile
-    env_file: /etc/impacta/app.env
+    env_file:
+      - path: /etc/impacta/app.env
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      METRICS_TENANT: impacta
     depends_on:
-      postgres: { condition: service_healthy }
-      redis: { condition: service_healthy }
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     restart: unless-stopped
-    networks: [impacta]
+    networks:
+      - impacta
+
   frontend:
-    image: impacta-frontend:13535b3
+    image: ${IMPACTA_FRONTEND_IMAGE:-impacta-frontend:latest}
     build:
       context: ../..
       dockerfile: infrastructure/fenix/Dockerfile.frontend
-    ports: ["127.0.0.1:8085:80"]
-    depends_on: [backend]
+    ports:
+      - "127.0.0.1:8085:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
-    networks: [impacta]
+    networks:
+      - impacta
+
 networks:
   impacta:
     driver: bridge
+
 volumes:
   postgres_data:
