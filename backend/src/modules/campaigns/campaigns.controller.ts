@@ -6,6 +6,7 @@ import {
   Body,
   Param,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { CampaignsService } from './campaigns.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
@@ -14,8 +15,10 @@ import { UpdateP2PPageDto } from './dto/update-p2p-page.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { CurrentTenant } from '../../common/decorators/current-tenant.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Controller('campaigns')
+@UseGuards(RolesGuard)
 export class CampaignsController {
   constructor(private readonly campaignsService: CampaignsService) {}
 
@@ -62,6 +65,7 @@ export class CampaignsController {
   }
 
   @Patch(':id/p2p/:pageId')
+  @Roles('ADMIN', 'MEMBER')
   updateP2PPage(
     @CurrentTenant() orgId: string,
     @Param('id') campaignId: string,

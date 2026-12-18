@@ -16,6 +16,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { CommunityModule } from './modules/community/community.module';
 import { AiSecurityModule } from './modules/ai-security/ai-security.module';
 import { AiGatewayModule } from './modules/ai-gateway/ai-gateway.module';
+import { ObservabilityModule } from './modules/observability/observability.module';
 
 const isDevelopment = process.env.NODE_ENV !== 'production';
 const lokiHost = process.env.LOKI_HOST?.trim();
@@ -77,6 +78,7 @@ const logTransport = isDevelopment
     CommunityModule,
     AiSecurityModule,
     AiGatewayModule,
+    ObservabilityModule,
   ],
   controllers: [AppController],
   providers: [AppService],

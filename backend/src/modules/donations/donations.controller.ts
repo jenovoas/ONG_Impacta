@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Param, Patch, Res } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Patch,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import type { Response } from 'express';
 import { DonationsService } from './donations.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
@@ -7,12 +16,16 @@ import { CurrentTenant } from '../../common/decorators/current-tenant.decorator'
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import type { AuthUser } from '../../auth/decorators/current-user.decorator';
 import { Public } from '../../auth/decorators/public.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Controller('donations')
+@UseGuards(RolesGuard)
 export class DonationsController {
   constructor(private readonly donationsService: DonationsService) {}
 
   @Post()
+  @Roles('SUPERADMIN', 'ADMIN', 'OPERATOR', 'MEMBER')
   create(
     @CurrentTenant() orgId: string,
     @Body() createDonationDto: CreateDonationDto,
@@ -21,6 +34,7 @@ export class DonationsController {
   }
 
   @Get()
+  @Roles('SUPERADMIN', 'ADMIN', 'OPERATOR')
   findAll(@CurrentTenant() orgId: string) {
     return this.donationsService.findAll(orgId);
   }
@@ -46,6 +60,7 @@ export class DonationsController {
   }
 
   @Get(':id')
+  @Roles('SUPERADMIN', 'ADMIN', 'OPERATOR')
   findOne(@CurrentTenant() orgId: string, @Param('id') id: string) {
     return this.donationsService.findOne(orgId, id);
   }

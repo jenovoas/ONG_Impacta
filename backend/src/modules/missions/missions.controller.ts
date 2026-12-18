@@ -6,14 +6,17 @@ import {
   Param,
   Patch,
   Headers,
+  UseGuards,
 } from '@nestjs/common';
 import { MissionsService } from './missions.service';
 import { CreateMissionDto } from './dto/create-mission.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { CurrentTenant } from '../../common/decorators/current-tenant.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
 
 @Controller('missions')
+@UseGuards(RolesGuard)
 export class MissionsController {
   constructor(private readonly missionsService: MissionsService) {}
 
@@ -37,6 +40,7 @@ export class MissionsController {
   }
 
   @Patch(':id/tasks/:taskId')
+  @Roles('ADMIN', 'OPERATOR', 'MEMBER')
   updateTask(
     @CurrentTenant() orgId: string,
     @Param('id') id: string,

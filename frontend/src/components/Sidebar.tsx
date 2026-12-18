@@ -197,6 +197,9 @@ export const Sidebar: React.FC = () => {
           <LogOut className="w-5 h-5" />
           Cerrar Sesión
         </button>
+        <p className="mt-3 text-center text-[11px] text-gray-500 font-medium">
+          Operado por <span className="text-gray-300">Pingüino Seguro</span>
+        </p>
       </div>
     </aside>
   );
