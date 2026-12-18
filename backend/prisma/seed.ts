@@ -3,8 +3,34 @@ import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
+function assertNotProduction(): void {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'Refusing to run development seed when NODE_ENV=production.',
+    );
+  }
+}
+
+function requireSeedPassword(envVarName: string): string {
+  const value = process.env[envVarName];
+  if (!value || value.trim().length === 0) {
+    throw new Error(
+      `Missing required environment variable ${envVarName} for database seed.`,
+    );
+  }
+  return value;
+}
+
 async function main() {
-  const passwordHash = await bcrypt.hash('admin123', 10);
+  assertNotProduction();
+
+  const superadminPassword = requireSeedPassword('SEED_SUPERADMIN_PASSWORD');
+  const operatorPassword = requireSeedPassword('SEED_OPERATOR_PASSWORD');
+
+  const [superadminPasswordHash, operatorPasswordHash] = await Promise.all([
+    bcrypt.hash(superadminPassword, 10),
+    bcrypt.hash(operatorPassword, 10),
+  ]);
 
   // 1. Crear Organización 'demo'
   const organization = await prisma.organization.upsert({
@@ -18,12 +44,12 @@ async function main() {
         create: [
           {
             email: 'admin@demo.impacta.cl',
-            passwordHash: passwordHash,
+            passwordHash: superadminPasswordHash,
             role: 'SUPERADMIN',
           },
           {
             email: 'operador@demo.impacta.cl',
-            passwordHash: passwordHash,
+            passwordHash: operatorPasswordHash,
             role: 'OPERATOR',
           },
         ],
