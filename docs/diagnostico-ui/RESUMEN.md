@@ -23,4 +23,3 @@ La mayor brecha de producto visible es donaciones: el servicio genera una refere
 2. **B — Editorial de territorio:** base clara cálida, fotografía real de proyectos aportada por la ONG, tipografía con carácter y acentos azules/verdes puntuales; tono más institucional, menos “SaaS”. Estimación preliminar: **4–6 jornadas**, incluyendo selección y preparación de imágenes reales.
 
 Las estimaciones son aproximadas y dependen de que el dueño entregue contenido y apruebe una dirección. La propuesta extensa, evidencia de rutas, pruebas, límites y preguntas abiertas está en [DIAGNOSTICO.md](DIAGNOSTICO.md). Capturas de landing, login y registro en 390 y 1440 px están en esta carpeta.
-

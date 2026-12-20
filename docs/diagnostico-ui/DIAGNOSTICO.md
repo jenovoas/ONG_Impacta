@@ -1,8 +1,8 @@
 # Diagnóstico de UI y propuesta de diseño — Impacta+
 
-**Fecha de observación:** 20 de diciembre de 2026 (UTC)  
-**Host:** `luna` · **Sitio revisado:** <https://impacta.pinguinoseguro.cl>  
-**Checkout:** `jenovoas/ong-impacta-diagnosis-design` · base observada `258525e`  
+**Fecha de observación:** 20 de diciembre de 2026 (UTC)
+**Host:** `luna` · **Sitio revisado:** <https://impacta.pinguinoseguro.cl>
+**Checkout:** `jenovoas/ong-impacta-diagnosis-design` · base observada `258525e`
 **Alcance:** lectura del sitio y repositorio; solicitudes HTTP GET; pruebas locales de lint, build y tests unitarios. No se enviaron formularios públicos ni se crearon cuentas. No se hicieron cambios de producto ni solicitudes mutantes en producción.
 
 ## 1. Recorrido y stack
@@ -141,4 +141,3 @@ Las horas/días son **estimaciones aproximadas** de trabajo de diseño y fronten
 - **Comandos/observación:** `hostname` → `luna`; `curl -I https://impacta.pinguinoseguro.cl` → HTTP/2 200; `curl` GET de rutas/API según tabla anterior; Playwright para capturas y DOM; Lighthouse móvil; traza Performance; `npm ci` y comandos de lint/build/tests en tabla anterior.
 - **No comprobado:** POST de registro y demo en el sitio publicado; sesión real, alta de voluntario, flujo de donación/pago, permisos de cada rol y datos de dashboard; entrega/seguimiento de solicitudes; prueba completa de lector de pantalla/WCAG manual; comportamiento de usuarios reales/CrUX; estado remoto de GitHub Actions. Los 200 de rutas SPA no prueban esos flujos.
 - **Cautela de las fuentes:** el índice codebase-memory disponible estaba desactualizado respecto de su checkout (`indexed_at` 17-12; SHA indexado distinto a SHA del repo local), así que las conclusiones se basan en los archivos inspeccionados directamente y la observación web, no en inferencias del índice.
-
