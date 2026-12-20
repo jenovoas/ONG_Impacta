@@ -8,7 +8,7 @@ import { useAuthStore } from '../store/auth.store';
 import type { AuthUser } from '../store/auth.store';
 
 const areas = [
-  { icon: HandHeart, label: 'Donaciones y campañas' },
+  { icon: HandHeart, label: 'Campañas y organización' },
   { icon: Users, label: 'Personas y comunidad' },
   { icon: Leaf, label: 'Conservación en terreno' },
 ];
@@ -53,7 +53,7 @@ export const LoginPage: React.FC = () => {
 
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1fr_0.82fr] lg:gap-20">
         <section className="hidden lg:block">
-          <Link to="/" aria-label="Impacta+, volver al inicio" className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+          <Link to="/" aria-label="Impacta+, volver al inicio" className="inline-flex min-h-11 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
             <img src="/logo.png" alt="" className="h-12 w-12 object-contain" />
             <span className="text-2xl font-extrabold uppercase italic tracking-tight impacta-gradient-text">Impacta+</span>
           </Link>
@@ -76,7 +76,7 @@ export const LoginPage: React.FC = () => {
               </li>
             ))}
           </ul>
-          <Link to="/" className="mt-16 inline-flex items-center gap-2 text-sm text-on-surface-variant transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+          <Link to="/" className="mt-16 inline-flex min-h-11 items-center gap-2 text-sm text-on-surface-variant transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
             <ArrowRight aria-hidden="true" className="h-4 w-4 rotate-180" />
             Volver al sitio de Impacta+
           </Link>
@@ -89,11 +89,11 @@ export const LoginPage: React.FC = () => {
           className="mx-auto w-full max-w-md"
         >
           <div className="mb-7 flex items-center justify-between lg:hidden">
-            <Link to="/" aria-label="Impacta+, volver al inicio" className="inline-flex items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+            <Link to="/" aria-label="Impacta+, volver al inicio" className="inline-flex min-h-11 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
               <img src="/logo.png" alt="" className="h-10 w-10 object-contain" />
               <span className="text-xl font-extrabold uppercase italic tracking-tight impacta-gradient-text">Impacta+</span>
             </Link>
-            <Link to="/" className="text-sm text-on-surface-variant hover:text-white">Volver al inicio</Link>
+            <Link to="/" className="inline-flex min-h-11 items-center px-1 text-sm text-on-surface-variant hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Volver al inicio</Link>
           </div>
 
           <div className="rounded-3xl bg-surface-container p-6 shadow-[0_24px_80px_rgba(0,0,0,0.28)] sm:p-9">
@@ -174,24 +174,12 @@ export const LoginPage: React.FC = () => {
 
             <p className="mt-6 text-center text-sm text-on-surface-variant">
               ¿Aún no tienes cuenta?{' '}
-              <Link to="/register" className="font-semibold text-primary-fixed-dim hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Crea tu organización</Link>
+              <Link to="/register" className="inline-flex min-h-11 items-center px-1 font-semibold text-primary-fixed-dim hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Crea tu organización</Link>
             </p>
 
-            <div className="mt-8 rounded-2xl bg-surface-container-high/70 p-4">
-              <p className="text-xs font-semibold text-on-surface-variant">¿Quieres explorar la plataforma?</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setOrgSlug('demo');
-                  setEmail('admin@demo.impacta.cl');
-                  setPassword('admin123');
-                }}
-                className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl bg-surface-container-highest px-4 py-3 text-left text-sm text-white transition-colors hover:bg-surface-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <span>Fundación Conservación Atacama</span>
-                <span className="shrink-0 text-secondary">Usar demo</span>
-              </button>
-            </div>
+            <p className="mt-7 rounded-xl border border-outline-variant px-4 py-3 text-sm leading-relaxed text-on-surface-variant">
+              Para conocer la plataforma, solicita una demo desde la página principal.
+            </p>
           </div>
           <p className="mt-5 text-center text-xs text-on-surface-variant/70">Impacta+ · Digital Steward</p>
         </motion.section>

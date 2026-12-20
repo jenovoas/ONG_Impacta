@@ -96,16 +96,16 @@ export default function DemoModal({ open, onClose }: DemoModalProps) {
         <div className="flex items-center justify-between p-6 border-b border-[#2a2a2a]">
           <div>
             <h3 id="demo-modal-title" className="text-xl font-bold text-white font-headline">
-              Solicitar Demostración
+              Solicitar demo
             </h3>
             <p className="text-xs text-[#bec7d3] mt-1">
-              Te contactamos en menos de 24 horas hábiles.
+              Envía una solicitud de demo para tu organización.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-[#bec7d3] hover:text-white transition-colors p-2 -mr-2"
+            className="-mr-2 flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[#d3dbe3] hover:bg-[#263136] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]"
             aria-label="Cerrar"
           >
             <span className="material-symbols-outlined">close</span>
@@ -119,8 +119,8 @@ export default function DemoModal({ open, onClose }: DemoModalProps) {
               <span className="material-symbols-outlined text-[#00d4aa] text-3xl">check_circle</span>
             </div>
             <h4 className="text-lg font-bold text-white font-headline mb-2">¡Solicitud enviada!</h4>
-            <p className="text-sm text-[#bec7d3]">
-              Recibirás un correo con los próximos pasos.
+            <p className="text-sm text-[#d3dbe3]">
+              Tu solicitud quedó registrada en Impacta+.
             </p>
           </div>
         ) : (

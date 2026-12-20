@@ -23,7 +23,7 @@ export default async function LandingPage() {
   const orgsCount = stats?.orgsCount ?? 0;
   const membersCount = stats?.membersCount ?? 0;
 
-  const formatNumber = (n: number) => n.toLocaleString('es-CL');
+  const hasPublishedActivity = stats !== null && Object.values(stats).some((value) => Number(value) > 0);
   const formatCurrency = (n: number) => `$${n.toLocaleString('es-CL')}`;
 
   return (
@@ -71,6 +71,7 @@ export default async function LandingPage() {
         </div>
       </header>
 
+      <main id="main-content">
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-20 pb-28 md:pt-32 md:pb-40 border-b border-[#2a2a2a]/40">
         {/* Ambient Glow */}
@@ -84,11 +85,11 @@ export default async function LandingPage() {
           </div>
 
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-[1.1] font-headline mb-8">
-            Gestión transparente y coordinada para la <span className="impacta-gradient-text">restauración del planeta</span>
+            Herramientas claras para coordinar el trabajo de tu organización.
           </h1>
 
           <p className="text-lg md:text-xl text-[#bec7d3] max-w-2xl mx-auto mb-10 leading-relaxed">
-            Unifica tus socios, campañas de recaudación, inventarios de biodiversidad y misiones de campo en una sola plataforma diseñada para maximizar el impacto de tu ONG.
+            Impacta+ reúne herramientas para ordenar personas, campañas, biodiversidad y trabajo en terreno desde un mismo espacio.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
@@ -102,25 +103,7 @@ export default async function LandingPage() {
             </a>
           </div>
 
-          {/* Stats Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto p-6 rounded-2xl glass-card border border-[#2a2a2a]">
-            <div className="p-4 text-center">
-              <div className="text-3xl font-extrabold text-white font-headline">+{formatNumber(speciesCount)}</div>
-              <div className="text-xs font-medium text-[#bec7d3] mt-1">Especies Monitoreadas</div>
-            </div>
-            <div className="p-4 text-center border-l border-[#2a2a2a]/60">
-              <div className="text-3xl font-extrabold text-[#00a8ff] font-headline">{formatCurrency(donationsTotal)}</div>
-              <div className="text-xs font-medium text-[#bec7d3] mt-1">Recaudación Total</div>
-            </div>
-            <div className="p-4 text-center border-l border-[#2a2a2a]/60">
-              <div className="text-3xl font-extrabold text-[#00d4aa] font-headline">+{formatNumber(missionsCount)}</div>
-              <div className="text-xs font-medium text-[#bec7d3] mt-1">Misiones de Campo</div>
-            </div>
-            <div className="p-4 text-center border-l border-[#2a2a2a]/60">
-              <div className="text-3xl font-extrabold text-[#ffb877] font-headline">{orgsCount} ONGs</div>
-              <div className="text-xs font-medium text-[#bec7d3] mt-1">Activas en Impacta+</div>
-            </div>
-          </div>
+
         </div>
       </section>
 
@@ -130,7 +113,7 @@ export default async function LandingPage() {
           <div className="text-center max-w-2xl mx-auto mb-16">
             <h2 className="text-xs uppercase font-bold tracking-widest text-[#00d4aa] mb-3">Módulos Integrados</h2>
             <h3 className="text-3xl md:text-4xl font-bold text-white font-headline">
-              Todo lo que tu ONG necesita en un solo lugar
+              Herramientas para organizar el trabajo de tu ONG
             </h3>
           </div>
 
@@ -141,9 +124,9 @@ export default async function LandingPage() {
                 <div className="w-12 h-12 rounded-xl bg-[#00a8ff]/10 border border-[#00a8ff]/20 flex items-center justify-center text-[#00a8ff] mb-6 group-hover:scale-110 transition-transform">
                   <span className="material-symbols-outlined text-2xl">payments</span>
                 </div>
-                <h4 className="text-xl font-bold text-white mb-3 font-headline">Recaudación & Donaciones</h4>
+                <h4 className="text-xl font-bold text-white mb-3 font-headline">Donaciones y pagos en línea</h4>
                 <p className="text-sm text-[#bec7d3] leading-relaxed">
-                  Sistema preparado para integración con pasarelas de pago, seguimiento en tiempo real de aportes únicos y recurrentes.
+                  La gestión de donaciones y los pagos en línea están pendientes por implementar y forman parte de la hoja de ruta.
                 </p>
               </div>
               <div className="mt-8 pt-4 border-t border-[#2a2a2a]/50 text-xs font-semibold text-[#00a8ff] flex items-center gap-1">
@@ -160,7 +143,7 @@ export default async function LandingPage() {
                 </div>
                 <h4 className="text-xl font-bold text-white mb-3 font-headline">Gestión de Socios</h4>
                 <p className="text-sm text-[#bec7d3] leading-relaxed">
-                  Directorio de miembros y voluntarios con validación de RUT, estado de cuotas y asignación a misiones.
+                  Directorio interno para organizar socios y miembros del equipo. La inscripción pública de voluntariado está pendiente por implementar y forma parte de la hoja de ruta.
                 </p>
               </div>
               <div className="mt-8 pt-4 border-t border-[#2a2a2a]/50 text-xs font-semibold text-[#00d4aa] flex items-center gap-1">
@@ -231,45 +214,35 @@ export default async function LandingPage() {
               </li>
               <li className="flex items-start gap-3">
                 <span className="material-symbols-outlined text-[#00d4aa] mt-0.5">check_circle</span>
-                <span className="text-sm text-[#e5e2e1]">Exportación de datos e informes de impacto para donantes</span>
+                <span className="text-sm text-[#e5e2e1]">Herramientas de gestión y acceso por roles</span>
               </li>
             </ul>
           </div>
 
-          {/* Real Platform Stats */}
-          <div className="p-6 rounded-3xl glass-card border border-[#2a2a2a] relative">
-            <div className="flex items-center justify-between border-b border-[#2a2a2a]/60 pb-4 mb-6">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-[#ffb4ab]" />
-                <div className="w-3 h-3 rounded-full bg-[#ffb877]" />
-                <div className="w-3 h-3 rounded-full bg-[#00d4aa]" />
+          <section aria-labelledby="public-activity-heading" className="rounded-2xl border border-[#45545a] bg-[#151b1e] p-6 sm:p-8">
+            <h3 id="public-activity-heading" className="font-headline text-2xl font-semibold text-white">Actividad pública</h3>
+            {!stats ? (
+              <p role="status" className="mt-5 text-sm leading-relaxed text-[#d3dbe3]">
+                Las métricas públicas no están disponibles por el momento.
+              </p>
+            ) : !hasPublishedActivity ? (
+              <div className="mt-5 border-l-2 border-[#00d4aa] pl-4">
+                <h4 className="font-semibold text-white">Sin actividad publicada todavía</h4>
+                <p className="mt-2 text-sm leading-relaxed text-[#d3dbe3]">
+                  Aún no hay métricas públicas que mostrar. Cuando la plataforma publique actividad, este resumen se actualizará con datos reales.
+                </p>
               </div>
-              <span className="text-xs font-mono text-[#bec7d3]">impacta.pinguinoseguro.cl/dashboard</span>
-            </div>
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-between">
-                <div>
-                  <div className="text-xs text-[#bec7d3]">ONGs Activas</div>
-                  <div className="text-sm font-bold text-[#ffb877] font-headline">{orgsCount}</div>
-                </div>
-                <span className="text-xs font-semibold text-[#bec7d3]">Plataforma</span>
-              </div>
-              <div className="p-4 rounded-xl bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-between">
-                <div>
-                  <div className="text-xs text-[#bec7d3]">Socios Registrados</div>
-                  <div className="text-sm font-bold text-[#00d4aa] font-headline">{formatNumber(membersCount)}</div>
-                </div>
-                <span className="text-xs font-semibold text-[#bec7d3]">En toda la red</span>
-              </div>
-              <div className="p-4 rounded-xl bg-[#1c1b1b] border border-[#2a2a2a] flex items-center justify-between">
-                <div>
-                  <div className="text-xs text-[#bec7d3]">Donaciones Succeeded</div>
-                  <div className="text-sm font-bold text-[#00a8ff] font-headline">{formatNumber(donationsCount)}</div>
-                </div>
-                <span className="text-xs font-semibold text-[#bec7d3]">Total recaudado: {formatCurrency(donationsTotal)}</span>
-              </div>
-            </div>
-          </div>
+            ) : (
+              <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6">
+                <div><dt className="text-sm text-[#c5d0d7]">Organizaciones</dt><dd className="mt-1 text-2xl font-semibold text-[#80d8ff]">{orgsCount}</dd></div>
+                <div><dt className="text-sm text-[#c5d0d7]">Miembros</dt><dd className="mt-1 text-2xl font-semibold text-[#80d8ff]">{membersCount}</dd></div>
+                <div><dt className="text-sm text-[#c5d0d7]">Misiones</dt><dd className="mt-1 text-2xl font-semibold text-[#b9f4e4]">{missionsCount}</dd></div>
+                <div><dt className="text-sm text-[#c5d0d7]">Especies</dt><dd className="mt-1 text-2xl font-semibold text-[#b9f4e4]">{speciesCount}</dd></div>
+                <div><dt className="text-sm text-[#c5d0d7]">Donaciones registradas</dt><dd className="mt-1 text-2xl font-semibold text-white">{donationsCount}</dd></div>
+                <div><dt className="text-sm text-[#c5d0d7]">Monto registrado</dt><dd className="mt-1 text-2xl font-semibold text-white">{formatCurrency(donationsTotal)}</dd></div>
+              </dl>
+            )}
+          </section>
         </div>
       </section>
 
@@ -280,7 +253,7 @@ export default async function LandingPage() {
             ¿Listo para llevar el impacto de tu ONG al siguiente nivel?
           </h2>
           <p className="text-base md:text-lg text-[#bec7d3] mb-8 max-w-xl mx-auto">
-            Únete a las <span className="text-white font-bold">{orgsCount}</span> {orgsCount === 1 ? "organización" : "organizaciones"} que ya están transformando la conservación ecológica con transparencia y tecnología.
+            Conoce las herramientas de Impacta+ y revisa si se ajustan al trabajo de tu organización.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <DemoButton variant="cta" />
@@ -294,6 +267,8 @@ export default async function LandingPage() {
           </div>
         </div>
       </section>
+
+      </main>
 
       {/* Footer */}
       <footer className="mt-auto border-t border-[#2a2a2a]/60 bg-[#0e0e0e] py-12 text-xs text-[#bec7d3]">

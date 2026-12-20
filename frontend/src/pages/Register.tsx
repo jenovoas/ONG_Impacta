@@ -76,7 +76,7 @@ export const RegisterPage: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
         className="relative z-10 w-full max-w-lg rounded-3xl bg-surface-container p-6 shadow-[0_24px_80px_rgba(0,0,0,0.28)] sm:p-9"
       >
-        <Link to="/" aria-label="Impacta+, volver al inicio" className="mb-7 inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+        <Link to="/" aria-label="Impacta+, volver al inicio" className="mb-7 inline-flex min-h-11 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
           <img src="/logo.png" alt="" className="h-10 w-10 object-contain" />
           <span className="text-xl font-extrabold uppercase italic tracking-tight impacta-gradient-text">Impacta+</span>
         </Link>
@@ -86,15 +86,16 @@ export const RegisterPage: React.FC = () => {
 
         <form onSubmit={handleRegister} className="space-y-4">
           <div>
-            <label className="mb-2 block text-sm font-medium text-on-surface">Nombre de la organización</label>
+            <label htmlFor="orgName" className="mb-2 block text-sm font-medium text-on-surface">Nombre de la organización</label>
             <div className="relative">
               <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
               <input
+                id="orgName"
                 type="text"
                 value={orgName}
                 onChange={(e) => handleOrgNameChange(e.target.value)}
                 required
-                placeholder="Conservación Marina Chile"
+                placeholder="Nombre oficial de la organización"
                 autoComplete="organization"
                 className="w-full rounded-xl bg-surface-container-high py-3.5 pl-10 pr-4 text-white placeholder:text-on-surface-variant/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               />
@@ -102,15 +103,16 @@ export const RegisterPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-on-surface">Identificador de la organización</label>
+            <label htmlFor="orgSlug" className="mb-2 block text-sm font-medium text-on-surface">Identificador de la organización</label>
             <div className="relative">
               <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
               <input
+                id="orgSlug"
                 type="text"
                 value={orgSlug}
                 onChange={(e) => setOrgSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
                 required
-                placeholder="conservacion-marina"
+                placeholder="identificador-de-organizacion"
                 autoComplete="off"
                 className="w-full rounded-xl bg-surface-container-high py-3.5 pl-10 pr-4 font-mono text-sm text-white placeholder:text-on-surface-variant/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               />
@@ -119,15 +121,16 @@ export const RegisterPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-on-surface">Correo del administrador</label>
+            <label htmlFor="registerEmail" className="mb-2 block text-sm font-medium text-on-surface">Correo del administrador</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
               <input
+                id="registerEmail"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                placeholder="director@ong.cl"
+                placeholder="Correo del administrador"
                 autoComplete="email"
                 className="w-full rounded-xl bg-surface-container-high py-3.5 pl-10 pr-4 text-white placeholder:text-on-surface-variant/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               />
@@ -135,10 +138,11 @@ export const RegisterPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-on-surface">Contraseña</label>
+            <label htmlFor="registerPassword" className="mb-2 block text-sm font-medium text-on-surface">Contraseña</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
               <input
+                id="registerPassword"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -165,7 +169,7 @@ export const RegisterPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 font-semibold text-on-primary transition-colors hover:bg-primary-fixed-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-on-primary transition-colors hover:bg-primary-fixed-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Crear cuenta <ArrowRight className="w-4 h-4" /></>}
           </button>
@@ -173,7 +177,7 @@ export const RegisterPage: React.FC = () => {
 
         <p className="mt-6 text-center text-sm text-on-surface-variant">
           ¿Ya tienes cuenta?{' '}
-          <Link to="/login" className="font-semibold text-primary-fixed-dim hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Inicia sesión</Link>
+          <Link to="/login" className="inline-flex min-h-11 items-center px-1 font-semibold text-primary-fixed-dim hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Inicia sesión</Link>
         </p>
       </motion.div>
     </main>
