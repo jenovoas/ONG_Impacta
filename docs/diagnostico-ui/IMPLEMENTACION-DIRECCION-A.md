@@ -31,3 +31,8 @@ Comandos ejecutados desde los respectivos directorios:
 - `git diff --check` (0); `curl -sS -D - http://127.0.0.1:5173/robots.txt` respondió HTTP 200 y `Content-Type: text/plain`.
 
 No se comprobó producción ni se enviaron formularios. No se hizo merge, despliegue ni migración. La medición visual corresponde a servidores locales; el backend conectado a servicios reales no fue ejercitado.
+
+## Estado de ramas
+
+- Revalidación completada en `jnovoas/impacta-revalidacion` y fusionada en `main` mediante el commit `3be2422`.
+- Correcciones de Vera (sin merge) en `jnovoas/impacta-vera-fixes`.

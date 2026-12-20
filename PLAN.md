@@ -126,6 +126,7 @@ Fuente de verdad: **Google Stitch project `4741044715461206908`** ("Interfaz Dis
 - Sin dividers opacos — usar espaciado 16px.
 - Glassmorphism: `rgba(32,32,31,0.45)` + `blur(24px)`.
 - Iconos: Material Symbols Outlined, variación Thin/Light (weight 400, grade 0).
+- Nota posterior: Material Symbols Outlined fue reemplazado por SVG inline.
 
 **Al implementar cualquier pantalla nueva:** primero `mcp__stitch__get_screen` para traer HTML de Stitch, luego portar a React reutilizando los tokens de `globals.css`. No improvisar paleta.
 

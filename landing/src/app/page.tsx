@@ -131,7 +131,7 @@ export default async function LandingPage() {
                 </p>
               </div>
               <div className="mt-8 pt-4 border-t border-[#2a2a2a]/50 text-xs font-semibold text-[#00a8ff] flex items-center gap-1">
-                <span>Auditoría transparente</span>
+                <span>En hoja de ruta</span>
                 <Icon name="arrow-right" className="h-4 w-4" />
               </div>
             </div>
@@ -161,11 +161,11 @@ export default async function LandingPage() {
                 </div>
                 <h4 className="text-xl font-bold text-white mb-3 font-headline">Biblioteca de Especies</h4>
                 <p className="text-sm text-[#bec7d3] leading-relaxed">
-                  Registro de flora y fauna en conservación, clasificación según estado UICN y repositorio multimedia.
+                  Registro de flora y fauna en conservación, estado de conservación y repositorio multimedia.
                 </p>
               </div>
               <div className="mt-8 pt-4 border-t border-[#2a2a2a]/50 text-xs font-semibold text-[#ffb877] flex items-center gap-1">
-                <span>Almacenamiento MinIO seguro</span>
+                <span>Repositorio multimedia</span>
                 <Icon name="arrow-right" className="h-4 w-4" />
               </div>
             </div>
@@ -178,11 +178,11 @@ export default async function LandingPage() {
                 </div>
                 <h4 className="text-xl font-bold text-white mb-3 font-headline">Misiones de Campo</h4>
                 <p className="text-sm text-[#bec7d3] leading-relaxed">
-                  Coordinación geoespacial de cuadrillas, tareas de reforestación, limpieza de hábitats y rescate animal.
+                  Organiza actividades y tareas de trabajo en terreno desde el espacio de tu organización.
                 </p>
               </div>
               <div className="mt-8 pt-4 border-t border-[#2a2a2a]/50 text-xs font-semibold text-[#00a8ff] flex items-center gap-1">
-                <span>Geolocalización en mapa</span>
+                <span>Registro de ubicación de campo</span>
                 <Icon name="arrow-right" className="h-4 w-4" />
               </div>
             </div>
