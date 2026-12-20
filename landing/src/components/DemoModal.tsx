@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, FormEvent } from "react";
+import Icon from "./Icon";
 
 type DemoModalProps = {
   open: boolean;
@@ -108,7 +109,7 @@ export default function DemoModal({ open, onClose }: DemoModalProps) {
             className="-mr-2 flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[#d3dbe3] hover:bg-[#263136] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]"
             aria-label="Cerrar"
           >
-            <span className="material-symbols-outlined">close</span>
+            <Icon name="x" />
           </button>
         </div>
 
@@ -116,7 +117,7 @@ export default function DemoModal({ open, onClose }: DemoModalProps) {
         {done ? (
           <div className="p-8 text-center">
             <div className="w-16 h-16 rounded-full bg-[#00d4aa]/15 border border-[#00d4aa]/30 flex items-center justify-center mx-auto mb-4">
-              <span className="material-symbols-outlined text-[#00d4aa] text-3xl">check_circle</span>
+              <Icon name="check-circle" className="h-8 w-8 text-[#00d4aa]" />
             </div>
             <h4 className="text-lg font-bold text-white font-headline mb-2">¡Solicitud enviada!</h4>
             <p className="text-sm text-[#d3dbe3]">
@@ -184,13 +185,13 @@ export default function DemoModal({ open, onClose }: DemoModalProps) {
             >
               {submitting ? (
                 <>
-                  <span className="material-symbols-outlined animate-spin text-lg">progress_activity</span>
+                  <Icon name="loader" className="h-5 w-5 animate-spin" />
                   <span>Enviando...</span>
                 </>
               ) : (
                 <>
                   <span>Enviar Solicitud</span>
-                  <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                  <Icon name="arrow-right" className="h-5 w-5" />
                 </>
               )}
             </button>

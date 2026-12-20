@@ -11,6 +11,7 @@ async function getPublicStats() {
 }
 
 import DemoButton from "@/components/DemoButton";
+import Icon from "@/components/Icon";
 
 export default async function LandingPage() {
   const appDashboardUrl = "https://impacta.pinguinoseguro.cl/dashboard";
@@ -34,7 +35,7 @@ export default async function LandingPage() {
           {/* Brand Logo */}
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00a8ff] to-[#00d4aa] flex items-center justify-center shadow-lg shadow-[#00a8ff]/20">
-              <span className="material-symbols-outlined text-[#003352] text-2xl font-bold">eco</span>
+              <Icon name="leaf" className="h-6 w-6 text-[#003352]" />
             </div>
             <div className="flex flex-col">
               <span className="text-xl font-bold tracking-tight text-white flex items-center gap-0.5 font-headline">
@@ -65,7 +66,7 @@ export default async function LandingPage() {
               className="min-h-11 text-sm font-semibold px-4 sm:px-5 py-3 rounded-lg bg-gradient-to-r from-[#00a8ff] to-[#00d4aa] text-[#003352] hover:opacity-90 transition-opacity shadow-md shadow-[#00a8ff]/20 flex items-center gap-2"
             >
               <span>Acceso ONG</span>
-              <span className="material-symbols-outlined hidden text-lg sm:inline-flex">arrow_forward</span>
+              <Icon name="arrow-right" className="hidden h-5 w-5 sm:inline-flex" />
             </a>
           </div>
         </div>
@@ -99,7 +100,7 @@ export default async function LandingPage() {
               className="w-full sm:w-auto px-8 py-4 rounded-xl bg-[#1c1b1b] border border-[#2a2a2a] text-[#e5e2e1] font-semibold text-base hover:bg-[#20201f] transition-all flex items-center justify-center gap-2"
             >
               <span>Explorar Funcionalidades</span>
-              <span className="material-symbols-outlined text-xl">expand_more</span>
+              <Icon name="chevron-down" className="h-5 w-5" />
             </a>
           </div>
 
@@ -122,7 +123,7 @@ export default async function LandingPage() {
             <div className="p-8 rounded-2xl bg-[#1c1b1b] border border-[#2a2a2a] hover:border-[#00a8ff]/50 transition-all group flex flex-col justify-between">
               <div>
                 <div className="w-12 h-12 rounded-xl bg-[#00a8ff]/10 border border-[#00a8ff]/20 flex items-center justify-center text-[#00a8ff] mb-6 group-hover:scale-110 transition-transform">
-                  <span className="material-symbols-outlined text-2xl">payments</span>
+                  <Icon name="dollar-sign" className="h-6 w-6" />
                 </div>
                 <h4 className="text-xl font-bold text-white mb-3 font-headline">Donaciones y pagos en línea</h4>
                 <p className="text-sm text-[#bec7d3] leading-relaxed">
@@ -131,7 +132,7 @@ export default async function LandingPage() {
               </div>
               <div className="mt-8 pt-4 border-t border-[#2a2a2a]/50 text-xs font-semibold text-[#00a8ff] flex items-center gap-1">
                 <span>Auditoría transparente</span>
-                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                <Icon name="arrow-right" className="h-4 w-4" />
               </div>
             </div>
 
@@ -139,7 +140,7 @@ export default async function LandingPage() {
             <div className="p-8 rounded-2xl bg-[#1c1b1b] border border-[#2a2a2a] hover:border-[#00d4aa]/50 transition-all group flex flex-col justify-between">
               <div>
                 <div className="w-12 h-12 rounded-xl bg-[#00d4aa]/10 border border-[#00d4aa]/20 flex items-center justify-center text-[#00d4aa] mb-6 group-hover:scale-110 transition-transform">
-                  <span className="material-symbols-outlined text-2xl">group</span>
+                  <Icon name="users" className="h-6 w-6" />
                 </div>
                 <h4 className="text-xl font-bold text-white mb-3 font-headline">Gestión de Socios</h4>
                 <p className="text-sm text-[#bec7d3] leading-relaxed">
@@ -148,7 +149,7 @@ export default async function LandingPage() {
               </div>
               <div className="mt-8 pt-4 border-t border-[#2a2a2a]/50 text-xs font-semibold text-[#00d4aa] flex items-center gap-1">
                 <span>Control de roles y accesos</span>
-                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                <Icon name="arrow-right" className="h-4 w-4" />
               </div>
             </div>
 
@@ -156,7 +157,7 @@ export default async function LandingPage() {
             <div className="p-8 rounded-2xl bg-[#1c1b1b] border border-[#2a2a2a] hover:border-[#ffb877]/50 transition-all group flex flex-col justify-between">
               <div>
                 <div className="w-12 h-12 rounded-xl bg-[#ffb877]/10 border border-[#ffb877]/20 flex items-center justify-center text-[#ffb877] mb-6 group-hover:scale-110 transition-transform">
-                  <span className="material-symbols-outlined text-2xl">pets</span>
+                  <Icon name="paw-print" className="h-6 w-6" />
                 </div>
                 <h4 className="text-xl font-bold text-white mb-3 font-headline">Biblioteca de Especies</h4>
                 <p className="text-sm text-[#bec7d3] leading-relaxed">
@@ -165,7 +166,7 @@ export default async function LandingPage() {
               </div>
               <div className="mt-8 pt-4 border-t border-[#2a2a2a]/50 text-xs font-semibold text-[#ffb877] flex items-center gap-1">
                 <span>Almacenamiento MinIO seguro</span>
-                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                <Icon name="arrow-right" className="h-4 w-4" />
               </div>
             </div>
 
@@ -173,7 +174,7 @@ export default async function LandingPage() {
             <div className="p-8 rounded-2xl bg-[#1c1b1b] border border-[#2a2a2a] hover:border-[#00a8ff]/50 transition-all group flex flex-col justify-between">
               <div>
                 <div className="w-12 h-12 rounded-xl bg-[#00a8ff]/10 border border-[#00a8ff]/20 flex items-center justify-center text-[#00a8ff] mb-6 group-hover:scale-110 transition-transform">
-                  <span className="material-symbols-outlined text-2xl">explore</span>
+                  <Icon name="compass" className="h-6 w-6" />
                 </div>
                 <h4 className="text-xl font-bold text-white mb-3 font-headline">Misiones de Campo</h4>
                 <p className="text-sm text-[#bec7d3] leading-relaxed">
@@ -182,7 +183,7 @@ export default async function LandingPage() {
               </div>
               <div className="mt-8 pt-4 border-t border-[#2a2a2a]/50 text-xs font-semibold text-[#00a8ff] flex items-center gap-1">
                 <span>Geolocalización en mapa</span>
-                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                <Icon name="arrow-right" className="h-4 w-4" />
               </div>
             </div>
           </div>
@@ -194,7 +195,7 @@ export default async function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#00d4aa]/10 text-[#00d4aa] text-xs font-bold mb-4 border border-[#00d4aa]/20">
-              <span className="material-symbols-outlined text-sm">verified</span>
+              <Icon name="badge-check" className="h-4 w-4" />
               <span>Aislamiento por Organización (Multi-Tenant)</span>
             </div>
             <h3 className="text-3xl md:text-5xl font-extrabold text-white font-headline mb-6 leading-tight">
@@ -205,15 +206,15 @@ export default async function LandingPage() {
             </p>
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-[#00d4aa] mt-0.5">check_circle</span>
+                <Icon name="check-circle" className="mt-0.5 h-5 w-5 shrink-0 text-[#00d4aa]" />
                 <span className="text-sm text-[#e5e2e1]">Aislamiento estricto de base de datos por tenant</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-[#00d4aa] mt-0.5">check_circle</span>
+                <Icon name="check-circle" className="mt-0.5 h-5 w-5 shrink-0 text-[#00d4aa]" />
                 <span className="text-sm text-[#e5e2e1]">Roles diferenciados (SuperAdmin, Admin, Operator, Viewer)</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-[#00d4aa] mt-0.5">check_circle</span>
+                <Icon name="check-circle" className="mt-0.5 h-5 w-5 shrink-0 text-[#00d4aa]" />
                 <span className="text-sm text-[#e5e2e1]">Herramientas de gestión y acceso por roles</span>
               </li>
             </ul>
@@ -262,7 +263,7 @@ export default async function LandingPage() {
               className="inline-flex items-center gap-3 px-8 py-4 rounded-xl bg-[#1c1b1b] border border-[#2a2a2a] text-[#e5e2e1] font-semibold text-base hover:bg-[#20201f] transition-all"
             >
               <span>Ya tengo cuenta</span>
-              <span className="material-symbols-outlined">login</span>
+              <Icon name="log-in" />
             </a>
           </div>
         </div>
