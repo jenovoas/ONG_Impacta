@@ -33,13 +33,20 @@ export class StorageService implements OnModuleInit {
     const fileName = `${path}/${Date.now()}-${file.originalname}`;
 
     try {
-      await this.s3Client.send(new HeadBucketCommand({ Bucket: this.bucketName }));
+      await this.s3Client.send(
+        new HeadBucketCommand({ Bucket: this.bucketName }),
+      );
     } catch (error) {
       let statusCode: number | undefined;
       let errorName: string | undefined;
       if (error && typeof error === 'object') {
-        if ('name' in error && typeof error.name === 'string') errorName = error.name;
-        if ('$metadata' in error && error.$metadata && typeof error.$metadata === 'object') {
+        if ('name' in error && typeof error.name === 'string')
+          errorName = error.name;
+        if (
+          '$metadata' in error &&
+          error.$metadata &&
+          typeof error.$metadata === 'object'
+        ) {
           if (
             'httpStatusCode' in error.$metadata &&
             typeof error.$metadata.httpStatusCode === 'number'
@@ -48,10 +55,16 @@ export class StorageService implements OnModuleInit {
           }
         }
       }
-      if (statusCode !== 404 && errorName !== 'NotFound' && errorName !== 'NoSuchBucket') {
+      if (
+        statusCode !== 404 &&
+        errorName !== 'NotFound' &&
+        errorName !== 'NoSuchBucket'
+      ) {
         throw error;
       }
-      await this.s3Client.send(new CreateBucketCommand({ Bucket: this.bucketName }));
+      await this.s3Client.send(
+        new CreateBucketCommand({ Bucket: this.bucketName }),
+      );
     }
 
     await this.s3Client.send(

@@ -24,7 +24,9 @@ const lokiUsername = process.env.LOKI_USERNAME?.trim();
 const lokiPassword = process.env.LOKI_PASSWORD;
 
 if ((lokiUsername || lokiPassword) && !lokiHost) {
-  throw new Error('LOKI_HOST es requerido cuando se configuran credenciales de Loki.');
+  throw new Error(
+    'LOKI_HOST es requerido cuando se configuran credenciales de Loki.',
+  );
 }
 if (Boolean(lokiUsername) !== Boolean(lokiPassword)) {
   throw new Error('LOKI_USERNAME y LOKI_PASSWORD deben configurarse juntos.');
@@ -43,9 +45,19 @@ const logTransport = isDevelopment
             target: 'pino-loki',
             options: {
               host: lokiHost,
-              labels: { application: 'impacta-backend', environment: process.env.NODE_ENV ?? 'production' },
+              labels: {
+                application: 'impacta-backend',
+                environment: process.env.NODE_ENV ?? 'production',
+              },
               silenceErrors: true,
-              ...(lokiUsername && lokiPassword ? { basicAuth: { username: lokiUsername, password: lokiPassword } } : {}),
+              ...(lokiUsername && lokiPassword
+                ? {
+                    basicAuth: {
+                      username: lokiUsername,
+                      password: lokiPassword,
+                    },
+                  }
+                : {}),
             },
           },
         ],
@@ -60,7 +72,11 @@ const logTransport = isDevelopment
         ...(logTransport && { transport: logTransport }),
         redact: ['req.headers.authorization', 'req.headers.cookie'],
         serializers: {
-          req: (request) => ({ id: request.id, method: request.method, url: request.url }),
+          req: (request) => ({
+            id: request.id,
+            method: request.method,
+            url: request.url,
+          }),
           res: (response) => ({ statusCode: response.statusCode }),
         },
       },

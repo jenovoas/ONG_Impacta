@@ -139,10 +139,9 @@ describe('DonationsService (portal donante)', () => {
 
       await service.confirmDonation({ captureId: 'capture-1' }, 'SUCCEEDED');
 
-      expect(prisma.$transaction).toHaveBeenCalledWith(
-        expect.any(Function),
-        { isolationLevel: 'Serializable' },
-      );
+      expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), {
+        isolationLevel: 'Serializable',
+      });
       expect(tx.campaignP2PPage.update).toHaveBeenCalledWith({
         where: { id: 'page-1' },
         data: { currentAmount: { increment: 250 } },
