@@ -1,4 +1,11 @@
-import { Controller, Get, Param, Res, NotFoundException, Logger } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Res,
+  NotFoundException,
+  Logger,
+} from '@nestjs/common';
 import { StorageService } from './storage.service';
 import type { Response } from 'express';
 import { Public } from '../../auth/decorators/public.decorator';

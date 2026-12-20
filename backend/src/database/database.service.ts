@@ -24,7 +24,11 @@ export class DatabaseService
           }
           // Delegate Prisma model properties (e.g. user, member, donation) to extended client
           if (prop in target.extendedClient) {
-            return Reflect.get(target.extendedClient, prop, target.extendedClient);
+            return Reflect.get(
+              target.extendedClient,
+              prop,
+              target.extendedClient,
+            );
           }
           return value;
         }
