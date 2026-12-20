@@ -182,7 +182,7 @@ export default async function LandingPage() {
                 </p>
               </div>
               <div className="mt-8 pt-4 border-t border-[#2a2a2a]/50 text-xs font-semibold text-[#00a8ff] flex items-center gap-1">
-                <span>Geolocalización en mapa</span>
+                <span>Registro de ubicación de campo</span>
                 <Icon name="arrow-right" className="h-4 w-4" />
               </div>
             </div>
