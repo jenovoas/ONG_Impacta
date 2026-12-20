@@ -48,24 +48,24 @@ export default async function LandingPage() {
 
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#bec7d3]">
-            <a href="#modules" className="hover:text-[#00a8ff] transition-colors">Módulos</a>
-            <a href="#impact" className="hover:text-[#00a8ff] transition-colors">Impacto Vivo</a>
+            <a href="#modules" className="inline-flex min-h-11 items-center hover:text-[#00a8ff] transition-colors">Módulos</a>
+            <a href="#impact" className="inline-flex min-h-11 items-center hover:text-[#00a8ff] transition-colors">Impacto Vivo</a>
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 sm:gap-4">
             <a
               href={`${appDashboardUrl}/login`}
-              className="text-sm font-semibold px-5 py-2.5 rounded-lg text-[#e5e2e1] hover:text-white hover:bg-[#1c1b1b] transition-all"
+              className="hidden sm:inline-flex min-h-11 items-center text-sm font-semibold px-5 py-3 rounded-lg text-[#e5e2e1] hover:text-white hover:bg-[#1c1b1b] transition-all"
             >
               Iniciar Sesión
             </a>
             <a
               href={`${appDashboardUrl}/login`}
-              className="text-sm font-semibold px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#00a8ff] to-[#00d4aa] text-[#003352] hover:opacity-90 transition-opacity shadow-md shadow-[#00a8ff]/20 flex items-center gap-2"
+              className="min-h-11 text-sm font-semibold px-4 sm:px-5 py-3 rounded-lg bg-gradient-to-r from-[#00a8ff] to-[#00d4aa] text-[#003352] hover:opacity-90 transition-opacity shadow-md shadow-[#00a8ff]/20 flex items-center gap-2"
             >
               <span>Acceso ONG</span>
-              <span className="material-symbols-outlined text-lg">arrow_forward</span>
+              <span className="material-symbols-outlined hidden text-lg sm:inline-flex">arrow_forward</span>
             </a>
           </div>
         </div>
@@ -286,7 +286,7 @@ export default async function LandingPage() {
                 href="https://pinguinoseguro.cl"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white hover:text-[#00d4aa] transition-colors font-semibold"
+                className="inline-flex min-h-11 items-center text-white hover:text-[#00d4aa] transition-colors font-semibold"
               >
                 Pingüino Seguro
               </a>
