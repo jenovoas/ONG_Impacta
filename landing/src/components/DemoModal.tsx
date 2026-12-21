@@ -99,7 +99,7 @@ export default function DemoModal({ open, onClose }: DemoModalProps) {
               Solicitar Demostración
             </h3>
             <p className="text-xs text-[#bec7d3] mt-1">
-              Te contactamos en menos de 24 horas hábiles.
+              Comparte tus datos para enviar una solicitud de demostración.
             </p>
           </div>
           <button
@@ -108,7 +108,7 @@ export default function DemoModal({ open, onClose }: DemoModalProps) {
             className="text-[#bec7d3] hover:text-white transition-colors p-2 -mr-2"
             aria-label="Cerrar"
           >
-            <span className="material-symbols-outlined">close</span>
+            <span aria-hidden="true" className="text-xl leading-none">×</span>
           </button>
         </div>
 
@@ -116,11 +116,11 @@ export default function DemoModal({ open, onClose }: DemoModalProps) {
         {done ? (
           <div className="p-8 text-center">
             <div className="w-16 h-16 rounded-full bg-[#00d4aa]/15 border border-[#00d4aa]/30 flex items-center justify-center mx-auto mb-4">
-              <span className="material-symbols-outlined text-[#00d4aa] text-3xl">check_circle</span>
+            <span aria-hidden="true" className="text-3xl text-[#00d4aa]">✓</span>
             </div>
             <h4 className="text-lg font-bold text-white font-headline mb-2">¡Solicitud enviada!</h4>
             <p className="text-sm text-[#bec7d3]">
-              Recibirás un correo con los próximos pasos.
+              La solicitud quedó registrada.
             </p>
           </div>
         ) : (

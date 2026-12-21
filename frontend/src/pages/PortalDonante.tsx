@@ -197,8 +197,7 @@ export const PortalDonante: React.FC = () => {
             <div>
               <h3 className="font-bold text-white text-base">Funcionalidad en preparación</h3>
               <p className="text-sm text-gray-400 mt-1">
-                Estamos sincronizando la integración con el portal de donantes. Tus transacciones
-                se actualizarán automáticamente en cuanto finalice el proceso.
+                No se pudo consultar el historial. Comprueba tu conexión e inténtalo de nuevo.
               </p>
             </div>
           </div>
@@ -226,16 +225,18 @@ export const PortalDonante: React.FC = () => {
                       <p className="text-xs font-medium text-gray-500 mt-3">Cargando tus aportes...</p>
                     </td>
                   </tr>
-                ) : isError || donations.length === 0 ? (
+                ) : isError ? (
+                  <tr>
+                    <td colSpan={6} className="px-8 py-12 text-center text-sm text-[#ffb4ab]">No pudimos cargar tus donaciones. Inténtalo de nuevo.</td>
+                  </tr>
+                ) : donations.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-8 py-20 text-center">
                       <div className="w-16 h-16 rounded-full bg-white/5 border border-white/5 flex items-center justify-center mx-auto mb-4 text-gray-500">
                         <Heart className="w-8 h-8" />
                       </div>
                       <p className="text-white font-bold text-lg">Aún no tienes donaciones</p>
-                      <p className="text-gray-500 text-xs font-medium mt-1">
-                        Recibos disponibles tras sync de la plataforma.
-                      </p>
+                      <p className="text-gray-500 text-xs font-medium mt-1">Cuando haya aportes asociados a tu cuenta, aparecerán aquí.</p>
                     </td>
                   </tr>
                 ) : (
