@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Impacta+ — Plataforma SaaS para ONGs y Conservación',
-  description: 'Gestión transparente de socios, donaciones, biblioteca de especies y misiones de campo para organizaciones ecológicas.',
+  description: 'Referencia visual de los módulos de gestión disponibles en Impacta+.',
 };
 
 export default function RootLayout({

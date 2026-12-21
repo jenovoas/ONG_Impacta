@@ -13,6 +13,8 @@ import {
   Building2,
   Activity,
   Heart,
+  Menu,
+  X,
 } from 'lucide-react';
 import { useAuthStore } from '../store/auth.store';
 import { clsx, type ClassValue } from 'clsx';
@@ -95,11 +97,20 @@ export const Sidebar: React.FC = () => {
   const activePath = typeof window !== 'undefined' ? window.location.pathname : '';
   const initialOpen = groupsByPath[activePath] || 'overview';
   const [openId, setOpenId] = useState<string>(initialOpen);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const toggle = (id: string) => setOpenId((cur) => (cur === id ? '' : id));
 
   return (
-    <aside className="w-72 h-screen glass-card border-r border-white/5 flex flex-col sticky top-0">
+    <>
+      <div className="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-white/10 bg-[#0c0c0c]/95 px-4 backdrop-blur lg:hidden">
+        <span className="text-xl font-black uppercase italic tracking-tight text-white">Impacta<span className="text-secondary">+</span></span>
+        <button type="button" onClick={() => setMobileOpen(!mobileOpen)} aria-expanded={mobileOpen} aria-label={mobileOpen ? 'Cerrar navegación' : 'Abrir navegación'} className="flex h-11 w-11 items-center justify-center rounded-xl text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-primary">
+          {mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        </button>
+      </div>
+      {mobileOpen && <button type="button" aria-label="Cerrar navegación" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-40 bg-black/70 lg:hidden" />}
+    <aside className={cn('fixed inset-y-0 left-0 z-50 flex h-screen w-[min(18rem,88vw)] flex-col border-r border-white/10 bg-[#101010] transition-transform lg:sticky lg:top-0 lg:z-auto lg:w-72 lg:translate-x-0', mobileOpen ? 'translate-x-0' : '-translate-x-full')}>
       <div className="p-8 pb-4">
         <h1 className="text-2xl font-black impacta-gradient-text uppercase italic tracking-tighter">
           Impacta<span className="text-secondary">+</span>
@@ -142,6 +153,7 @@ export const Sidebar: React.FC = () => {
                         <NavLink
                           key={it.to}
                           to={it.to}
+                          onClick={() => setMobileOpen(false)}
                           className={({ isActive }) => cn(
                             'flex items-center gap-3 px-3 py-2 rounded-lg transition-all text-sm',
                             isActive
@@ -165,6 +177,7 @@ export const Sidebar: React.FC = () => {
         <div className="mt-4 pt-4 border-t border-white/5">
           <NavLink
             to="/portal"
+            onClick={() => setMobileOpen(false)}
             className={({ isActive }) => cn(
               'flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all text-sm font-bold',
               isActive
@@ -191,8 +204,8 @@ export const Sidebar: React.FC = () => {
         </div>
 
         <button
-          onClick={() => { clearAuth(); navigate('/login'); }}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-error hover:bg-error/10 transition-colors font-bold"
+          onClick={() => { clearAuth(); navigate('/login'); setMobileOpen(false); }}
+          className="flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-3 font-bold text-error transition-colors hover:bg-error/10"
         >
           <LogOut className="w-5 h-5" />
           Cerrar Sesión
@@ -202,5 +215,6 @@ export const Sidebar: React.FC = () => {
         </p>
       </div>
     </aside>
+    </>
   );
 };

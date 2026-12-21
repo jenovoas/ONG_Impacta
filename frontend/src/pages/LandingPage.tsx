@@ -262,7 +262,7 @@ export const LandingPage: React.FC = () => {
                   </div>
                   <h4 className="text-xl font-bold text-white mb-3 font-headline">Biblioteca de Especies</h4>
                   <p className="text-sm text-[#bec7d3] leading-relaxed">
-                    Fichas de flora y fauna con estado de conservación, descripciones e imágenes.
+                    Fichas de flora y fauna con descripciones e imágenes. No incluyen una clasificación UICN validada.
                   </p>
                 </div>
                 <button
@@ -379,7 +379,7 @@ export const LandingPage: React.FC = () => {
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-[#00d4aa] shrink-0 mt-0.5" />
-                  <span className="text-sm text-[#e5e2e1]">Exportación de donaciones en formato CSV</span>
+                  <span className="text-sm text-[#e5e2e1]">Consulta de donaciones registradas en la organización</span>
                 </li>
               </ul>
             </div>

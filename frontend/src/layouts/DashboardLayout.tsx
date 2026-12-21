@@ -5,10 +5,9 @@ import { motion } from 'framer-motion';
 
 export const DashboardLayout: React.FC = () => {
   return (
-    <div className="flex min-h-screen relative overflow-hidden bg-[#0c0c0c] text-[#e5e2e1]">
+    <div className="relative flex min-h-screen overflow-x-hidden bg-[#0c0c0c] text-[#e5e2e1]">
       <Sidebar />
-      
-      <main className="flex-1 p-10 overflow-auto relative z-10">
+      <main className="relative z-10 min-w-0 flex-1 overflow-x-hidden px-4 pb-8 pt-20 sm:px-6 sm:pt-8 lg:px-10">
         <motion.div
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
