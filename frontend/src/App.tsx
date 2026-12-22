@@ -12,6 +12,8 @@ const RegisterPage = lazy(() => import('./pages/Register').then(({ RegisterPage 
 const LandingPage = lazy(() => import('./pages/LandingPage').then(({ LandingPage }) => ({ default: LandingPage })));
 const Overview = lazy(() => import('./pages/Overview').then(({ Overview }) => ({ default: Overview })));
 const Species = lazy(() => import('./pages/Species').then(({ Species }) => ({ default: Species })));
+const NormativaFloraFauna = lazy(() => import('./pages/NormativaFloraFauna').then(({ NormativaFloraFauna }) => ({ default: NormativaFloraFauna })));
+const NormativaPublicPage = lazy(() => import('./pages/NormativaFloraFauna').then(({ NormativaPublicPage }) => ({ default: NormativaPublicPage })));
 const Donations = lazy(() => import('./pages/Donations').then(({ Donations }) => ({ default: Donations })));
 const DonationDetail = lazy(() => import('./pages/DonationDetail').then(({ DonationDetail }) => ({ default: DonationDetail })));
 const Donors = lazy(() => import('./pages/Donors').then(({ Donors }) => ({ default: Donors })));
@@ -92,6 +94,7 @@ function App() {
                   <Route path="users" element={<Users />} />
                   <Route path="users/:userId" element={<UserDetail />} />
                   <Route path="species" element={<Species />} />
+                  <Route path="normativa" element={<NormativaFloraFauna />} />
                   <Route path="missions" element={<Missions />} />
                   <Route path="members" element={<Members />} />
                   <Route path="organization" element={<OrganizationProfile />} />
@@ -101,6 +104,7 @@ function App() {
                   element={accessToken ? <PortalDonante /> : <Navigate to="/login" />}
                 />
                 <Route path="/p2p/:slug" element={<P2PPublicPage />} />
+                <Route path="/normativa" element={<NormativaPublicPage />} />
 
                 <Route path="*" element={<Navigate to="/" />} />
               </Routes>

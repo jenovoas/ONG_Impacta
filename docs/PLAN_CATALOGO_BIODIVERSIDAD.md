@@ -111,6 +111,13 @@ Cada dato importante debe poder responder:
 
 Las fichas no deben presentar como certeza información que todavía está en revisión.
 
+### Marco legal de flora y fauna
+
+El inventario verificado de leyes, decretos y tratados aplicables a la protección de flora y fauna silvestre, bosque nativo, humedales, áreas protegidas y evaluación ambiental se mantiene en
+[NORMATIVA_LEGAL_FLORA_FAUNA_CHILE.md](NORMATIVA_LEGAL_FLORA_FAUNA_CHILE.md).
+La sección **Normativa flora y fauna** del catálogo consume la misma fuente estructurada y tipada del frontend
+(`frontend/src/data/normativaFloraFauna.ts`), con enlaces oficiales BCN Ley Chile y fecha de verificación visible.
+
 ## Decisiones propuestas para revisar
 
 ### Territorio inicial

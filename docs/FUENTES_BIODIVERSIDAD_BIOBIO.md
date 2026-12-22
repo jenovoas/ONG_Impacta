@@ -77,6 +77,13 @@ Los registros de ocurrencia comunitarios deberán conservar licencia, autoría, 
 6. Observación comunitaria pendiente.
 7. Contenido educativo redactado por Impacta+ con referencias explícitas.
 
+## Marco normativo de referencia
+
+El inventario legal verificado de flora, fauna, bosque nativo, humedales y áreas protegidas se mantiene en
+[NORMATIVA_LEGAL_FLORA_FAUNA_CHILE.md](NORMATIVA_LEGAL_FLORA_FAUNA_CHILE.md), con fichas por norma, artículos,
+sanciones, estado de vigencia y enlaces oficiales BCN Ley Chile. Es la fuente que sincroniza la sección
+**Normativa flora y fauna** del frontend.
+
 ## Próxima tarea de investigación
 
 Construir la lista piloto de 20–30 especies usando primero SIMBIO, la ficha del Humedal Río Curanilahue, el inventario forestal comunal y el RCE. Cada especie deberá incluir fuente primaria, estado de conservación, hábitat, condición de origen y sensibilidad geográfica.
