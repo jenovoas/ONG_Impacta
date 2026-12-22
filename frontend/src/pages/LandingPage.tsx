@@ -160,6 +160,7 @@ export const LandingPage: React.FC = () => {
               <a href="#how-it-works" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Cómo funciona</a>
               <a href="#why-us" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Por qué Impacta+</a>
               <a href="#impact" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Impacto</a>
+              <Link to="/normativa" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Normativa</Link>
             </nav>
 
             {/* Actions */}
@@ -485,6 +486,9 @@ export const LandingPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-right">
               <span>© {new Date().getFullYear()} Impacta+. Todos los derechos reservados.</span>
               {/* Pendiente de definir: correo oficial y enlaces a privacidad y términos legales. */}
+              <Link to="/normativa" className="inline-flex min-h-11 items-center font-semibold text-[#95ccff] underline decoration-[#95ccff]/40 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">
+                Normativa flora y fauna
+              </Link>
               <span className="hidden sm:inline text-[#2a2a2a]">|</span>
               <span className="inline-flex items-center gap-1.5 text-[#95ccff]/90 font-medium">
                 Operado por{' '}

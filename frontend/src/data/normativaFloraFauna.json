@@ -1,0 +1,2828 @@
+[
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "fauna silvestre",
+      "caza",
+      "especies protegidas"
+    ],
+    "normasRelacionadas": [
+      "Decreto Supremo N° 5 de 1998",
+      "Ley N° 20.962",
+      "Ley N° 21.600"
+    ],
+    "observaciones": [],
+    "id": "ley-19473",
+    "numero": "Ley N° 19.473",
+    "tipo": "Ley",
+    "numeroNorma": "19.473",
+    "tituloOficial": "SUSTITUYE TEXTO DE LA LEY N° 4.601, SOBRE CAZA, Y ARTICULO 609 DEL CODIGO CIVIL",
+    "anioPromulgacion": 1996,
+    "anioPublicacion": 1996,
+    "fechaPromulgacion": "1996-09-04",
+    "fechaPublicacion": "1996-09-27",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Carabineros de Chile",
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Autoridad Marítima"
+    ],
+    "categoria": "Caza y fauna silvestre",
+    "bcnId": 30840,
+    "queProtege": "Regula la caza, captura, crianza, conservación y utilización sustentable de la fauna silvestre en Chile; sustituye el texto de la Ley N° 4.601 y fija el régimen de especies protegidas, permisos, cotos, criaderos, vedas y sanciones. Conserva el número de ley N° 4.601 en el texto sustituido.",
+    "obligaciones": [
+      "Contar con permiso o carné de caza y autorización expresa del dueño del predio para cazar (arts. 8 y 10).",
+      "Acreditar la legítima procedencia u obtención de ejemplares de especies protegidas o clasificadas según el art. 37 de la Ley N° 19.300 y de especies de los Anexos I y II del Convenio sobre Conservación de Especies Migratorias (art. 22).",
+      "Inscribirse y cumplir las condiciones de cotos de caza, criaderos y centros de reproducción, rehabilitación y exhibición (arts. 10 a 21).",
+      "Declarar existencias de animales de especies cuya caza o captura está prohibida dentro de tres meses desde la entrada en vigencia de la ley (art. 1 transitorio)."
+    ],
+    "prohibiciones": [
+      "Cazar o capturar ejemplares de especies catalogadas como en peligro crítico, en peligro, vulnerables, casi amenazadas o con datos insuficientes, así como especies beneficiosas, de densidades reducidas o de equilibrio ecosistémico (art. 3).",
+      "Levantar nidos, destruir madrigueras o recolectar huevos y crías, salvo excepciones calificadas del SAG con fines científicos o de reproducción (art. 5).",
+      "Cazar o capturar en áreas del Sistema Nacional de Áreas Protegidas, reservas de la biósfera, áreas prohibidas de caza, zonas urbanas, ferrocarriles, aeropuertos, caminos públicos, lugares de interés científico, sitios prioritarios para la conservación y corredores biológicos (art. 7).",
+      "Vender animales silvestres o sus partes obtenidos en contravención a la ley (art. 6) e introducir especies exóticas de fauna silvestre sin autorización del SAG y del SBAP (art. 25)."
+    ],
+    "sanciones": [
+      "Multa de 1 a 25 UTM, retención de armas de fuego de caza por seis meses y suspensión o inhabilitación del permiso de caza según proceda (art. 29).",
+      "Prisión en su grado medio a máximo, multa de 3 a 50 UTM y comiso de armas o instrumentos para cazar, capturar o comerciar especies prohibidas, infringir el art. 25 o valerse de métodos de atracción (art. 30).",
+      "Presidio menor en grados mínimo a medio, multa de 5 a 100 UTM y comiso de armas o instrumentos para caza, captura o comercio habitual de especies protegidas (art. 31).",
+      "Reincidencia puede elevar al duplo las multas y ordenar clausura de establecimientos (art. 32); comiso siempre de animales, piezas, partes, productos o subproductos cazados ilegalmente (art. 35)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 06-09-2023. Modificada, entre otras, por Ley N° 20.962 (2016) y Ley N° 21.600 (2023).",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 30840",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=30840",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Agrícola y Ganadero (SAG)",
+        "url": "https://www.sag.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "fauna silvestre",
+      "caza",
+      "especies protegidas",
+      "tortola",
+      "conejos",
+      "liebres"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 19.473"
+    ],
+    "observaciones": [],
+    "id": "ds-5-1998",
+    "numero": "Decreto Supremo N° 5 de 1998",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "5",
+    "tituloOficial": "APRUEBA REGLAMENTO DE LA LEY DE CAZA",
+    "anioPromulgacion": 1998,
+    "anioPublicacion": 1998,
+    "fechaPromulgacion": "1998-01-09",
+    "fechaPublicacion": "1998-12-07",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Carabineros de Chile",
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)"
+    ],
+    "categoria": "Caza y fauna silvestre",
+    "bcnId": 128106,
+    "queProtege": "Reglamenta la Ley N° 19.473: nómina de especies protegidas y dañinas, zonas y temporadas de caza, cuotas, métodos permitidos y prohibidos, cotos de caza, criaderos y centros de reproducción, rehabilitación y exhibición.",
+    "obligaciones": [
+      "Portar carné o permiso de caza menor o mayor y cumplir sus requisitos (arts. 11 a 15).",
+      "Inscribirse en el Registro Nacional de Cazadores (art. 22) y cumplir las condiciones de funcionamiento de cotos, criaderos y centros (arts. 27 a 67).",
+      "Enviar declaración semestral del movimiento de animales dentro de los primeros diez días de enero y julio (art. 68) y declarar existencias antes del inicio del período de veda (art. 69).",
+      "Respetar el bienestar animal y no obstruir la fiscalización del SAG (arts. 26 y 68)."
+    ],
+    "prohibiciones": [
+      "Cazar o capturar las especies prohibidas individualizadas en el art. 4 del reglamento.",
+      "Cazar en dormideros, aguadas, sitios de nidificación, reproducción y crianza; emplear trampas, señuelos o cebaderos; cazar de noche, salvo las excepciones reglamentarias (art. 25).",
+      "Cazar a menos de 400 metros de poblados o viviendas rurales aisladas (caza menor) o a menos de 1.000 metros (caza mayor) (art. 25).",
+      "Liberar en el territorio nacional animales declarados dañinos (art. 64) e introducir fauna silvestre exótica sin autorización (arts. 70 a 73)."
+    ],
+    "sanciones": [
+      "Las infracciones se sancionan conforme a la Ley N° 19.473 (arts. 29 a 32): multas, retención de armas, suspensión o inhabilitación de permisos, presidio y comiso.",
+      "Los funcionarios facultados pueden comisar animales, piezas, partes, productos, subproductos y armas (art. 82); los animales vivos se destinan a centros de rescate, rehabilitación o reproducción (art. 83)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 25-03-2015. Modificado, entre otros, por Decreto Supremo N° 53 de 2004 y Decretos Supremos N° 6 y N° 65 de 2015.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 128106",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=128106",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Agrícola y Ganadero (SAG)",
+        "url": "https://www.sag.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "clasificación de especies",
+      "estado de conservación",
+      "UICN",
+      "RCE"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 19.300",
+      "Ley N° 19.473",
+      "Ley N° 20.283",
+      "Ley N° 18.892"
+    ],
+    "observaciones": [],
+    "id": "ds-29-2011",
+    "numero": "Decreto Supremo N° 29 de 2011",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "29",
+    "tituloOficial": "APRUEBA REGLAMENTO PARA LA CLASIFICACIÓN DE ESPECIES SILVESTRES SEGÚN ESTADO DE CONSERVACIÓN",
+    "anioPromulgacion": 2011,
+    "anioPublicacion": 2012,
+    "fechaPromulgacion": "2011-07-26",
+    "fechaPublicacion": "2012-04-27",
+    "organismoEmisor": [
+      "Ministerio del Medio Ambiente"
+    ],
+    "organismosFiscalizadores": [
+      "Ministerio del Medio Ambiente (MMA)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)"
+    ],
+    "categoria": "Clasificación de especies (RCE)",
+    "bcnId": 1039460,
+    "queProtege": "Establece el procedimiento y las categorías de conservación (recomendadas por la UICN) para clasificar especies nativas de plantas, algas, hongos y animales silvestres en Chile, en aplicación del art. 37 de la Ley N° 19.300.",
+    "obligaciones": [
+      "El Ministerio del Medio Ambiente coordina y administra el procedimiento de clasificación con asesoría técnica del Comité de Clasificación y pronunciamiento del Consejo de Ministros para la Sustentabilidad (arts. 3 y 15 a 29).",
+      "Abrir expediente público por cada proceso, permitir aportes de antecedentes por cualquier persona (art. 25) y someter la propuesta preliminar a consulta pública por un mes (art. 27).",
+      "Aplicar las categorías UICN: Extinta, Extinta en Estado Silvestre, En Peligro Crítico, En Peligro, Vulnerable, Casi Amenazada, Preocupación Menor y Datos Insuficientes (arts. 5 a 13)."
+    ],
+    "prohibiciones": [
+      "No fija prohibiciones directas; la clasificación habilita y condiciona las prohibiciones y regulaciones sectoriales (Ley N° 19.473, Ley N° 20.283 y Ley N° 18.892)."
+    ],
+    "sanciones": [
+      "No establece sanciones propias; las infracciones asociadas a especies clasificadas se sancionan conforme a la normativa sectorial (Ley N° 19.300, Ley N° 19.473, Ley N° 20.283 y Ley N° 18.892)."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 27-04-2012. Deroga el Decreto Supremo N° 75 de 2005 (art. 34).",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1039460",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1039460",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Clasificación de Especies — Ministerio del Medio Ambiente",
+        "url": "https://clasificacionespecies.mma.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Ministerio del Medio Ambiente (MMA)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "bosque nativo",
+      "formaciones xerofíticas",
+      "especies nativas",
+      "glaciares",
+      "humedales"
+    ],
+    "normasRelacionadas": [
+      "Decreto Supremo N° 93 de 2008",
+      "Decreto Supremo N° 82 de 2010",
+      "Decreto Ley N° 701",
+      "Ley N° 21.600"
+    ],
+    "observaciones": [],
+    "id": "ley-20283",
+    "numero": "Ley N° 20.283",
+    "tipo": "Ley",
+    "numeroNorma": "20.283",
+    "tituloOficial": "LEY SOBRE RECUPERACIÓN DEL BOSQUE NATIVO Y FOMENTO FORESTAL",
+    "anioPromulgacion": 2008,
+    "anioPublicacion": 2008,
+    "fechaPromulgacion": "2008-07-11",
+    "fechaPublicacion": "2008-07-30",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Corporación Nacional Forestal (CONAF)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Carabineros de Chile",
+      "Juzgados de Policía Local"
+    ],
+    "categoria": "Bosque nativo, xerofíticas y forestal",
+    "bcnId": 274894,
+    "queProtege": "Protege, recupera y mejora los bosques nativos y las formaciones xerofíticas, asegurando la sustentabilidad forestal; regula la corta mediante planes de manejo, la protección de suelos, aguas y humedales, y crea el Fondo de Conservación, Recuperación y Manejo Sustentable del Bosque Nativo.",
+    "obligaciones": [
+      "Presentar y obtener aprobación previa de un plan de manejo para toda acción de corta de bosque nativo (art. 5) y de un plan de trabajo para corta, destrucción o descepado de formaciones xerofíticas (art. 60).",
+      "Reforestar o regenerar superficies según el plan de manejo (art. 14) y cumplir las medidas de protección ambiental de suelos, aguas, glaciares y humedales (arts. 15 a 20).",
+      "Acreditar el origen legal de las maderas y productos forestales a requerimiento de la autoridad (art. 58).",
+      "Obtener autorización de CONAF para intervenciones excepcionales en especies protegidas y presentar planes de manejo de preservación (arts. 16 a 20)."
+    ],
+    "prohibiciones": [
+      "Cortar, eliminar, destruir o descepar individuos de especies vegetales nativas clasificadas en peligro crítico, en peligro o vulnerables que formen parte de un bosque nativo, y alterar su hábitat (art. 19).",
+      "Cortar, destruir, eliminar o menoscabar árboles y arbustos nativos dentro de 500 metros de glaciares (art. 17) y realizar cortas sin plan de manejo aprobado (art. 5).",
+      "Cortar, destruir o descepar formaciones xerofíticas sin plan de trabajo aprobado (art. 60) o incumplir las normas protectivas del Reglamento de Suelos, Aguas y Humedales.",
+      "Intervenir bosque nativo en contravención a las normas de protección ambiental del Título III (arts. 15 a 21)."
+    ],
+    "sanciones": [
+      "Corta no autorizada: multa equivalente al doble del valor comercial de los productos cortados, con mínimo de 5 UTM por hectárea; comiso de productos y aumento del 200% si fueron retirados del predio (art. 51).",
+      "Daño a especies clasificadas en peligro crítico, en peligro o vulnerables no autorizado: multa de 5 a 50 UTM por ejemplar sin valor comercial, o doble del valor comercial; comiso y aumento del 200% si los productos salieron del predio (art. 52).",
+      "Incumplimiento de obligaciones del plan de manejo, reforestación, acreditación de origen o formaciones xerofíticas: multas de 2 a 15 UTM por hectárea según el caso (art. 54).",
+      "Delitos por presentar o elaborar planes de manejo basados en certificados falsos o antecedentes falsos: presidio menor en sus grados mínimo a máximo y multas (arts. 49 y 50); acreditadores forestales sancionados conforme al art. 193 del Código Penal (art. 40)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 29-09-2025. Modificada, entre otras, por la Ley N° 21.600 (2023).",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 274894",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=274894",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Servicio de Biodiversidad y Áreas Protegidas (SBAP) — MMA",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "bosque nativo",
+      "formaciones xerofíticas",
+      "planes de manejo",
+      "guías de libre tránsito"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 20.283",
+      "Decreto Supremo N° 82 de 2010"
+    ],
+    "observaciones": [],
+    "id": "ds-93-2008",
+    "numero": "Decreto Supremo N° 93 de 2008",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "93",
+    "tituloOficial": "REGLAMENTO GENERAL DE LA LEY SOBRE RECUPERACION DEL BOSQUE NATIVO Y FOMENTO FORESTAL",
+    "anioPromulgacion": 2008,
+    "anioPublicacion": 2009,
+    "fechaPromulgacion": "2008-11-26",
+    "fechaPublicacion": "2009-10-05",
+    "organismoEmisor": [
+      "Ministerio de Agricultura",
+      "Subsecretaría de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Corporación Nacional Forestal (CONAF)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Carabineros de Chile"
+    ],
+    "categoria": "Bosque nativo, xerofíticas y forestal",
+    "bcnId": 1006865,
+    "queProtege": "Reglamenta la Ley N° 20.283 en materia de planes de manejo forestal, planes de manejo de preservación, planes de trabajo en formaciones xerofíticas, autorización simple de corta, guías de libre tránsito, acreditadores forestales y fiscalización.",
+    "obligaciones": [
+      "Presentar plan de manejo forestal, plan de manejo de preservación, plan de trabajo o solicitud de autorización simple según corresponda (arts. 2, 13, 27 y 30).",
+      "Acompañar los antecedentes técnicos, cartografía, inscripción de dominio y demás documentos exigidos (arts. 21 a 28).",
+      "Obtener y portar guías de libre tránsito que acrediten el origen legal de productos primarios de bosque nativo (arts. 32 a 34).",
+      "Cumplir las obligaciones de los planes aprobados y las certificaciones de acreditadores forestales inscritos (arts. 36 a 59)."
+    ],
+    "prohibiciones": [
+      "Cortar o intervenir bosque nativo o formaciones xerofíticas sin plan de manejo, plan de trabajo o autorización simple aprobada (arts. 2, 3 y 13).",
+      "Transportar, acopiar o tener productos primarios de bosque nativo sin la guía de libre tránsito correspondiente (arts. 32 a 34).",
+      "Incumplir las prescripciones técnicas y ambientales del plan o el cronograma comprometido (arts. 14 a 20 y 37 a 39)."
+    ],
+    "sanciones": [
+      "Las infracciones se sancionan con las multas y comisos de la Ley N° 20.283 (arts. 51 a 54).",
+      "El reglamento contempla comiso de productos e instrumentos (art. 43), solicitud de paralización de faenas (art. 40) y obligación de presentar planes de corrección (art. 44)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 10-03-2012. Modificado por Decreto Supremo N° 26 de 2012.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1006865",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1006865",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "bosque nativo",
+      "fondo de conservación",
+      "bonificaciones"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 20.283",
+      "Decreto Supremo N° 93 de 2008"
+    ],
+    "observaciones": [],
+    "id": "ds-95-2008",
+    "numero": "Decreto Supremo N° 95 de 2008",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "95",
+    "tituloOficial": "REGLAMENTO DEL FONDO DE CONSERVACION, RECUPERACION Y MANEJO SUSTENTABLE DEL BOSQUE NATIVO",
+    "anioPromulgacion": 2008,
+    "anioPublicacion": 2009,
+    "fechaPromulgacion": "2008-11-26",
+    "fechaPublicacion": "2009-10-05",
+    "organismoEmisor": [
+      "Ministerio de Agricultura",
+      "Subsecretaría de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Corporación Nacional Forestal (CONAF)",
+      "Ministerio de Agricultura",
+      "Tesorería General de la República"
+    ],
+    "categoria": "Bosque nativo, xerofíticas y forestal",
+    "bcnId": 1006866,
+    "queProtege": "Reglamenta el Fondo concursable de conservación, recuperación y manejo sustentable del bosque nativo establecido en la Ley N° 20.283, las bonificaciones, concursos, beneficiarios y control de los recursos.",
+    "obligaciones": [
+      "Postular mediante concurso público con un proyecto de plan de manejo (arts. 7 a 24).",
+      "Acreditar la ejecución de las actividades comprometidas para percibir las bonificaciones (arts. 22 y 29).",
+      "Cumplir el plan de manejo y las obligaciones asumidas; informar a CONAF y reintegrar los montos percibidos en caso de incumplimiento (art. 32)."
+    ],
+    "prohibiciones": [
+      "Incumplir las obligaciones del plan de manejo o las condiciones del concurso (art. 32).",
+      "Desistirse de un plan de manejo aprobado sin acompañar el comprobante de reintegro de bonificaciones y franquicias (art. 33).",
+      "Transferir las bonificaciones fuera de las reglas legales de cesión (arts. 25 y 34 de la Ley N° 20.283)."
+    ],
+    "sanciones": [
+      "Incumplimiento de planes beneficiados: multas del art. 54 de la Ley N° 20.283, reintegro de los montos percibidos y pérdida de los beneficios del concurso (art. 32)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 18-08-2011. Modificado por Decreto Supremo N° 11 de 2011.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1006866",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1006866",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "suelos",
+      "aguas",
+      "humedales",
+      "Ramsar",
+      "bosque nativo",
+      "formaciones xerofíticas"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 20.283",
+      "Decreto Supremo N° 93 de 2008",
+      "Decreto Supremo N° 1 de 2025"
+    ],
+    "observaciones": [],
+    "id": "ds-82-2010",
+    "numero": "Decreto Supremo N° 82 de 2010",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "82",
+    "tituloOficial": "APRUEBA REGLAMENTO DE SUELOS, AGUAS Y HUMEDALES",
+    "anioPromulgacion": 2010,
+    "anioPublicacion": 2011,
+    "fechaPromulgacion": "2010-07-20",
+    "fechaPublicacion": "2011-02-11",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Corporación Nacional Forestal (CONAF)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Carabineros de Chile"
+    ],
+    "categoria": "Bosque nativo, xerofíticas y forestal",
+    "bcnId": 1022943,
+    "queProtege": "Reglamenta la protección de suelos, manantiales, cuerpos y cursos naturales de agua, glaciares y humedales declarados Sitios Prioritarios de Conservación o sitios Ramsar en la corta de bosque nativo, plantaciones y formaciones xerofíticas (art. 17 de la Ley N° 20.283).",
+    "obligaciones": [
+      "Cumplir las prescripciones del reglamento en los planes de manejo, planes de trabajo y autorizaciones simples de corta (art. 1).",
+      "Mantener coberturas mínimas de árboles y arbustos después de la intervención: 20% o 40% según pendiente en formaciones xerofíticas y tipos esclerófilo/palma chilena (art. 7); 30% o 40% en los demás bosques nativos, y 60% en suelos de pendiente sobre 60% o lluvia sobre 1.500 mm (art. 8).",
+      "Dejar una faja de protección de 10 metros en humedales prioritarios o Ramsar, con al menos 50% de cobertura arbórea (art. 12).",
+      "Adoptar medidas para evitar erosión, sedimentos y alteración de manantiales, cauces y humedales (art. 18)."
+    ],
+    "prohibiciones": [
+      "Intervenir la zona de protección de exclusión: corta, destrucción, construcción de vías, ingreso de maquinaria o depósito de desechos (art. 3).",
+      "Descepar formaciones xerofíticas en pendientes de 10 a 30% con erosión moderada o severa, y en pendientes superiores al 30% (art. 6).",
+      "Cortar bosque nativo en suelos de profundidad menor a 20 cm (10 cm en Magallanes y casos de Lenga/Coigüe indicados) (art. 9).",
+      "Cortar, destruir, eliminar o menoscabar vegetación hidrófila nativa en humedales prioritarios o Ramsar (art. 10) y descargar aguas de lavado, combustibles o desechos en cauces, manantiales y humedales (arts. 11, 13 y 14).",
+      "Intervenir cárcavas y usar cauces o humedales como vía de tránsito de maquinarias (arts. 13 y 16)."
+    ],
+    "sanciones": [
+      "Las infracciones se sancionan conforme a la Ley N° 20.283 (arts. 51 a 54), incluidas multas por hectárea incumplida y comisos; el reglamento permite requerir planes de corrección (art. 44)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 13-03-2025. Modificado por Decreto Supremo N° 1 de 2025.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1022943",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1022943",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "bosque nativo",
+      "formaciones xerofíticas",
+      "suelos",
+      "aguas",
+      "humedales"
+    ],
+    "normasRelacionadas": [
+      "Decreto Supremo N° 82 de 2010",
+      "Ley N° 20.283"
+    ],
+    "observaciones": [],
+    "id": "ds-1-2025",
+    "numero": "Decreto Supremo N° 1 de 2025",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "1",
+    "tituloOficial": "APRUEBA MODIFICACIÓN DEL REGLAMENTO DE SUELOS, AGUAS Y HUMEDALES, APROBADO POR DECRETO N° 82, DE 2011, DEL MINISTERIO DE AGRICULTURA",
+    "anioPromulgacion": 2025,
+    "anioPublicacion": 2025,
+    "fechaPromulgacion": "2025-01-17",
+    "fechaPublicacion": "2025-03-13",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Corporación Nacional Forestal (CONAF)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)"
+    ],
+    "categoria": "Bosque nativo, xerofíticas y forestal",
+    "bcnId": 1211737,
+    "queProtege": "Modifica el Reglamento de Suelos, Aguas y Humedales (DS N° 82/2010) para adecuar las exigencias ambientales de planes de manejo y planes de trabajo en bosques nativos y formaciones xerofíticas de alto valor ecológico.",
+    "obligaciones": [
+      "Justificar la necesidad y localización de la intervención para resguardar la calidad de las aguas, evitar el deterioro de suelos y conservar la diversidad biológica (art. único).",
+      "Cumplir las normas de protección ambiental del Título III de la Ley N° 20.283 en planes de manejo o trabajo de los arts. 19, 21 y 60 (art. único)."
+    ],
+    "prohibiciones": [
+      "No quedan exentos de las prohibiciones de protección los planes de manejo y trabajo destinados a proteger, recuperar o mejorar bosque nativo o formaciones xerofíticas, ni las autorizaciones simples de corta o instrumentos para bonificaciones del art. 22 de la Ley N° 20.283 (art. único).",
+      "Mantener las prohibiciones del DS N° 82/2010 cuando no aplique la excepción reglamentaria (art. único)."
+    ],
+    "sanciones": [
+      "No fija sanciones propias; se aplican las multas y comisos de la Ley N° 20.283 (arts. 51 a 54)."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 13-03-2025. Modifica el DS N° 82/2010.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1211737",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1211737",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "bosques",
+      "terrenos forestales",
+      "incendios forestales",
+      "manantiales"
+    ],
+    "normasRelacionadas": [
+      "Decreto Ley N° 701",
+      "Ley N° 20.283"
+    ],
+    "observaciones": [],
+    "id": "ds-4363-1931",
+    "numero": "Decreto Supremo N° 4.363 de 1931",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "4363",
+    "tituloOficial": "APRUEBA TEXTO DEFINITIVO DE LA LEY DE BOSQUES",
+    "anioPromulgacion": 1931,
+    "anioPublicacion": 1931,
+    "fechaPromulgacion": "1931-06-30",
+    "fechaPublicacion": "1931-07-31",
+    "organismoEmisor": [
+      "Ministerio de Tierras y Colonización"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Corporación Nacional Forestal (CONAF)",
+      "Carabineros de Chile"
+    ],
+    "categoria": "Bosque nativo, xerofíticas y forestal",
+    "bcnId": 19422,
+    "queProtege": "Fija el texto definitivo de la Ley de Bosques: regula terrenos de aptitud preferentemente forestal, reservas de bosques, protección de suelos y aguas y prevención de incendios forestales.",
+    "obligaciones": [
+      "Sujetar los terrenos forestales y bosques naturales o artificiales a planes de manejo aprobados por CONAF (art. 2).",
+      "Obtener permiso escrito para emplear fuego en la destrucción de vegetación arbórea (art. 17).",
+      "Cumplir las medidas de protección de manantiales, cauces y reservas de bosques (arts. 5, 10 y 11)."
+    ],
+    "prohibiciones": [
+      "Cortar o explotar árboles y arbustos nativos a menos de 400 metros de manantiales en cerros y a menos de 200 metros de sus orillas, o en pendientes superiores al 45% sin autorización y plan de manejo (art. 5).",
+      "Rozar a fuego terrenos forestales sin permiso (art. 17) y encender fuego en Áreas Silvestres Protegidas fuera de lugares autorizados (art. 22 bis)."
+    ],
+    "sanciones": [
+      "Uso del fuego contravención: multa administrativa de hasta 12 sueldos vitales mensuales (art. 18); presidio menor y multas de 11 a 50 UTM o 50 a 150 UTM según el caso (arts. 22, 22 bis y 22 ter).",
+      "Corta o destrucción de árboles en contravención al art. 5: presidio menor en grado mínimo a medio y multa de 10 a 20 sueldos vitales mensuales (art. 21).",
+      "Infracciones sin pena especial: multa administrativa de 1 a 10 sueldos vitales mensuales (art. 23); competencia sancionadora del SAG (art. 28)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 06-09-2023. Modificado, entre otras, por el Decreto Ley N° 701 (1974) y normas posteriores.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 19422",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=19422",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Agrícola y Ganadero (SAG)",
+        "url": "https://www.sag.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "terrenos forestales",
+      "bosque nativo",
+      "plantaciones",
+      "reforestación"
+    ],
+    "normasRelacionadas": [
+      "Decreto Ley N° 2.565 de 1979",
+      "Ley N° 20.283",
+      "Decreto Supremo N° 4.363 de 1931"
+    ],
+    "observaciones": [
+      "BCN mantiene dos fichas: idNorma 6294 (texto original de 1974) e idNorma 6954 (texto sustitutivo del DL 701 fijado por DL 2565/1979, con modificaciones hasta 2020). Esta ficha incluye ambos enlaces oficiales."
+    ],
+    "id": "dl-701-1974",
+    "numero": "Decreto Ley N° 701 de 1974",
+    "tipo": "Decreto Ley",
+    "numeroNorma": "701",
+    "tituloOficial": "FIJA REGIMEN LEGAL DE LOS TERRENOS FORESTALES O PREFERENTEMENTE APTOS PARA LA FORESTACION, Y ESTABLECE NORMAS DE FOMENTO SOBRE LA MATERIA",
+    "anioPromulgacion": 1974,
+    "anioPublicacion": 1974,
+    "fechaPromulgacion": "1974-10-15",
+    "fechaPublicacion": "1974-10-28",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Corporación Nacional Forestal (CONAF)",
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Juzgados de Policía Local"
+    ],
+    "categoria": "Bosque nativo, xerofíticas y forestal",
+    "bcnId": 6294,
+    "queProtege": "Fija el régimen legal de los terrenos forestales o de aptitud preferentemente forestal y establece normas de fomento forestal, incluido el manejo de bosques nativos y plantaciones. Su texto fue sustituido por el Decreto Ley N° 2.565 de 1979, que mantiene el número 701.",
+    "obligaciones": [
+      "Presentar plan de manejo para la corta o explotación de bosque nativo y plantaciones en terrenos de aptitud preferentemente forestal (art. 21 del texto sustituido).",
+      "Reforestar una superficie igual o superior a la cortada o explotada (art. 22 del texto sustituido).",
+      "Cumplir las medidas de protección y reforestación comprometidas en el plan de manejo (art. 17 del texto sustituido)."
+    ],
+    "prohibiciones": [
+      "Cortar o explotar bosque nativo sin plan de manejo aprobado por CONAF (art. 21 del texto sustituido).",
+      "Incumplir las obligaciones de reforestación y protección del plan de manejo (art. 17 del texto sustituido)."
+    ],
+    "sanciones": [
+      "Incumplimiento del plan de manejo: multa de 5 a 15 UTM por hectárea, considerándose falta grave el incumplimiento de la obligación de reforestar y las medidas de protección (art. 17 del texto sustituido).",
+      "Presentar antecedentes falsos o adulterados para obtener bonificaciones: presidio menor en grado mínimo a máximo y multa equivalente al triple de lo percibido indebidamente (art. 35 del texto sustituido).",
+      "Sanciones y multas aplicadas por el juez de policía local competente (art. 24 del texto sustituido)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente con modificaciones. Texto original de 1974 (idNorma 6294) sustituido por Decreto Ley N° 2.565 de 1979 (idNorma 6954), cuya última versión BCN es 24-02-2020.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 6294",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=6294",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "BCN Ley Chile — DL N° 2.565 de 1979 (texto vigente del DL 701)",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=6954",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "especies arbóreas",
+      "especies arbustivas",
+      "especies originarias",
+      "bosque nativo"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 20.283",
+      "Decreto Ley N° 701"
+    ],
+    "observaciones": [],
+    "id": "ds-68-2009",
+    "numero": "Decreto Supremo N° 68 de 2009",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "68",
+    "tituloOficial": "ESTABLECE, APRUEBA Y OFICIALIZA NÓMINA DE ESPECIES ARBÓREAS Y ARBUSTIVAS ORIGINARIAS DEL PAIS",
+    "anioPromulgacion": 2009,
+    "anioPublicacion": 2009,
+    "fechaPromulgacion": "2009-08-14",
+    "fechaPublicacion": "2009-12-02",
+    "organismoEmisor": [
+      "Ministerio de Agricultura",
+      "Subsecretaría de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Corporación Nacional Forestal (CONAF)",
+      "Ministerio de Agricultura"
+    ],
+    "categoria": "Bosque nativo, xerofíticas y forestal",
+    "bcnId": 1008674,
+    "queProtege": "Oficializa la nómina de especies arbóreas y arbustivas originarias de Chile, conforme al art. 2 N° 13 de la Ley N° 20.283, como referencia para la aplicación de la normativa de bosque nativo y fomento forestal.",
+    "obligaciones": [
+      "Utilizar la nómina oficial para identificar las especies arbóreas y arbustivas originarias del país en la aplicación de la Ley N° 20.283 y del Decreto Ley N° 701.",
+      "Reconocer como originarias las especies incluidas en el listado aprobado por el decreto (parte resolutiva)."
+    ],
+    "prohibiciones": [
+      "No fija prohibiciones directas; las especies de la nómina quedan sujetas a las prohibiciones y obligaciones de la Ley N° 20.283 y del Decreto Ley N° 701."
+    ],
+    "sanciones": [
+      "No establece sanciones propias; su desconocimiento se resuelve mediante la aplicación de la Ley N° 20.283 y del Decreto Ley N° 701."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 02-12-2009.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1008674",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1008674",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "recursos hidrobiológicos",
+      "mamíferos marinos",
+      "cetáceos",
+      "pingüinos",
+      "tortugas marinas",
+      "aves marinas",
+      "reptiles marinos"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 20.293",
+      "Decreto Supremo N° 179 de 2008",
+      "Decreto Exento N° 225 de 1995",
+      "Ley N° 21.600"
+    ],
+    "observaciones": [],
+    "id": "ds-430-1991",
+    "numero": "Decreto Supremo N° 430 de 1991",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "430",
+    "tituloOficial": "FIJA EL TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DE LA LEY N° 18.892, DE 1989 Y SUS MODIFICACIONES, LEY GENERAL DE PESCA Y ACUICULTURA",
+    "anioPromulgacion": 1991,
+    "anioPublicacion": 1992,
+    "fechaPromulgacion": "1991-09-28",
+    "fechaPublicacion": "1992-01-21",
+    "organismoEmisor": [
+      "Ministerio de Economía, Fomento y Reconstrucción"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Subsecretaría de Pesca y Acuicultura (Subpesca)",
+      "Dirección General del Territorio Marítimo y Marina Mercante (Directemar)",
+      "Carabineros de Chile",
+      "Autoridad Marítima"
+    ],
+    "categoria": "Pesca, acuicultura y fauna marina",
+    "bcnId": 13315,
+    "queProtege": "Fija el texto refundido de la Ley General de Pesca y Acuicultura: conservación y uso sustentable de recursos hidrobiológicos y ecosistemas marinos; protección de mamíferos, reptiles y aves hidrobiológicas; vedas, cuotas, áreas de manejo y acuicultura.",
+    "obligaciones": [
+      "Cumplir vedas, cuotas, tallas mínimas, áreas de manejo y demás medidas de administración (arts. 3, 4, 6 y 8).",
+      "Devolver al mar mamíferos marinos, reptiles, pingüinos y otras aves marinas capturados incidentalmente, salvo que estén severamente dañados o heridos, en cuyo caso se derivan a un centro de rehabilitación (art. 7 C).",
+      "Contar con autorizaciones, permisos, licencias o inscripción en el Registro Pesquero Artesanal según la actividad (arts. 20 a 55) y entregar información de capturas y desembarques (arts. 63 y 64 E).",
+      "Respetar las normas de observación de fauna hidrobiológica y no acosar, perseguir ni forzar contacto físico con ejemplares (art. 13 E)."
+    ],
+    "prohibiciones": [
+      "Realizar actividades pesqueras extractivas en zonas lacustres, fluviales y marítimas que formen parte del Sistema Nacional de Áreas Silvestres Protegidas, salvo las excepciones legales (art. 158).",
+      "Mutila aletas de tiburón o practicar aleteo/finning y desconocer la obligación de desembarcar con aletas adheridas (art. 5 bis).",
+      "Realizar pesca extractiva con artes o aparejos que afecten el fondo marino en la franja de una milla marina y en las áreas prohibidas (art. 5).",
+      "Capturar, retener, matar o comercializar especies vedadas o protegidas, incluidos cetáceos (arts. 3, 6, 110 y 139; Ley N° 20.293)."
+    ],
+    "sanciones": [
+      "Multas y sanciones administrativas de la Ley General de Pesca y Acuicultura: hasta dos veces el valor de la especie por transporte, tenencia o comercialización de recursos vedados, con comiso y clausura del establecimiento por 3 a 30 días (art. 119).",
+      "Procesamiento, transformación, transporte, comercialización o almacenamiento de recursos vedados: presidio menor en grados mínimo a medio (art. 139).",
+      "Infracciones a cuotas, autorizaciones o deberes de información: multas específicas y comiso de recursos, artes y aparejos (arts. 40 B a 40 D, 110, 110 bis y 110 ter)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 17-10-2026 (con modificaciones incorporadas, entre otras, por Ley N° 20.293, Ley N° 20.657 y Ley N° 21.600).",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 13315",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=13315",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+        "url": "https://www.sernapesca.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Subsecretaría de Pesca y Acuicultura (Subpesca)",
+        "url": "https://www.subpesca.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "cetáceos",
+      "ballenas",
+      "delfines",
+      "orca",
+      "cachalote",
+      "mamíferos marinos",
+      "aves marinas",
+      "reptiles marinos"
+    ],
+    "normasRelacionadas": [
+      "Decreto Supremo N° 430 de 1991",
+      "Decreto Supremo N° 179 de 2008",
+      "Decreto Exento N° 225 de 1995"
+    ],
+    "observaciones": [],
+    "id": "ley-20293",
+    "numero": "Ley N° 20.293",
+    "tipo": "Ley",
+    "numeroNorma": "20.293",
+    "tituloOficial": "PROTEGE A LOS CETÁCEOS E INTRODUCE MODIFICACIONES A LA LEY Nº 18.892 GENERAL DE PESCA Y ACUICULTURA",
+    "anioPromulgacion": 2008,
+    "anioPublicacion": 2008,
+    "fechaPromulgacion": "2008-10-14",
+    "fechaPublicacion": "2008-10-25",
+    "organismoEmisor": [
+      "Ministerio de Economía, Fomento y Reconstrucción",
+      "Subsecretaría de Pesca"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Subsecretaría de Pesca y Acuicultura (Subpesca)",
+      "Dirección General del Territorio Marítimo y Marina Mercante (Directemar)",
+      "Carabineros de Chile",
+      "Tribunales competentes"
+    ],
+    "categoria": "Pesca, acuicultura y fauna marina",
+    "bcnId": 280305,
+    "queProtege": "Declara los espacios marítimos de soberanía y jurisdicción nacional como zona libre de caza de cetáceos y protege a todas las especies de cetáceos que habitan o surcan esas aguas, incorporando un párrafo de protección de mamíferos, reptiles y aves hidrobiológicas a la Ley General de Pesca y Acuicultura.",
+    "obligaciones": [
+      "Los organismos competentes deben adoptar e implementar coordinadamente medidas y regulaciones para la protección de cetáceos, su biodiversidad y ecosistemas asociados (art. 4).",
+      "Toda nave pesquera debe contar con un plan de contingencia para colisión, daño o extracción accidental de cetáceos conforme al reglamento (art. 4).",
+      "Cumplir las reglas de rescate, rehabilitación, reinserción y observación responsable de mamíferos, reptiles y aves hidrobiológicas (arts. 6 y 13 A a 13 F incorporados a la Ley N° 18.892)."
+    ],
+    "prohibiciones": [
+      "Dar muerte, cazar, capturar, acosar, tener, poseer, transportar, desembarcar, elaborar, transformar, comercializar o almacenar cualquier especie de cetáceo (art. 2).",
+      "La captura, internación al país y encierro permanente o temporal de toda clase de cetáceos para exhibición pública u otros fines (art. 2 del Decreto Exento N° 225/1995, texto según DS Ex. N° 135/2005).",
+      "Cualquier acto de acoso o persecución que altere la conducta de ejemplares de mamíferos, reptiles o aves hidrobiológicas o implique contacto físico forzado (art. 13 E de la Ley N° 18.892)."
+    ],
+    "sanciones": [
+      "Las infracciones se sancionan conforme a la Ley General de Pesca y Acuicultura y la Ley de Navegación cuando corresponda (art. 5), incluidas multas, comiso, clausura y penas privativas de libertad de los arts. 119 y 139 de la Ley N° 18.892."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 25-10-2008.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 280305",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=280305",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+        "url": "https://www.sernapesca.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Subsecretaría de Pesca y Acuicultura (Subpesca)",
+        "url": "https://www.subpesca.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "ballena azul",
+      "ballena jorobada",
+      "cachalote",
+      "delfín chileno",
+      "tonina",
+      "orca",
+      "lobo marino",
+      "chungungo",
+      "huillín",
+      "pingüino de Humboldt",
+      "pingüino de Magallanes",
+      "tortuga verde",
+      "tortuga laúd",
+      "serpiente marina"
+    ],
+    "normasRelacionadas": [
+      "Decreto Supremo N° 430 de 1991",
+      "Decreto Exento N° 135 de 2005",
+      "Decreto Exento N° 434 de 2007",
+      "Decreto Exento N° 202500204 de 2025"
+    ],
+    "observaciones": [
+      "La veda original de 30 años contada desde el 11-11-1995 fue renovada por el Decreto Exento N° 202500204 de 2025 por 30 años desde el 11-11-2025. No se confirmó en BCN un DS N° 38 de 2011 sobre esta veda."
+    ],
+    "id": "ds-ex-225-1995",
+    "numero": "Decreto Exento N° 225 de 1995",
+    "tipo": "Decreto Exento",
+    "numeroNorma": "225 EXENTO",
+    "tituloOficial": "ESTABLECE VEDA PARA LOS RECURSOS HIDROBIOLOGICOS QUE INDICA",
+    "anioPromulgacion": 1995,
+    "anioPublicacion": 1995,
+    "fechaPromulgacion": "1995-11-09",
+    "fechaPublicacion": "1995-11-11",
+    "organismoEmisor": [
+      "Ministerio de Economía, Fomento y Reconstrucción"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Subsecretaría de Pesca y Acuicultura (Subpesca)",
+      "Dirección General del Territorio Marítimo y Marina Mercante (Directemar)",
+      "Carabineros de Chile"
+    ],
+    "categoria": "Pesca, acuicultura y fauna marina",
+    "bcnId": 20721,
+    "queProtege": "Establece una veda extractiva nacional por 30 años para mamíferos marinos, aves y reptiles marinos (cetáceos, lobos marinos, focas, chungungo, huillín, pingüinos, tortugas marinas y serpiente marina) que constituyen recursos hidrobiológicos.",
+    "obligaciones": [
+      "Respetar la veda extractiva y las restricciones a la captura, tenencia, posesión, transporte, desembarque, elaboración, transformación, comercialización y almacenamiento de las especies vedadas (art. 3 incorporado por DS Ex. N° 434/2007).",
+      "Solo la Subsecretaría de Pesca puede autorizar capturas de ejemplares vivos con fines de investigación, conservación ex situ o exhibición en zoológicos o acuarios nacionales, en las condiciones del art. 2 (texto según DS Ex. N° 135/2005)."
+    ],
+    "prohibiciones": [
+      "Capturar, tener, poseer, transportar, desembarcar, elaborar, transformar, comercializar o almacenar cualquiera de las especies vedadas, sea ejemplares enteros o partes (art. 3 incorporado por DS Ex. N° 434/2007).",
+      "Capturar, internar o encerrar cetáceos para exhibición pública u otros fines, cualquiera sea la instalación (art. 2 texto según DS Ex. N° 135/2005).",
+      "La excepción de tenencia de ejemplares muertos solo cubre instituciones de educación superior o museos con fines de docencia, investigación, depósito o exhibición (art. 3)."
+    ],
+    "sanciones": [
+      "El incumplimiento se sanciona conforme al DS N° 430/1991 y la Ley General de Pesca y Acuicultura (art. 4), incluidas multas, comiso y sanciones penales de sus arts. 119 y 139."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente con modificaciones (última versión BCN: 16-02-2007). Su veda de 30 años fue renovada por Decreto Exento N° 202500204 de 2025 desde el 11-11-2025 por otros 30 años.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 20721",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=20721",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "BCN Ley Chile — Decreto Exento N° 135 de 2005 (modificación)",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=235003",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "BCN Ley Chile — Decreto Exento N° 434 de 2007 (modificación)",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=258384",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "BCN Ley Chile — Decreto Exento N° 202500204 de 2025 (renueva veda)",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1218303",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+        "url": "https://www.sernapesca.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "cetáceos",
+      "ballena minke antártica",
+      "zifio",
+      "pingüino azul",
+      "chungungo",
+      "huillín"
+    ],
+    "normasRelacionadas": [
+      "Decreto Exento N° 225 de 1995",
+      "Ley N° 20.293"
+    ],
+    "observaciones": [],
+    "id": "ds-ex-135-2005",
+    "numero": "Decreto Exento N° 135 de 2005",
+    "tipo": "Decreto Exento",
+    "numeroNorma": "135 EXENTO",
+    "tituloOficial": "MODIFICA DECRETO Nº 225 EXENTO, DE 1995, QUE ESTABLECIO VEDA PARA RECURSOS HIDROBIOLOGICOS QUE INDICA",
+    "anioPromulgacion": 2005,
+    "anioPublicacion": 2005,
+    "fechaPromulgacion": "2005-01-18",
+    "fechaPublicacion": "2005-01-26",
+    "organismoEmisor": [
+      "Ministerio de Economía, Fomento y Reconstrucción",
+      "Subsecretaría de Pesca"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Subsecretaría de Pesca y Acuicultura (Subpesca)"
+    ],
+    "categoria": "Pesca, acuicultura y fauna marina",
+    "bcnId": 235003,
+    "queProtege": "Modifica el listado de especies vedadas del Decreto Exento N° 225/1995 y sustituye su art. 2 para precisar las autorizaciones de captura de ejemplares vivos y reforzar la prohibición de captura y cautiverio de cetáceos.",
+    "obligaciones": [
+      "Ajustarse a las finalidades autorizadas de investigación, conservación ex situ y exhibición pública en zoológicos o acuarios nacionales, en cantidades limitadas y sin transferencia de ejemplares a otros centros (art. 2)."
+    ],
+    "prohibiciones": [
+      "Capturar, internar al país y encerrar permanente o temporalmente toda clase de cetáceos para exhibición pública u otros fines asociados a su utilización por el hombre (art. 2).",
+      "Transferir ejemplares autorizados para exhibición a otros centros de exhibición (art. 2).",
+      "Capturar las especies incorporadas al listado de veda (ballena minke antártica, zifios y delfines indicados, pingüino azul o enano, entre otras) (art. 1)."
+    ],
+    "sanciones": [
+      "Las infracciones se sancionan conforme a la Ley General de Pesca y Acuicultura (DS N° 430/1991), incluidas multas, comiso y sanciones penales."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 26-01-2005. Modifica el Decreto Exento N° 225/1995.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 235003",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=235003",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+        "url": "https://www.sernapesca.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "especies vedadas",
+      "mamíferos marinos",
+      "aves marinas",
+      "reptiles marinos",
+      "cetáceos"
+    ],
+    "normasRelacionadas": [
+      "Decreto Exento N° 225 de 1995"
+    ],
+    "observaciones": [],
+    "id": "ds-ex-434-2007",
+    "numero": "Decreto Exento N° 434 de 2007",
+    "tipo": "Decreto Exento",
+    "numeroNorma": "434 EXENTO",
+    "tituloOficial": "MODIFICA DECRETO Nº 225 EXENTO, DE 1995",
+    "anioPromulgacion": 2007,
+    "anioPublicacion": 2007,
+    "fechaPromulgacion": "2007-02-09",
+    "fechaPublicacion": "2007-02-16",
+    "organismoEmisor": [
+      "Ministerio de Economía, Fomento y Reconstrucción",
+      "Subsecretaría de Pesca"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Subsecretaría de Pesca y Acuicultura (Subpesca)"
+    ],
+    "categoria": "Pesca, acuicultura y fauna marina",
+    "bcnId": 258384,
+    "queProtege": "Incorpora al Decreto Exento N° 225/1995 el art. 3 que detalla las prohibiciones durante la veda extractiva y las excepciones para instituciones de educación superior y museos.",
+    "obligaciones": [
+      "Abstenerse de capturar, tener, poseer, transportar, desembarcar, elaborar, transformar, comercializar o almacenar ejemplares o partes de las especies vedadas (art. 3).",
+      "Acreditar, cuando corresponda, la calidad de institución de educación superior o museo para la tenencia de ejemplares muertos con fines de docencia, investigación, depósito o exhibición (art. 3)."
+    ],
+    "prohibiciones": [
+      "Captura, tenencia, posesión, transporte, desembarque, elaboración, transformación, comercialización y almacenamiento de las especies vedadas (art. 3).",
+      "El Servicio Nacional de Pesca puede establecer medidas y procedimientos de verificación y fiscalización (art. 3)."
+    ],
+    "sanciones": [
+      "Las infracciones se sancionan de conformidad con la Ley General de Pesca y Acuicultura (art. 4 del decreto; art. 3 remite a los arts. 110, 119 y 139 de la Ley N° 18.892)."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 16-02-2007. Modifica el Decreto Exento N° 225/1995.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 258384",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=258384",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+        "url": "https://www.sernapesca.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "ballena azul",
+      "ballena de aleta",
+      "ballena sei",
+      "ballena bryde",
+      "ballena jorobada",
+      "ballena franca austral",
+      "cachalote",
+      "delfín chileno",
+      "tonina overa",
+      "orca",
+      "marsopa"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 20.293",
+      "Decreto Supremo N° 430 de 1991",
+      "Decreto Supremo N° 230 de 2008"
+    ],
+    "observaciones": [],
+    "id": "ds-179-2008",
+    "numero": "Decreto Supremo N° 179 de 2008",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "179",
+    "tituloOficial": "ESTABLECE PROHIBICIÓN DE CAPTURA DE ESPECIES DE CETÁCEOS QUE SE INDICAN EN AGUAS DE JURISDICCIÓN NACIONAL",
+    "anioPromulgacion": 2008,
+    "anioPublicacion": 2008,
+    "fechaPromulgacion": "2008-06-02",
+    "fechaPublicacion": "2008-10-03",
+    "organismoEmisor": [
+      "Ministerio de Economía, Fomento y Reconstrucción",
+      "Subsecretaría de Pesca"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Subsecretaría de Pesca y Acuicultura (Subpesca)",
+      "Dirección General del Territorio Marítimo y Marina Mercante (Directemar)",
+      "Carabineros de Chile"
+    ],
+    "categoria": "Pesca, acuicultura y fauna marina",
+    "bcnId": 278877,
+    "queProtege": "Prohíbe permanentemente la captura con resultado de muerte y la retención de animales vivos de las especies de cetáceos que enumera en aguas bajo jurisdicción nacional, y prohíbe su comercialización, transporte, procesamiento, elaboración y almacenamiento.",
+    "obligaciones": [
+      "Abstenerse de capturar, retener, comercializar, transportar, procesar, elaborar o almacenar ejemplares vivos o muertos o partes de las especies de cetáceos indicadas (art. 1).",
+      "Solo por resolución de la Subsecretaría de Pesca se podrá autorizar la captura de ejemplares vivos para investigación, conservación ex situ o rehabilitación de animales enfermos o heridos (art. 2)."
+    ],
+    "prohibiciones": [
+      "Captura con resultado de muerte y retención de animales vivos de las especies de cetáceos enumeradas en el art. 1.",
+      "Comercialización, transporte, procesamiento, elaboración y almacenamiento de esos cetáceos, vivos o muertos, enteros o en partes (art. 1)."
+    ],
+    "sanciones": [
+      "La infracción se sanciona conforme al procedimiento y penas de la Ley General de Pesca y Acuicultura (art. 4), incluidos multas, comiso y sanciones penales."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 03-10-2008.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 278877",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=278877",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+        "url": "https://www.sernapesca.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "ballena azul",
+      "ballena jorobada",
+      "ballena franca austral",
+      "cachalote",
+      "delfín chileno",
+      "orca",
+      "lobo fino",
+      "chungungo",
+      "huillín",
+      "tortuga verde",
+      "tortuga laúd",
+      "pingüino de Humboldt",
+      "pingüino de Magallanes",
+      "pingüino rey"
+    ],
+    "normasRelacionadas": [
+      "Decreto Exento N° 225 de 1995",
+      "Decreto Supremo N° 430 de 1991"
+    ],
+    "observaciones": [
+      "El extracto oficial publicado por BCN indica que el texto íntegro se publica en los sitios de dominio electrónico de Subpesca y Sernapesca."
+    ],
+    "id": "ds-ex-202500204-2025",
+    "numero": "Decreto Exento N° 202500204 de 2025",
+    "tipo": "Decreto Exento",
+    "numeroNorma": "202500204 EXENTO",
+    "tituloOficial": "RENUEVA VEDA EXTRACTIVA DE MAMÍFEROS MARINOS, REPTILES MARINOS Y PINGÜINOS POR PERIODO QUE INDICA",
+    "anioPromulgacion": 2025,
+    "anioPublicacion": 2025,
+    "fechaPromulgacion": "2025-10-23",
+    "fechaPublicacion": "2025-11-08",
+    "organismoEmisor": [
+      "Ministerio de Economía, Fomento y Turismo",
+      "Subsecretaría de Pesca y Acuicultura"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Subsecretaría de Pesca y Acuicultura (Subpesca)",
+      "Dirección General del Territorio Marítimo y Marina Mercante (Directemar)"
+    ],
+    "categoria": "Pesca, acuicultura y fauna marina",
+    "bcnId": 1218303,
+    "queProtege": "Renueva por 30 años, desde el 11 de noviembre de 2025, la veda extractiva de mamíferos marinos, reptiles marinos y pingüinos individualizados en aguas de jurisdicción nacional.",
+    "obligaciones": [
+      "Respetar la veda extractiva renovada por 30 años desde el 11-11-2025 en las aguas de jurisdicción nacional para las especies indicadas.",
+      "Consultar el texto íntegro del decreto publicado en los sitios electrónicos de Subpesca y Sernapesca (parte final del extracto publicado)."
+    ],
+    "prohibiciones": [
+      "Extraer, capturar, retener, comercializar o afectar las especies de mamíferos marinos, reptiles marinos y pingüinos individualizadas durante la veda renovada por 30 años desde el 11-11-2025 en aguas de jurisdicción nacional (extracto oficial del decreto).",
+      "El texto íntegro del decreto se publica en los sitios de dominio electrónico de Subpesca y Sernapesca (extracto oficial BCN)."
+    ],
+    "sanciones": [
+      "Las infracciones a la veda se sancionan conforme a la Ley General de Pesca y Acuicultura (DS N° 430/1991), sin perjuicio de las demás normas aplicables."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente desde 08-11-2025 (publicación Diario Oficial). Renueva la veda del Decreto Exento N° 225/1995 por 30 años desde el 11-11-2025.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1218303",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1218303",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Subsecretaría de Pesca y Acuicultura (Subpesca)",
+        "url": "https://www.subpesca.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+        "url": "https://www.sernapesca.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "Araucaria araucana",
+      "araucaria",
+      "pehuén",
+      "pino chileno"
+    ],
+    "normasRelacionadas": [
+      "Decreto Ley N° 701",
+      "Ley N° 20.283",
+      "Ley N° 17.288"
+    ],
+    "observaciones": [],
+    "id": "ds-43-1990",
+    "numero": "Decreto Supremo N° 43 de 1990",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "43",
+    "tituloOficial": "DECLARA MONUMENTO NATURAL A LA ARAUCARIA ARAUCANA",
+    "anioPromulgacion": 1990,
+    "anioPublicacion": 1990,
+    "fechaPromulgacion": "1990-03-19",
+    "fechaPublicacion": "1990-04-03",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Corporación Nacional Forestal (CONAF)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Carabineros de Chile",
+      "Consejo de Monumentos Nacionales (CMN)"
+    ],
+    "categoria": "Monumentos naturales (flora y fauna)",
+    "bcnId": 8102,
+    "queProtege": "Declara Monumento Natural a la especie forestal Araucaria araucana (pehuén o pino chileno) en todo el territorio nacional, respecto de cada individuo vivo cualquiera sea su estado o edad.",
+    "obligaciones": [
+      "Obtener autorización escrita del Director Ejecutivo de CONAF para cortar o explotar araucarias vivas, solo con fines de investigación científica, obras públicas, defensa nacional o planes de manejo de organismos del Estado para conservar la especie (numeral 2).",
+      "Contar con plan de manejo aprobado por CONAF para aprovechar árboles muertos, con reforestación de al menos 1.000 plántulas por hectárea en la temporada siguiente (numeral 3)."
+    ],
+    "prohibiciones": [
+      "Cortar o explotar araucarias vivas sin la autorización expresa de CONAF (numeral 2).",
+      "Aprobar o ejecutar planes de aprovechamiento de araucaria muerta por fuego u otra acción del hombre cuando sea presumible responsabilidad del propietario o sus agentes (numeral 3)."
+    ],
+    "sanciones": [
+      "Las infracciones se sancionan con las penas y procedimiento del Decreto Ley N° 701 de 1974 y sus reglamentos complementarios (numeral 4), incluidas multas y sanciones de la Ley de Bosques y de la Ley N° 20.283."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 03-04-1990. Deroga el Decreto Supremo N° 141 de 1987 (numeral 5).",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 8102",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=8102",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Consejo de Monumentos Nacionales (CMN)",
+        "url": "https://www.monumentos.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "Fitzroya cupressoides",
+      "alerce",
+      "lahuén"
+    ],
+    "normasRelacionadas": [
+      "Decreto Ley N° 701",
+      "Ley N° 20.283",
+      "Ley N° 17.288"
+    ],
+    "observaciones": [],
+    "id": "ds-490-1976",
+    "numero": "Decreto Supremo N° 490 de 1976",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "490",
+    "tituloOficial": "DECLARA MONUMENTO NATURAL A LA ESPECIE FORESTAL ALERCE",
+    "anioPromulgacion": 1976,
+    "anioPublicacion": 1977,
+    "fechaPromulgacion": "1976-10-01",
+    "fechaPublicacion": "1977-09-05",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Corporación Nacional Forestal (CONAF)",
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Carabineros de Chile",
+      "Consejo de Monumentos Nacionales (CMN)"
+    ],
+    "categoria": "Monumentos naturales (flora y fauna)",
+    "bcnId": 147731,
+    "queProtege": "Declara Monumento Natural a la especie forestal alerce o lahuén (Fitzroya cupressoides) en todo el territorio nacional, respecto de cada individuo vivo cualquiera sea su edad o estado.",
+    "obligaciones": [
+      "Obtener autorización expresa, calificada y fundamentada de CONAF para cortar o destruir alerce, solo con fines de investigación científica, obras públicas, defensa nacional o planes de manejo forestal de organismos del Estado (art. segundo).",
+      "Declarar ante CONAF las maderas o productos de alerce existentes en el plazo de 30 días desde la publicación del decreto (art. tercero) y registrar productores y marcas propias para su comercialización (art. sexto).",
+      "Contar con guías de libre tránsito para movilizar maderas y productos de alerce (arts. cuarto y sexto)."
+    ],
+    "prohibiciones": [
+      "Cortar y destruir alerce, salvo autorización expresa de CONAF en los casos permitidos (art. segundo).",
+      "Comercializar, procesar o transportar maderas o productos de alerce sin acreditar su origen legal o sin guías de libre tránsito (art. sexto).",
+      "Aprovechar árboles o bosques muertos de alerce sin plan de trabajo especial aprobado por CONAF (art. quinto)."
+    ],
+    "sanciones": [
+      "Las infracciones se sancionan con las penas y el procedimiento del Decreto Ley N° 701 de 1974 y sus reglamentos complementarios (art. octavo).",
+      "Declaración falsa u omitida de existencias y falta de acreditación del origen legal: comiso de las maderas o productos (arts. tercero y sexto)."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 08-05-2003. Sus disposiciones se aplican junto con el DL N° 701 y la Ley N° 20.283.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 147731",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=147731",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Servicio Agrícola y Ganadero (SAG)",
+        "url": "https://www.sag.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "Gomortega keule",
+      "queule",
+      "keule",
+      "Pitavia punctata",
+      "pitao",
+      "Beilschmiedia berteroana",
+      "belloto del sur",
+      "Beilschmiedia miersii",
+      "belloto del norte",
+      "Nothofagus alessandrii",
+      "ruil"
+    ],
+    "normasRelacionadas": [
+      "Decreto Ley N° 701",
+      "Ley N° 20.283",
+      "Ley N° 17.288"
+    ],
+    "observaciones": [],
+    "id": "ds-13-1995",
+    "numero": "Decreto Supremo N° 13 de 1995",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "13",
+    "tituloOficial": "DECLARA MONUMENTO NATURAL LAS ESPECIES FORESTALES QUEULE, PITAO, BELLOTO DEL SUR, BELLOTO DEL NORTE Y RUIL",
+    "anioPromulgacion": 1995,
+    "anioPublicacion": 1995,
+    "fechaPromulgacion": "1995-03-14",
+    "fechaPublicacion": "1995-04-03",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Corporación Nacional Forestal (CONAF)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Carabineros de Chile",
+      "Consejo de Monumentos Nacionales (CMN)"
+    ],
+    "categoria": "Monumentos naturales (flora y fauna)",
+    "bcnId": 19643,
+    "queProtege": "Declara Monumento Natural a las especies forestales queule (Gomortega keule), pitao (Pitavia punctata), belloto del sur (Beilschmiedia berteroana), belloto del norte (Beilschmiedia miersii) y ruil (Nothofagus alessandrii), en todo el territorio nacional.",
+    "obligaciones": [
+      "Obtener autorización del Director Ejecutivo de CONAF para cortar o explotar estas especies, solo para investigación científica autorizada, obras públicas o defensa nacional, o planes de manejo de organismos del Estado destinados a conservarlas (numeral 2).",
+      "Contar con plan de manejo aprobado por CONAF para aprovechar árboles muertos de estas especies (numeral 3)."
+    ],
+    "prohibiciones": [
+      "Cortar o explotar las especies declaradas Monumento Natural sin la autorización excepcional de CONAF (numeral 2).",
+      "Aprobar planes de manejo de aprovechamiento de especímenes muertos por fuego u otra acción humana cuando sea presumible responsabilidad del propietario o sus agentes (numeral 3)."
+    ],
+    "sanciones": [
+      "Las infracciones se sancionan con las penas y el procedimiento del Decreto Ley N° 701 de 1974 y sus reglamentos complementarios, y demás disposiciones legales vigentes (numeral 4)."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 03-04-1995.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 19643",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=19643",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Consejo de Monumentos Nacionales (CMN)",
+        "url": "https://www.monumentos.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "Hippocamelus bisulcus",
+      "huemul",
+      "Chinchilla lanigera",
+      "chinchilla costina",
+      "Chinchilla brevicaudata",
+      "chinchilla cordillerana",
+      "Vultur gryphus",
+      "cóndor",
+      "Sephanoides fernandensis",
+      "picaflor de Juan Fernández",
+      "Eulidia yarrellii",
+      "picaflor de Arica"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 19.473",
+      "Ley N° 17.288"
+    ],
+    "observaciones": [],
+    "id": "ds-2-2006",
+    "numero": "Decreto Supremo N° 2 de 2006",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "2",
+    "tituloOficial": "DECLARA MONUMENTO NATURAL A LAS ESPECIES DE FAUNA SILVESTRE HUEMUL, CHINCHILLA COSTINA, CHINCHILLA CORDILLERANA, CONDOR, PICAFLOR DE ARICA Y PICAFLOR DE JUAN FERNANDEZ",
+    "anioPromulgacion": 2006,
+    "anioPublicacion": 2006,
+    "fechaPromulgacion": "2006-01-09",
+    "fechaPublicacion": "2006-06-30",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Carabineros de Chile",
+      "Consejo de Monumentos Nacionales (CMN)"
+    ],
+    "categoria": "Monumentos naturales (flora y fauna)",
+    "bcnId": 250911,
+    "queProtege": "Declara Monumento Natural a seis especies de fauna de vertebrados de Chile: huemul (Hippocamelus bisulcus), chinchilla costina (Chinchilla lanigera), chinchilla cordillerana (Chinchilla brevicaudata), cóndor (Vultur gryphus), picaflor de Juan Fernández (Sephanoides fernandensis) y picaflor de Arica (Eulidia yarrellii).",
+    "obligaciones": [
+      "Abstenerse de capturar, dañar o comerciar los individuos de las especies declaradas Monumento Natural, sin perjuicio de las reglas de la Ley N° 19.473."
+    ],
+    "prohibiciones": [
+      "Capturar, cazar, capturar o dar muerte a individuos de las especies declaradas Monumento Natural, cualquiera sea su estado o condición, dentro del territorio nacional (arts. 1 y 2).",
+      "Comercializar o tener ejemplares de estas especies sin acreditar su legítima procedencia conforme a la Ley N° 19.473."
+    ],
+    "sanciones": [
+      "Las infracciones se sancionan conforme a la Ley N° 19.473 (arts. 29 a 32), incluidas multas, presidio, retención de armas y comiso."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 30-06-2006.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 250911",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=250911",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Agrícola y Ganadero (SAG)",
+        "url": "https://www.sag.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Consejo de Monumentos Nacionales (CMN)",
+        "url": "https://www.monumentos.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "cetáceos",
+      "ballena azul",
+      "ballena de aleta",
+      "ballena sei",
+      "ballena bryde",
+      "ballena jorobada",
+      "ballena franca austral",
+      "cachalote",
+      "delfín",
+      "orca",
+      "marsopa",
+      "zifio"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 20.293",
+      "Decreto Supremo N° 179 de 2008",
+      "Decreto Supremo N° 430 de 1991"
+    ],
+    "observaciones": [],
+    "id": "ds-230-2008",
+    "numero": "Decreto Supremo N° 230 de 2008",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "230",
+    "tituloOficial": "DECLARA MONUMENTO NATURAL A LAS ESPECIES DE CETÁCEOS QUE INDICA",
+    "anioPromulgacion": 2008,
+    "anioPublicacion": 2008,
+    "fechaPromulgacion": "2008-06-20",
+    "fechaPublicacion": "2008-08-28",
+    "organismoEmisor": [
+      "Ministerio de Economía, Fomento y Reconstrucción",
+      "Subsecretaría de Economía, Fomento y Reconstrucción"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Dirección General del Territorio Marítimo y Marina Mercante (Directemar)",
+      "Consejo de Monumentos Nacionales (CMN)"
+    ],
+    "categoria": "Monumentos naturales (flora y fauna)",
+    "bcnId": 277121,
+    "queProtege": "Declara Monumento Natural a las especies de cetáceos enumeradas (ballenas, cachalotes, delfines, marsopas, orcas y zifios) respecto de cada individuo vivo que habite dentro de los límites de jurisdicción nacional o los franquee.",
+    "obligaciones": [
+      "Abstenerse de capturar, dañar o comercializar los cetáceos declarados Monumento Natural, sin perjuicio de las prohibiciones de la Ley N° 20.293 y del DS N° 179/2008."
+    ],
+    "prohibiciones": [
+      "La declaración de Monumento Natural somete a los ejemplares vivos de las especies enumeradas a la protección del régimen de Monumentos Nacionales (Ley N° 17.288) y a las restricciones de captura de la Ley N° 19.473 y de la Ley General de Pesca y Acuicultura.",
+      "Tratándose de cetáceos, rigen además las prohibiciones expresas de captura, tenencia, transporte, comercialización y cautiverio de la Ley N° 20.293 y del Decreto Supremo N° 179 de 2008."
+    ],
+    "sanciones": [
+      "El decreto no fija sanciones propias; las infracciones se sancionan conforme a la Ley General de Pesca y Acuicultura (DS N° 430/1991), la Ley N° 20.293 y la Ley N° 17.288 según corresponda, incluidas multas, comiso y penas privativas de libertad."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 28-08-2008.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 277121",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=277121",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+        "url": "https://www.sernapesca.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Consejo de Monumentos Nacionales (CMN)",
+        "url": "https://www.monumentos.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "biodiversidad",
+      "áreas protegidas",
+      "SNAP",
+      "fauna nativa",
+      "flora nativa",
+      "humedales",
+      "especies exóticas"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 18.362",
+      "Ley N° 19.300",
+      "Ley N° 17.288",
+      "Ley N° 20.283"
+    ],
+    "observaciones": [],
+    "id": "ley-21600",
+    "numero": "Ley N° 21.600",
+    "tipo": "Ley",
+    "numeroNorma": "21.600",
+    "tituloOficial": "CREA EL SERVICIO DE BIODIVERSIDAD Y ÁREAS PROTEGIDAS Y EL SISTEMA NACIONAL DE ÁREAS PROTEGIDAS",
+    "anioPromulgacion": 2023,
+    "anioPublicacion": 2023,
+    "fechaPromulgacion": "2023-08-21",
+    "fechaPublicacion": "2023-09-06",
+    "organismoEmisor": [
+      "Ministerio del Medio Ambiente"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Ministerio del Medio Ambiente (MMA)",
+      "Carabineros de Chile",
+      "Tribunales Ambientales",
+      "Ministerio Público"
+    ],
+    "categoria": "Biodiversidad, áreas protegidas y humedales",
+    "bcnId": 1195666,
+    "queProtege": "Crea el Servicio de Biodiversidad y Áreas Protegidas (SBAP) y el Sistema Nacional de Áreas Protegidas (SNAP); regula la conservación de la diversidad biológica, áreas protegidas públicas y privadas, instrumentos de conservación, planes de manejo, fiscalización y sanciones.",
+    "obligaciones": [
+      "El SBAP debe gestionar el SNAP, administrar las áreas protegidas del Estado, supervisar las privadas, fiscalizar actividades y elaborar planes de manejo y restauración (arts. 4, 5 y 69 y ss.).",
+      "Cumplir los planes de manejo, permisos del art. 94, obligaciones de propietarios y administradores de áreas protegidas privadas y contratos de concesión (arts. 94, 105 y 115).",
+      "El MMA y el SBAP deben mantener sistemas de información, monitoreo, planificación ecológica, sitios prioritarios y clasificación de ecosistemas (arts. 24 a 30)."
+    ],
+    "prohibiciones": [
+      "En áreas protegidas, toda persona ajena a su administración no puede extraer tierra de hoja, turba, leña, rocas, arena o ripio; cazar, pescar, capturar, alimentar, herir o dar muerte a fauna nativa; destruir nidos; cortar o descepar flora; recolectar huevos, semillas, flores o frutos; introducir especies exóticas o transgénicos; contaminar; alterar cauces o humedales; portar armas; hacer fuego o acampar sin autorización, entre otras (art. 108).",
+      "Fuera de áreas protegidas se prohíben conductas que extraigan o dañen fauna nativa, flora, hongos o líquenes en sitios prioritarios cuando produzcan cambios significativos en sus características ecológicas (art. 116)."
+    ],
+    "sanciones": [
+      "Infracciones gravísimas: multa de hasta 15.000 UTM, restitución total de beneficios como área protegida privada, extinción o caducidad de concesión o permiso y prohibición temporal de ingreso de 5 a 15 años (art. 120).",
+      "Infracciones graves: multa de hasta 10.000 UTM, restitución parcial, suspensión de la concesión o permiso y prohibición temporal de ingreso de 5 a 10 años (art. 120).",
+      "Infracciones leves: multa de hasta 1.000 UTM o prestación de servicios en beneficio del área protegida si el infractor consiente (art. 120); además, comiso de elementos, insumos y productos (art. 120)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 17-10-2026, con vigencia de la versión desde 01-11-2026. Sustituye el régimen del SNASPE de la Ley N° 18.362.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1195666",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1195666",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Ministerio del Medio Ambiente (MMA)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "humedales urbanos",
+      "humedales",
+      "aves acuáticas",
+      "vegetación hidrófila"
+    ],
+    "normasRelacionadas": [
+      "Decreto Supremo N° 15 de 2020",
+      "Ley N° 19.300",
+      "Ley N° 20.417"
+    ],
+    "observaciones": [],
+    "id": "ley-21202",
+    "numero": "Ley N° 21.202",
+    "tipo": "Ley",
+    "numeroNorma": "21.202",
+    "tituloOficial": "MODIFICA DIVERSOS CUERPOS LEGALES CON EL OBJETIVO DE PROTEGER LOS HUMEDALES URBANOS",
+    "anioPromulgacion": 2020,
+    "anioPublicacion": 2020,
+    "fechaPromulgacion": "2020-01-16",
+    "fechaPublicacion": "2020-01-23",
+    "organismoEmisor": [
+      "Ministerio del Medio Ambiente"
+    ],
+    "organismosFiscalizadores": [
+      "Ministerio del Medio Ambiente (MMA)",
+      "Municipalidades",
+      "Servicio de Evaluación Ambiental (SEA)",
+      "Superintendencia del Medio Ambiente (SMA)",
+      "Tribunales Ambientales"
+    ],
+    "categoria": "Biodiversidad, áreas protegidas y humedales",
+    "bcnId": 1141461,
+    "queProtege": "Modifica la Ley N° 19.300, la Ley General de Urbanismo y Construcciones y otros cuerpos legales para proteger los humedales urbanos declarados por el MMA, definidos como extensiones de marismas, pantanos, turberas o superficies cubiertas de aguas dentro del límite urbano.",
+    "obligaciones": [
+      "El MMA debe pronunciarse sobre la solicitud de reconocimiento de humedal urbano dentro de seis meses (art. 1) y emitir el reglamento de criterios mínimos de sustentabilidad (art. 2).",
+      "Las municipalidades deben establecer en una ordenanza general los criterios de protección, conservación y preservación de los humedales urbanos de su comuna (art. 2) y pueden postergar permisos de subdivisión, loteo, urbanización y construcción mientras se tramita el reconocimiento (art. 3).",
+      "Los instrumentos de planificación territorial deben incluir los humedales urbanos como áreas de protección de valor natural (art. 5, modificación al art. 60 LGUC)."
+    ],
+    "prohibiciones": [
+      "Ingresar al SEIA las obras o actividades que puedan significar alteración física o química de humedales urbanos que impliquen relleno, drenaje, secado, extracción de caudales o áridos, alteración de la barra terminal o de la vegetación azonal hídrica y ripariana (art. 4, nueva letra s del art. 10 Ley N° 19.300).",
+      "Ejecutar proyectos en humedales urbanos sin las autorizaciones y evaluación ambiental exigidas por la Ley N° 19.300 y la LGUC."
+    ],
+    "sanciones": [
+      "No establece un catálogo sancionatorio propio; el incumplimiento de las obligaciones ambientales ingresadas al SEIA se sanciona por la SMA conforme a la Ley N° 20.417 y la Ley N° 19.300; los delitos ambientales se castigan según la Ley N° 21.595 (Código Penal arts. 305 y ss.)."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 23-01-2020. Su reglamento es el Decreto Supremo N° 15 de 2020 del MMA.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1141461",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1141461",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Ministerio del Medio Ambiente (MMA)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Sistema de Humedales Urbanos — MMA",
+        "url": "https://sistemahumedales.mma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "humedales urbanos",
+      "humedales",
+      "aves acuáticas",
+      "vegetación hidrófila"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 21.202"
+    ],
+    "observaciones": [],
+    "id": "ds-15-2020",
+    "numero": "Decreto Supremo N° 15 de 2020",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "15",
+    "tituloOficial": "ESTABLECE REGLAMENTO DE LA LEY Nº 21.202, QUE MODIFICA DIVERSOS CUERPOS LEGALES CON EL OBJETIVO DE PROTEGER LOS HUMEDALES URBANOS",
+    "anioPromulgacion": 2020,
+    "anioPublicacion": 2020,
+    "fechaPromulgacion": "2020-07-30",
+    "fechaPublicacion": "2020-11-24",
+    "organismoEmisor": [
+      "Ministerio del Medio Ambiente"
+    ],
+    "organismosFiscalizadores": [
+      "Ministerio del Medio Ambiente (MMA)",
+      "Municipalidades",
+      "Servicio de Evaluación Ambiental (SEA)",
+      "Superintendencia del Medio Ambiente (SMA)"
+    ],
+    "categoria": "Biodiversidad, áreas protegidas y humedales",
+    "bcnId": 1152029,
+    "queProtege": "Reglamenta la Ley N° 21.202: fija criterios mínimos de sustentabilidad para humedales urbanos, criterios de gestión y gobernanza, y el procedimiento de reconocimiento por el MMA, de oficio o a solicitud municipal.",
+    "obligaciones": [
+      "Los municipios deben presentar la solicitud de reconocimiento con los antecedentes y cartografía exigidos (arts. 6 y 8); el MMA debe verificar admisibilidad, realizar análisis técnico y resolver en el plazo máximo de seis meses (arts. 9 a 11).",
+      "Aplicar los criterios mínimos de conservación, protección y restauración de características ecológicas y régimen hidrológico (art. 3) y los criterios de participación y gobernanza para quienes gestionen humedales (arts. 4 y 5)."
+    ],
+    "prohibiciones": [
+      "No fija prohibiciones sustantivas propias; las prohibiciones y exigencias ambientales para humedales urbanos están en la Ley N° 21.202 y la Ley N° 19.300."
+    ],
+    "sanciones": [
+      "No establece sanciones propias; su incumplimiento se canaliza por la Ley N° 19.300, la Ley N° 20.417 y las ordenanzas municipales aplicables."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 24-11-2020.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1152029",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1152029",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Ministerio del Medio Ambiente (MMA)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Sistema de Humedales Urbanos — MMA",
+        "url": "https://sistemahumedales.mma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "santuarios de la naturaleza",
+      "monumentos naturales",
+      "patrimonio natural",
+      "flora",
+      "fauna"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 21.600",
+      "Ley N° 19.300"
+    ],
+    "observaciones": [],
+    "id": "ley-17288",
+    "numero": "Ley N° 17.288",
+    "tipo": "Ley",
+    "numeroNorma": "17.288",
+    "tituloOficial": "LEGISLA SOBRE MONUMENTOS NACIONALES; MODIFICA LAS LEYES 16.617 Y 16.719; DEROGA EL DECRETO LEY 651, DE 17 DE OCTUBRE DE 1925",
+    "anioPromulgacion": 1970,
+    "anioPublicacion": 1970,
+    "fechaPromulgacion": "1970-01-27",
+    "fechaPublicacion": "1970-02-04",
+    "organismoEmisor": [
+      "Ministerio de Educación Pública"
+    ],
+    "organismosFiscalizadores": [
+      "Consejo de Monumentos Nacionales (CMN)",
+      "Servicio Nacional del Patrimonio Cultural (SNPC)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Juzgados de Letras en lo civil"
+    ],
+    "categoria": "Biodiversidad, áreas protegidas y humedales",
+    "bcnId": 28892,
+    "queProtege": "Establece el régimen de los Monumentos Nacionales, incluidos los Santuarios de la Naturaleza, y su protección, conservación y sanción. Los Santuarios de la Naturaleza quedan bajo custodia del Ministerio del Medio Ambiente (art. 31).",
+    "obligaciones": [
+      "Contar con autorización previa del Servicio (SBAP) para iniciar trabajos de construcción, excavación, pesca, caza, explotación rural u otra actividad que pueda alterar el estado natural de un Santuario de la Naturaleza (art. 31).",
+      "Los dueños de sitios particulares declarados Santuario de la Naturaleza deben velar por su protección y denunciar los daños ante el Servicio (art. 31).",
+      "Obtener autorización del CMN para intervenir Monumentos Históricos y cumplir las normas sobre monumentos arqueológicos y paleontológicos (arts. 12 y 22)."
+    ],
+    "prohibiciones": [
+      "Iniciar trabajos o desarrollar actividades que alteren el estado natural de un Santuario de la Naturaleza sin autorización previa del Servicio (art. 31).",
+      "Destruir, transformar o reparar un Monumento Histórico sin autorización del CMN (art. 12); excavar sin autorización (art. 22).",
+      "Causar daño o afectar la integridad de un Monumento Nacional (art. 38)."
+    ],
+    "sanciones": [
+      "Infracción al art. 31 (Santuarios de la Naturaleza): multa de 50 a 500 UTM (art. 31).",
+      "Daño a un Monumento Nacional: presidio menor en grados medio a máximo y multa de 50 a 200 UTM (art. 38); apropiación: pena privativa de libertad más multa de 50 a 200 UTM (art. 38 bis).",
+      "Infracciones a otras obligaciones: multas de 5 a 200 UTM (art. 12), 5 a 50 UTM (art. 18) y 5 a 100 UTM (art. 19); acción popular para denunciar (art. 42)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 17-10-2026, con vigencia de la versión desde 01-11-2026. Modificada, entre otras, por Ley N° 20.021, Ley N° 21.045, Ley N° 21.215 y Ley N° 21.677.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 28892",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=28892",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Consejo de Monumentos Nacionales (CMN)",
+        "url": "https://www.monumentos.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Ministerio del Medio Ambiente (MMA)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "SNASPE",
+      "áreas silvestres protegidas",
+      "parques nacionales",
+      "reservas nacionales",
+      "monumentos naturales"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 21.600",
+      "Ley N° 17.288"
+    ],
+    "observaciones": [
+      "Se incluye por su valor histórico y porque el dueño solicitó verificar su estado de vigencia/derogación. No debe utilizarse como norma vigente: rige la Ley N° 21.600."
+    ],
+    "id": "ley-18362",
+    "numero": "Ley N° 18.362",
+    "tipo": "Ley",
+    "numeroNorma": "18.362",
+    "tituloOficial": "CREA UN SISTEMA NACIONAL DE AREAS SILVESTRES PROTEGIDAS DEL ESTADO",
+    "anioPromulgacion": 1984,
+    "anioPublicacion": 1984,
+    "fechaPromulgacion": "1984-11-08",
+    "fechaPublicacion": "1984-12-27",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Corporación Nacional Forestal (CONAF)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Ministerio del Medio Ambiente (MMA)"
+    ],
+    "categoria": "Biodiversidad, áreas protegidas y humedales",
+    "bcnId": 29777,
+    "queProtege": "Creó el Sistema Nacional de Áreas Silvestres Protegidas del Estado (SNASPE), antecesor del Sistema Nacional de Áreas Protegidas (SNAP). Actualmente se encuentra derogada y sus materias fueron asumidas por la Ley N° 21.600.",
+    "obligaciones": [
+      "Integrar y administrar las áreas silvestres protegidas del Estado conforme a las categorías de manejo y los planes de manejo correspondientes (texto histórico).",
+      "Su régimen fue reemplazado por las obligaciones de la Ley N° 21.600 y la transición al SBAP."
+    ],
+    "prohibiciones": [
+      "Realizar actividades extractivas o dañinas en áreas silvestres protegidas conforme al régimen derogado; hoy se aplican las prohibiciones de la Ley N° 21.600 (art. 108)."
+    ],
+    "sanciones": [
+      "Norma derogada; las sanciones vigentes por infracciones en áreas protegidas son las de la Ley N° 21.600 (art. 120)."
+    ],
+    "estadoVigencia": "Derogada",
+    "estadoDetalle": "Derogada por Ley N° 21.600. BCN registra fecha de derogación 06-09-2023; su regulación fue sustituida por el SBAP y el SNAP. Última versión BCN del texto: 09-01-2014.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 29777",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=29777",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "BCN Ley Chile — Ley N° 21.600 (norma vigente)",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1195666",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "biodiversidad",
+      "daño ambiental",
+      "SEIA",
+      "especies clasificadas",
+      "humedales urbanos",
+      "áreas protegidas"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 20.417",
+      "Decreto Supremo N° 40 de 2012",
+      "Ley N° 21.202",
+      "Ley N° 21.595",
+      "Ley N° 21.600"
+    ],
+    "observaciones": [],
+    "id": "ley-19300",
+    "numero": "Ley N° 19.300",
+    "tipo": "Ley",
+    "numeroNorma": "19.300",
+    "tituloOficial": "APRUEBA LEY SOBRE BASES GENERALES DEL MEDIO AMBIENTE",
+    "anioPromulgacion": 1994,
+    "anioPublicacion": 1994,
+    "fechaPromulgacion": "1994-03-01",
+    "fechaPublicacion": "1994-03-09",
+    "organismoEmisor": [
+      "Ministerio Secretaría General de la Presidencia"
+    ],
+    "organismosFiscalizadores": [
+      "Ministerio del Medio Ambiente (MMA)",
+      "Servicio de Evaluación Ambiental (SEA)",
+      "Superintendencia del Medio Ambiente (SMA)",
+      "Tribunales Ambientales",
+      "Organismos sectoriales"
+    ],
+    "categoria": "Evaluación ambiental, fiscalización y delitos",
+    "bcnId": 30667,
+    "queProtege": "Fija las bases generales del medio ambiente: derecho a vivir en un medio ambiente libre de contaminación, sistema de evaluación de impacto ambiental (SEIA), clasificación de especies (art. 37), áreas protegidas, responsabilidad por daño ambiental y fiscalización.",
+    "obligaciones": [
+      "Someter al SEIA los proyectos o actividades del art. 10 que generen o presenten efectos del art. 11, elaborando Estudio de Impacto Ambiental o Declaración de Impacto Ambiental según corresponda (arts. 10 a 12).",
+      "No fraccionar proyectos para eludir el SEIA (art. 11 bis) y cumplir las condiciones de la Resolución de Calificación Ambiental (arts. 24 y 25).",
+      "Reparar materialmente el daño ambiental causado e indemnizar conforme a la ley (arts. 3 y 51 a 53)."
+    ],
+    "prohibiciones": [
+      "Ejecutar proyectos del art. 10 sin someterlos al SEIA cuando corresponda (art. 10) o fraccionarlos maliciosamente (art. 11 bis).",
+      "Incumplir las condiciones, medidas y exigencias de la Resolución de Calificación Ambiental (arts. 24 y 25).",
+      "Causar daño ambiental culposa o dolosamente (arts. 3 y 51)."
+    ],
+    "sanciones": [
+      "Responsabilidad por daño ambiental: reparación material a costo del autor e indemnización (arts. 3 y 51 a 53); presunción legal de responsabilidad ante infracción de normas ambientales (art. 52).",
+      "Incumplimiento de las normas del SEIA y RCA: potestad sancionadora de la SMA conforme a la Ley N° 20.417 (arts. 35 a 39), con multas, clausura y revocación de la RCA.",
+      "Delitos ambientales: Código Penal arts. 305 y siguientes, incorporados por la Ley N° 21.595."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 17-10-2026, con vigencia de la versión desde 01-11-2026. Modificada, entre otras, por Ley N° 20.417, Ley N° 21.202, Ley N° 21.595 y Ley N° 21.600.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 30667",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=30667",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio de Evaluación Ambiental (SEA)",
+        "url": "https://www.sea.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Superintendencia del Medio Ambiente (SMA)",
+        "url": "https://www.sma.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Ministerio del Medio Ambiente (MMA)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "SEIA",
+      "flora",
+      "fauna",
+      "bosque nativo",
+      "humedales",
+      "glaciares",
+      "áreas protegidas"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 19.300",
+      "Ley N° 20.417",
+      "Ley N° 20.283",
+      "Ley N° 19.473"
+    ],
+    "observaciones": [],
+    "id": "ds-40-2012",
+    "numero": "Decreto Supremo N° 40 de 2012",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "40",
+    "tituloOficial": "APRUEBA REGLAMENTO DEL SISTEMA DE EVALUACIÓN DE IMPACTO AMBIENTAL",
+    "anioPromulgacion": 2012,
+    "anioPublicacion": 2013,
+    "fechaPromulgacion": "2012-10-30",
+    "fechaPublicacion": "2013-08-12",
+    "organismoEmisor": [
+      "Ministerio del Medio Ambiente"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio de Evaluación Ambiental (SEA)",
+      "Superintendencia del Medio Ambiente (SMA)",
+      "Organismos sectoriales"
+    ],
+    "categoria": "Evaluación ambiental, fiscalización y delitos",
+    "bcnId": 1053563,
+    "queProtege": "Reglamenta el SEIA: tipos de proyectos y actividades, criterios para determinar efectos adversos significativos sobre recursos naturales renovables, localización próxima a áreas protegidas, sitios prioritarios, humedales protegidos y glaciares, contenido de estudios y declaraciones, permisos ambientales sectoriales.",
+    "obligaciones": [
+      "Presentar Estudio de Impacto Ambiental si el proyecto genera efectos adversos significativos sobre recursos naturales renovables, se localiza próximo a áreas protegidas, sitios prioritarios, humedales protegidos o glaciares (arts. 6 y 8), o altera el valor paisajístico o patrimonio cultural (arts. 9 y 10).",
+      "Cumplir los contenidos mínimos de Estudios y Declaraciones de Impacto Ambiental (arts. 18 y siguientes) y obtener los permisos ambientales sectoriales aplicables, incluidos los relativos a flora, fauna, bosque nativo y recursos hidrobiológicos (arts. 111 y siguientes)."
+    ],
+    "prohibiciones": [
+      "Ejecutar proyectos o actividades del art. 3 sin la evaluación ambiental correspondiente o sin los permisos ambientales sectoriales exigidos (arts. 3 y 111 y siguientes).",
+      "Alterar el hábitat o intervenir especies protegidas o bosque nativo sin las autorizaciones sectoriales y ambientales aplicables."
+    ],
+    "sanciones": [
+      "No fija sanciones propias; el incumplimiento de sus obligaciones se sanciona por la SMA conforme a la Ley N° 20.417 y la Ley N° 19.300, y penalmente conforme a la Ley N° 21.595 cuando corresponda."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 21-01-2026. Modificado, entre otros, por Decreto Supremo N° 8 de 2014 y otras modificaciones posteriores.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1053563",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1053563",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio de Evaluación Ambiental (SEA)",
+        "url": "https://www.sea.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Superintendencia del Medio Ambiente (SMA)",
+        "url": "https://www.sma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "fiscalización ambiental",
+      "SMA",
+      "RCA",
+      "daño ambiental",
+      "áreas silvestres protegidas"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 19.300",
+      "Decreto Supremo N° 40 de 2012",
+      "Ley N° 21.595"
+    ],
+    "observaciones": [],
+    "id": "ley-20417",
+    "numero": "Ley N° 20.417",
+    "tipo": "Ley",
+    "numeroNorma": "20.417",
+    "tituloOficial": "CREA EL MINISTERIO, EL SERVICIO DE EVALUACIÓN AMBIENTAL Y LA SUPERINTENDENCIA DEL MEDIO AMBIENTE",
+    "anioPromulgacion": 2010,
+    "anioPublicacion": 2010,
+    "fechaPromulgacion": "2010-01-12",
+    "fechaPublicacion": "2010-01-26",
+    "organismoEmisor": [
+      "Ministerio Secretaría General de la Presidencia"
+    ],
+    "organismosFiscalizadores": [
+      "Ministerio del Medio Ambiente (MMA)",
+      "Servicio de Evaluación Ambiental (SEA)",
+      "Superintendencia del Medio Ambiente (SMA)",
+      "Tribunales Ambientales"
+    ],
+    "categoria": "Evaluación ambiental, fiscalización y delitos",
+    "bcnId": 1010459,
+    "queProtege": "Crea el Ministerio del Medio Ambiente, el Servicio de Evaluación Ambiental y la Superintendencia del Medio Ambiente; fija la ley orgánica de la SMA y su potestad fiscalizadora y sancionadora en materia ambiental.",
+    "obligaciones": [
+      "Los titulares de proyectos y fuentes sujetas a fiscalización deben entregar todas las facilidades y la información requerida a la SMA (art. 28 de la ley orgánica de la SMA).",
+      "Cumplir las normas, condiciones y medidas establecidas en las Resoluciones de Calificación Ambiental, normas de calidad y emisión, planes de prevención o descontaminación y demás instrumentos ambientales (arts. 2, 3 y 35 de la ley orgánica)."
+    ],
+    "prohibiciones": [
+      "Ejecutar proyectos o actividades para los que la ley exige RCA sin contar con ella (art. 35 de la ley orgánica).",
+      "Presentar información falsa, ocultar antecedentes relevantes o fraccionar maliciosamente proyectos para eludir el SEIA (arts. 37 bis y 37 ter de la ley orgánica, incorporados por Ley N° 21.595).",
+      "Incumplir sanciones de clausura o impedir/obstaculizar la fiscalización (art. 37 ter)."
+    ],
+    "sanciones": [
+      "Amonestación por escrito, multa de 1 a 10.000 unidades tributarias anuales, clausura temporal o definitiva y revocación de la RCA (art. 38 de la ley orgánica).",
+      "Infracciones gravísimas: hasta 10.000 UTA; graves: hasta 5.000 UTA; leves: amonestación o multa de 1 a 1.000 UTA (art. 39).",
+      "Delitos: presidio menor en grados mínimo a medio y multa de 100 a 1.000 UTM por información falsa o fraccionamiento malicioso (art. 37 bis); presidio menor en grado mínimo y multa de 50 a 500 UTM por incumplir clausura u obstaculizar fiscalización (art. 37 ter)."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 06-09-2023. Modificada, entre otras, por la Ley N° 21.595 (2023).",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1010459",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1010459",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Superintendencia del Medio Ambiente (SMA)",
+        "url": "https://www.sma.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Servicio de Evaluación Ambiental (SEA)",
+        "url": "https://www.sea.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Ministerio del Medio Ambiente (MMA)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "delitos ambientales",
+      "áreas protegidas",
+      "humedales",
+      "glaciares",
+      "flora",
+      "fauna",
+      "especies amenazadas"
+    ],
+    "normasRelacionadas": [
+      "Código Penal",
+      "Ley N° 19.300",
+      "Ley N° 20.417",
+      "Ley N° 20.283",
+      "Ley N° 18.892"
+    ],
+    "observaciones": [],
+    "id": "ley-21595",
+    "numero": "Ley N° 21.595",
+    "tipo": "Ley",
+    "numeroNorma": "21.595",
+    "tituloOficial": "LEY DE DELITOS ECONÓMICOS",
+    "anioPromulgacion": 2023,
+    "anioPublicacion": 2023,
+    "fechaPromulgacion": "2023-08-07",
+    "fechaPublicacion": "2023-08-17",
+    "organismoEmisor": [
+      "Ministerio de Justicia y Derechos Humanos"
+    ],
+    "organismosFiscalizadores": [
+      "Ministerio Público",
+      "Tribunales de Justicia",
+      "SMA",
+      "Organismos sectoriales"
+    ],
+    "categoria": "Evaluación ambiental, fiscalización y delitos",
+    "bcnId": 1195119,
+    "queProtege": "Tipifica y sistematiza los delitos económicos y modifica el Código Penal incorporando el Párrafo 13 del Título VI, 'Atentados contra el medio ambiente' (arts. 305 y siguientes), con penas privativas de libertad y multas. Incorpora además delitos ambientales de la Ley de Bosques, Ley N° 20.283, Ley N° 18.892 y Ley N° 19.300 como delitos económicos.",
+    "obligaciones": [
+      "Someter los proyectos o actividades a evaluación de impacto ambiental cuando la ley lo exige, antes de verter sustancias contaminantes, extraer aguas o componentes del suelo, verter tierras en humedales o liberar contaminantes al aire (art. 305 del Código Penal).",
+      "Cumplir las normas de emisión, calidad, planes de manejo, RCA y autorizaciones (art. 306) y las reglas de extracción de aguas (art. 307).",
+      "No afectar gravemente componentes ambientales de reservas de región virgen, parques nacionales, monumentos naturales, reservas nacionales, humedales de importancia internacional o glaciares (art. 310)."
+    ],
+    "prohibiciones": [
+      "Realizar sin EIA las conductas del art. 305 del Código Penal: verter sustancias contaminantes en aguas, extraer aguas, verter o depositar contaminantes en suelo o subsuelo, verter tierras o sólidos en humedales, extraer componentes del suelo o subsuelo y liberar contaminantes al aire.",
+      "Afectar gravemente los componentes ambientales de reservas de región virgen, parques nacionales, monumentos naturales, reservas nacionales, humedales de importancia internacional o glaciares (art. 310 del Código Penal).",
+      "Afectar gravemente humedales vertiendo tierras u otros sólidos (art. 308 del Código Penal)."
+    ],
+    "sanciones": [
+      "Art. 305: presidio o reclusión menor en grados mínimo a medio; grado medio a máximo si el infractor estaba obligado a someter su actividad a un estudio de impacto ambiental.",
+      "Art. 308: presidio o reclusión mayor en grado mínimo si concurren las circunstancias de los arts. 305 a 307; caso base presidio o reclusión menor en grado máximo a presidio mayor en grado mínimo.",
+      "Art. 310: presidio o reclusión mayor en grado mínimo por afectar gravemente áreas protegidas o humedales de importancia internacional; misma pena por afectar gravemente un glaciar; pena inferior para imprudencia temeraria o negligencia.",
+      "Arts. 310 ter y 311: multas copulativas de 120 a 60.000 UTM, 12.000 a 90.000 UTM o 24.000 a 120.000 UTM según la pena; multa de 120 a 12.000 UTM en los casos del art. 311; art. 311 bis: prohibición perpetua de ingreso al área afectada."
+    ],
+    "estadoVigencia": "Vigente con modificaciones",
+    "estadoDetalle": "Vigente. Última versión BCN: 29-09-2025. Incorpora los arts. 305 a 311 quáter al Código Penal (art. 48 de la ley) y regula la responsabilidad penal de personas jurídicas (art. 50).",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1195119",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1195119",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Ministerio Público — Fiscalía Nacional",
+        "url": "https://www.fiscaliadechile.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "BCN Ley Chile — Código Penal (texto vigente)",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1984",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "CITES",
+      "especies amenazadas",
+      "flora silvestre",
+      "fauna silvestre",
+      "Apéndice I",
+      "Apéndice II",
+      "Apéndice III"
+    ],
+    "normasRelacionadas": [
+      "Decreto Ley N° 873 de 1975",
+      "Decreto Supremo N° 141 de 1975",
+      "Ley N° 19.473",
+      "Ley N° 18.892"
+    ],
+    "observaciones": [],
+    "id": "ley-20962",
+    "numero": "Ley N° 20.962",
+    "tipo": "Ley",
+    "numeroNorma": "20.962",
+    "tituloOficial": "APLICA CONVENCIÓN SOBRE EL COMERCIO INTERNACIONAL DE ESPECIES AMENAZADAS DE FLORA Y FAUNA SILVESTRE",
+    "anioPromulgacion": 2016,
+    "anioPublicacion": 2016,
+    "fechaPromulgacion": "2016-10-21",
+    "fechaPublicacion": "2016-11-16",
+    "organismoEmisor": [
+      "Ministerio de Agricultura"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Servicio Nacional de Aduanas",
+      "Carabineros de Chile",
+      "Policía de Investigaciones de Chile",
+      "Juzgados de Policía Local",
+      "Ministerio Público"
+    ],
+    "categoria": "Tratados y convenciones internacionales",
+    "bcnId": 1096714,
+    "queProtege": "Regula las obligaciones de Chile como Estado Parte de la CITES: autoridades administrativas, científicas y de observancia; permisos y certificados; Registro Único Nacional de comercio internacional de especímenes de los Apéndices I, II y III; infracciones y sanciones.",
+    "obligaciones": [
+      "Obtener los permisos y certificados CITES exigidos para el comercio internacional de especímenes de especies incluidas en los Apéndices I, II y III (arts. 1 y 4).",
+      "Inscribirse en el Registro Único Nacional de comercio internacional cuando corresponda (art. 7) y acreditar el legítimo origen o procedencia de los especímenes (art. 8).",
+      "Cumplir las funciones de las autoridades administrativas, científicas y de observancia (arts. 3 a 6)."
+    ],
+    "prohibiciones": [
+      "Comerciar, transportar, tener o poseer especímenes, partes, productos o derivados de especies CITES sin acreditar su legítimo origen o sin los permisos y certificados correspondientes (arts. 4, 7, 8 y 11).",
+      "Introducir o extraer del territorio nacional especímenes CITES por lugares no habilitados, sin presentarlos a la aduana, ocultándolos o con documentación falsa o adulterada (art. 11)."
+    ],
+    "sanciones": [
+      "Poseedores o tenedores que no acrediten legítimo origen: comiso de los especímenes y multa de hasta 100 UTM (art. 8); juez de policía local competente (art. 9).",
+      "Contrabando de especímenes CITES: presidio menor en grado medio, multa de 100 a 200 UTM y comiso para Apéndice I; presidio menor en grado mínimo, multa de 50 a 100 UTM y comiso para Apéndice II; prisión en grado máximo, multa de 10 a 50 UTM y comiso para Apéndice III (art. 11).",
+      "Agrupación de personas o reincidencia: pena aumentada en un grado; asociación ilícita conforme al Código Penal (art. 12)."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 16-11-2016.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1096714",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1096714",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Agrícola y Ganadero (SAG) — CITES",
+        "url": "https://www.sag.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+        "url": "https://www.sernapesca.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "CITES",
+      "especies amenazadas",
+      "comercio internacional"
+    ],
+    "normasRelacionadas": [
+      "Decreto Supremo N° 141 de 1975",
+      "Ley N° 20.962"
+    ],
+    "observaciones": [],
+    "id": "dl-873-1975",
+    "numero": "Decreto Ley N° 873 de 1975",
+    "tipo": "Decreto Ley",
+    "numeroNorma": "873",
+    "tituloOficial": "APRUEBA CONVENCION SOBRE EL COMERCIO INTERNACIONAL DE ESPECIES AMENAZADAS DE FAUNA Y FLORA SILVESTRES",
+    "anioPromulgacion": 1975,
+    "anioPublicacion": 1975,
+    "fechaPromulgacion": "1975-01-20",
+    "fechaPublicacion": "1975-01-28",
+    "organismoEmisor": [
+      "Ministerio de Relaciones Exteriores"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Servicio Nacional de Aduanas",
+      "Ministerio de Relaciones Exteriores (Minrel)"
+    ],
+    "categoria": "Tratados y convenciones internacionales",
+    "bcnId": 199552,
+    "queProtege": "Aprueba la Convención sobre el Comercio Internacional de Especies Amenazadas de Fauna y Flora Silvestres (CITES), adoptada en Washington el 3 de marzo de 1973 y suscrita por Chile el 16 de septiembre de 1974.",
+    "obligaciones": [
+      "Cumplir la Convención CITES y adoptar las medidas internas necesarias para su aplicación (implementadas por la Ley N° 20.962)."
+    ],
+    "prohibiciones": [
+      "El comercio internacional de especímenes CITES se sujeta a las prohibiciones y requisitos de permisos y certificados de la Convención y la Ley N° 20.962."
+    ],
+    "sanciones": [
+      "No establece sanciones propias; su incumplimiento se sanciona mediante la Ley N° 20.962 y el Código Penal (contrabando)."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 28-01-1975.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 199552",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=199552",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Agrícola y Ganadero (SAG) — CITES",
+        "url": "https://www.sag.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "CITES",
+      "especies amenazadas",
+      "comercio internacional"
+    ],
+    "normasRelacionadas": [
+      "Decreto Ley N° 873 de 1975",
+      "Ley N° 20.962"
+    ],
+    "observaciones": [],
+    "id": "ds-141-1975",
+    "numero": "Decreto Supremo N° 141 de 1975",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "141",
+    "tituloOficial": "APRUEBA CONVENCION SOBRE EL COMERCIO INTERNACIONAL DE ESPECIES AMENAZADAS DE FAUNA Y FLORA SILVESTRES",
+    "anioPromulgacion": 1975,
+    "anioPublicacion": 1975,
+    "fechaPromulgacion": "1975-02-18",
+    "fechaPublicacion": "1975-03-25",
+    "organismoEmisor": [
+      "Ministerio de Relaciones Exteriores"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Servicio Nacional de Aduanas",
+      "Ministerio de Relaciones Exteriores (Minrel)"
+    ],
+    "categoria": "Tratados y convenciones internacionales",
+    "bcnId": 188514,
+    "queProtege": "Promulga y manda cumplir como ley de la República la Convención CITES, cuyo texto íntegro se acompaña, tras el depósito del instrumento de ratificación de Chile el 14 de enero de 1975.",
+    "obligaciones": [
+      "Cumplir la Convención CITES y sus Apéndices, en coordinación con las autoridades administrativas y científicas nacionales."
+    ],
+    "prohibiciones": [
+      "Comerciar especímenes de especies incluidas en los Apéndices de la CITES sin los permisos y certificados exigidos por la Convención."
+    ],
+    "sanciones": [
+      "No establece sanciones propias; se aplican las de la Ley N° 20.962 y el Código Penal."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 30-04-1975.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 188514",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=188514",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Servicio Agrícola y Ganadero (SAG) — CITES",
+        "url": "https://www.sag.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "diversidad biológica",
+      "biodiversidad",
+      "ecosistemas",
+      "especies",
+      "recursos genéticos"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 19.300",
+      "Ley N° 21.600"
+    ],
+    "observaciones": [],
+    "id": "ds-1963-1994",
+    "numero": "Decreto Supremo N° 1.963 de 1994",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "1963",
+    "tituloOficial": "PROMULGA EL CONVENIO SOBRE LA DIVERSIDAD BIOLOGICA",
+    "anioPromulgacion": 1994,
+    "anioPublicacion": 1995,
+    "fechaPromulgacion": "1994-12-28",
+    "fechaPublicacion": "1995-05-06",
+    "organismoEmisor": [
+      "Ministerio de Relaciones Exteriores"
+    ],
+    "organismosFiscalizadores": [
+      "Ministerio del Medio Ambiente (MMA)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Ministerio de Relaciones Exteriores (Minrel)",
+      "Servicios sectoriales"
+    ],
+    "categoria": "Tratados y convenciones internacionales",
+    "bcnId": 18766,
+    "queProtege": "Promulga el Convenio sobre la Diversidad Biológica (Río de Janeiro, 5 de junio de 1992), que obliga a conservar la diversidad biológica, utilizar sosteniblemente sus componentes y compartir equitativamente los beneficios del uso de los recursos genéticos.",
+    "obligaciones": [
+      "Elaborar estrategias, planes o programas nacionales para la conservación y utilización sostenible de la diversidad biológica e integrarla en sectores y políticas (arts. 6 y 10).",
+      "Establecer sistemas de áreas protegidas, reglamentar recursos biológicos, proteger hábitats y especies, y promover la conservación in situ y ex situ (arts. 8 y 9).",
+      "Exigir evaluación de impacto ambiental a proyectos con efectos adversos importantes sobre la diversidad biológica y prevenir riesgos de organismos modificados vivos (arts. 14 y 8)."
+    ],
+    "prohibiciones": [
+      "No fija prohibiciones sancionadas directamente; obliga a regular y controlar las actividades que amenacen ecosistemas, hábitats y especies."
+    ],
+    "sanciones": [
+      "No establece sanciones propias; su implementación se realiza mediante la Ley N° 19.300, la Ley N° 21.600 y la normativa sectorial (flora, fauna, bosque nativo y pesca)."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 06-05-1995.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 18766",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=18766",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Ministerio del Medio Ambiente (MMA)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "humedales",
+      "sitios Ramsar",
+      "aves acuáticas",
+      "flora",
+      "fauna"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 21.202",
+      "Decreto Supremo N° 82 de 2010",
+      "Ley N° 19.300"
+    ],
+    "observaciones": [],
+    "id": "ds-771-1981",
+    "numero": "Decreto Supremo N° 771 de 1981",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "771",
+    "tituloOficial": "PROMULGA LA CONVENCION SOBRE ZONAS HUMEDAS DE IMPORTANCIA INTERNACIONAL ESPECIALMENTE COMO HABITAT DE LAS AVES ACUATICAS, SUSCRITO EN IRAN EL 2 DE FEBRERO DE 1971",
+    "anioPromulgacion": 1981,
+    "anioPublicacion": 1981,
+    "fechaPromulgacion": "1981-09-04",
+    "fechaPublicacion": "1981-11-11",
+    "organismoEmisor": [
+      "Ministerio de Relaciones Exteriores"
+    ],
+    "organismosFiscalizadores": [
+      "Ministerio del Medio Ambiente (MMA)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Ministerio de Relaciones Exteriores (Minrel)",
+      "Servicios sectoriales"
+    ],
+    "categoria": "Tratados y convenciones internacionales",
+    "bcnId": 15511,
+    "queProtege": "Promulga la Convención Ramsar sobre zonas húmedas de importancia internacional, especialmente como hábitat de aves acuáticas (Ramsar, Irán, 2 de febrero de 1971), obligando a conservar y usar racionalmente los humedales.",
+    "obligaciones": [
+      "Designar los humedales de su territorio que cumplan criterios de importancia internacional para ser incluidos en la Lista de Humedales de Importancia Internacional (arts. 2 y 3).",
+      "Formular y aplicar planes de ordenación que favorezcan la conservación y el uso racional de los humedales y de su flora y fauna (arts. 3 y 4).",
+      "Informar a la Secretaría las modificaciones de las características ecológicas de los humedales incluidos (art. 3)."
+    ],
+    "prohibiciones": [
+      "No fija prohibiciones sancionadas directamente; los Estados deben adoptar medidas para evitar la pérdida de características ecológicas de los humedales incluidos."
+    ],
+    "sanciones": [
+      "No establece sanciones propias; su implementación se realiza mediante la Ley N° 19.300, la Ley N° 21.202 y el DS N° 82/2010 (protección de humedales prioritarios y Ramsar)."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 24-02-1987.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 15511",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=15511",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Ministerio del Medio Ambiente (MMA)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "flora",
+      "fauna",
+      "bellezas escénicas",
+      "parques nacionales",
+      "monumentos naturales",
+      "reservas de regiones vírgenes"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 17.288",
+      "Ley N° 19.473",
+      "Ley N° 21.600"
+    ],
+    "observaciones": [],
+    "id": "ds-531-1967",
+    "numero": "Decreto Supremo N° 531 de 1967",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "531",
+    "tituloOficial": "CONVENCION PARA LA PROTECCION DE LA FLORA, LA FAUNA Y LAS BELLEZAS ESCENICAS NATURALES DE AMERICA",
+    "anioPromulgacion": 1967,
+    "anioPublicacion": 1967,
+    "fechaPromulgacion": "1967-08-23",
+    "fechaPublicacion": "1967-10-04",
+    "organismoEmisor": [
+      "Ministerio de Relaciones Exteriores"
+    ],
+    "organismosFiscalizadores": [
+      "Ministerio de Relaciones Exteriores (Minrel)",
+      "Corporación Nacional Forestal (CONAF)",
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Consejo de Monumentos Nacionales (CMN)"
+    ],
+    "categoria": "Tratados y convenciones internacionales",
+    "bcnId": 125338,
+    "queProtege": "Promulga la Convención de Washington para la Protección de la Flora, la Fauna y las Bellezas Escénicas Naturales de América (Washington, 1940), marco de las categorías de parques nacionales, reservas nacionales, monumentos naturales y reservas de regiones vírgenes.",
+    "obligaciones": [
+      "Crear y conservar parques nacionales, reservas nacionales, monumentos naturales y reservas de regiones vírgenes (arts. II y III).",
+      "Adoptar leyes y reglamentos para proteger y conservar flora y fauna fuera de las áreas protegidas y proteger paisajes y formaciones naturales de interés estético, científico o histórico (art. V)."
+    ],
+    "prohibiciones": [
+      "Prohíbe la caza, matanza y captura de fauna y la destrucción y recolección de flora en parques nacionales, salvo autoridades del parque o investigación científica autorizada (art. III).",
+      "Mantener inviolables las reservas de regiones vírgenes, salvo investigación científica autorizada e inspección gubernamental (art. IV)."
+    ],
+    "sanciones": [
+      "No establece sanciones propias; su implementación se realiza a través de la legislación nacional (Ley N° 17.288, Ley N° 19.473, Ley N° 20.283 y Ley N° 21.600)."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 04-10-1967.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 125338",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=125338",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Consejo de Monumentos Nacionales (CMN)",
+        "url": "https://www.monumentos.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Corporación Nacional Forestal (CONAF)",
+        "url": "https://www.conaf.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "especies migratorias",
+      "fauna silvestre",
+      "aves migratorias",
+      "ballenas",
+      "tortugas marinas"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 19.473",
+      "Ley N° 18.892"
+    ],
+    "observaciones": [],
+    "id": "ds-868-1981",
+    "numero": "Decreto Supremo N° 868 de 1981",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "868",
+    "tituloOficial": "PROMULGA EL CONVENIO SOBRE LA CONSERVACION DE ESPECIES MIGRATORIAS DE LA FAUNA SALVAJE",
+    "anioPromulgacion": 1981,
+    "anioPublicacion": 1981,
+    "fechaPromulgacion": "1981-10-14",
+    "fechaPublicacion": "1981-12-12",
+    "organismoEmisor": [
+      "Ministerio de Relaciones Exteriores"
+    ],
+    "organismosFiscalizadores": [
+      "Servicio Agrícola y Ganadero (SAG)",
+      "Servicio Nacional de Pesca y Acuicultura (Sernapesca)",
+      "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+      "Ministerio de Relaciones Exteriores (Minrel)"
+    ],
+    "categoria": "Tratados y convenciones internacionales",
+    "bcnId": 16008,
+    "queProtege": "Promulga la Convención de Bonn sobre la Conservación de las Especies Migratorias de Animales Silvestres (Bonn, 23 de junio de 1979) y sus Anexos; establece protección de especies migratorias en peligro (Anexo I) y acuerdos para especies con estado de conservación desfavorable (Anexo II).",
+    "obligaciones": [
+      "Adoptar medidas para conservar las especies migratorias y su hábitat, evitar que lleguen a estar en peligro y fomentar la cooperación e investigación (art. II).",
+      "Proteger las especies del Anexo I y concluir acuerdos para las especies del Anexo II (arts. III, IV y V)."
+    ],
+    "prohibiciones": [
+      "Los Estados del área de distribución de una especie migratoria del Anexo I deben prohibir su captura, salvo excepciones precisas y limitadas para fines científicos, propagación, subsistencia tradicional o circunstancias extraordinarias (art. III.5)."
+    ],
+    "sanciones": [
+      "No establece sanciones propias; su implementación nacional se realiza mediante la Ley N° 19.473 (art. 7 y 22) y la Ley N° 18.892."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 12-12-1981. Conocido como Convenio de Bonn o CMS.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 16008",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=16008",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Ministerio de Relaciones Exteriores (Minrel)",
+        "url": "https://www.minrel.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Servicio Agrícola y Ganadero (SAG)",
+        "url": "https://www.sag.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  },
+  {
+    "verificadoEn": "2026-12-22",
+    "fuenteVerificacion": "Biblioteca del Congreso Nacional (BCN) — Ley Chile (ficha y texto oficial consultados el 22-12-2026)",
+    "camposNoConfirmados": [],
+    "especiesClave": [
+      "acceso a la información ambiental",
+      "participación pública",
+      "justicia ambiental",
+      "defensores ambientales"
+    ],
+    "normasRelacionadas": [
+      "Ley N° 19.300",
+      "Ley N° 20.417"
+    ],
+    "observaciones": [],
+    "id": "ds-209-2022",
+    "numero": "Decreto Supremo N° 209 de 2022",
+    "tipo": "Decreto Supremo",
+    "numeroNorma": "209",
+    "tituloOficial": "PROMULGA EL ACUERDO REGIONAL SOBRE EL ACCESO A LA INFORMACIÓN, LA PARTICIPACIÓN PÚBLICA Y EL ACCESO A LA JUSTICIA EN ASUNTOS AMBIENTALES EN AMÉRICA LATINA Y EL CARIBE Y SU ANEXO 1",
+    "anioPromulgacion": 2022,
+    "anioPublicacion": 2022,
+    "fechaPromulgacion": "2022-07-06",
+    "fechaPublicacion": "2022-10-25",
+    "organismoEmisor": [
+      "Ministerio de Relaciones Exteriores",
+      "Subsecretaría de Relaciones Exteriores"
+    ],
+    "organismosFiscalizadores": [
+      "Ministerio de Relaciones Exteriores (Minrel)",
+      "Ministerio del Medio Ambiente (MMA)",
+      "Superintendencia del Medio Ambiente (SMA)",
+      "Tribunales de Justicia",
+      "Consejo para la Transparencia"
+    ],
+    "categoria": "Tratados y convenciones internacionales",
+    "bcnId": 1183363,
+    "queProtege": "Promulga el Acuerdo de Escazú (Costa Rica, 4 de marzo de 2018) sobre acceso a la información ambiental, participación pública y acceso a la justicia en asuntos ambientales, y protección de los defensores de derechos humanos en asuntos ambientales.",
+    "obligaciones": [
+      "Garantizar el derecho de acceso a la información ambiental, generando, recopilando y difundiendo información de manera sistemática, accesible y comprensible (art. 6 y ss.).",
+      "Asegurar la participación pública en procesos de toma de decisiones ambientales y el acceso a la justicia en asuntos ambientales (arts. 7 y 8).",
+      "Proteger a los defensores de los derechos humanos en asuntos ambientales y crear y fortalecer capacidades (arts. 9 y 10)."
+    ],
+    "prohibiciones": [
+      "No fija prohibiciones sancionadas directamente; obliga a las Partes a garantizar derechos de acceso y a prevenir amenazas o represalias contra defensores ambientales."
+    ],
+    "sanciones": [
+      "No establece sanciones propias; su implementación se realiza mediante la legislación nacional de acceso a la información, participación y justicia ambiental."
+    ],
+    "estadoVigencia": "Vigente",
+    "estadoDetalle": "Vigente. Última versión BCN: 25-10-2022.",
+    "enlacesOficiales": [
+      {
+        "etiqueta": "BCN Ley Chile — idNorma 1183363",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1183363",
+        "tipo": "bcn"
+      },
+      {
+        "etiqueta": "Ministerio del Medio Ambiente (MMA)",
+        "url": "https://mma.gob.cl/",
+        "tipo": "institucional"
+      },
+      {
+        "etiqueta": "Superintendencia del Medio Ambiente (SMA)",
+        "url": "https://www.sma.gob.cl/",
+        "tipo": "institucional"
+      }
+    ]
+  }
+]

@@ -20,6 +20,7 @@ import {
   UserCog,
   Link2,
   HeartHandshake,
+  Scale,
 } from 'lucide-react';
 import { useAuthStore } from '../store/auth.store';
 import { roleLabel } from '../lib/admin';
@@ -80,6 +81,7 @@ const navGroups: NavGroup[] = [
     icon: Leaf,
     items: [
       { to: '/dashboard/species', label: 'Especies', icon: Leaf },
+      { to: '/dashboard/normativa', label: 'Normativa', icon: Scale },
       { to: '/dashboard/missions', label: 'Misiones', icon: LifeBuoy },
     ],
   },
