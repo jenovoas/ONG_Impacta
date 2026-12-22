@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import client from '../api/client';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
 
 interface Campaign {
   id: string;
@@ -227,6 +228,7 @@ const CampaignCard = ({ campaign }: { campaign: Campaign }) => {
               </span>
             </div>
           </div>
+          <Link to={`/dashboard/campaigns/${campaign.id}/p2p`} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-surface-container-high px-4 text-sm font-semibold text-primary-fixed-dim transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Crear página P2P</Link>
         </div>
       </div>
     </motion.div>
