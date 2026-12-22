@@ -55,6 +55,14 @@ export class CampaignsController {
     );
   }
 
+  @Get(':id/p2p')
+  listP2PPages(
+    @CurrentTenant() orgId: string,
+    @Param('id') campaignId: string,
+  ) {
+    return this.campaignsService.listP2PPages(orgId, campaignId);
+  }
+
   @Get(':id/p2p/:pageId')
   getP2PPage(
     @CurrentTenant() orgId: string,
