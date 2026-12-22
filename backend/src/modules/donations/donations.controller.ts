@@ -12,6 +12,7 @@ import type { Response } from 'express';
 import { DonationsService } from './donations.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
 import { UpdateRecurringDonationDto } from './dto/update-recurring-donation.dto';
+import { DonationCallbackDto } from './dto/donation-callback.dto';
 import { CurrentTenant } from '../../common/decorators/current-tenant.decorator';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import type { AuthUser } from '../../auth/decorators/current-user.decorator';
@@ -82,9 +83,7 @@ export class DonationsController {
 
   @Public()
   @Post('callback')
-  handleCallback(
-    @Body() body: { gatewayRef: string; status: 'SUCCEEDED' | 'FAILED' },
-  ) {
+  handleCallback(@Body() body: DonationCallbackDto) {
     return this.donationsService.handleCallback(body.gatewayRef, body.status);
   }
 }

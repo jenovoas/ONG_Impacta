@@ -3,10 +3,10 @@ import {
   NestInterceptor,
   ExecutionContext,
   CallHandler,
-  ForbiddenException,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { tenantContextStorage } from '../utils/tenant-context';
+import { assertTenantHeaderMatchesOrg } from '../utils/tenant-header';
 
 @Injectable()
 export class TenantContextInterceptor implements NestInterceptor {
@@ -22,26 +22,11 @@ export class TenantContextInterceptor implements NestInterceptor {
       return next.handle();
     }
 
-    const headerTenant =
-      request.headers?.['x-tenant-id'] ??
-      request.headers?.['x-organization-id'];
-    const requestedOrgId = Array.isArray(headerTenant)
-      ? headerTenant[0]
-      : headerTenant;
+    // La organización sale exclusivamente del JWT. La cabecera x-tenant-id
+    // no puede cambiar el tenant, ni siquiera para SUPERADMIN.
+    assertTenantHeaderMatchesOrg(request.headers, user.orgId);
 
-    if (
-      requestedOrgId &&
-      requestedOrgId !== user.orgId &&
-      user.role !== 'SUPERADMIN'
-    ) {
-      throw new ForbiddenException('Acceso cross-tenant denegado');
-    }
-
-    const effectiveOrgId =
-      user.role === 'SUPERADMIN' && requestedOrgId
-        ? requestedOrgId
-        : user.orgId;
-
+    const effectiveOrgId = user.orgId;
     request.tenant = effectiveOrgId;
 
     return new Observable((subscriber) => {

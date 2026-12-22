@@ -5,6 +5,8 @@ import {
 } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { validateRut } from '../../common/utils/rut.validator';
+import { CreateMemberDto } from './dto/create-member.dto';
+import { UpdateMemberDto } from './dto/update-member.dto';
 
 @Injectable()
 export class MembersService {
@@ -50,7 +52,7 @@ export class MembersService {
     return member;
   }
 
-  async create(orgId: string, data: any) {
+  async create(orgId: string, data: CreateMemberDto) {
     if (data.rut && !validateRut(data.rut)) {
       throw new BadRequestException('Invalid RUT');
     }
@@ -70,13 +72,20 @@ export class MembersService {
     });
   }
 
-  async update(orgId: string, id: string, data: any) {
+  async update(orgId: string, id: string, data: UpdateMemberDto) {
     if (data.rut && !validateRut(data.rut)) {
       throw new BadRequestException('Invalid RUT');
     }
 
     const { firstName, lastName, email, phone, rut, status } = data;
-    const updatePayload: Record<string, any> = {};
+    const updatePayload: {
+      firstName?: string;
+      lastName?: string;
+      email?: string;
+      phone?: string | null;
+      rut?: string | null;
+      status?: string;
+    } = {};
     if (firstName !== undefined) updatePayload.firstName = firstName;
     if (lastName !== undefined) updatePayload.lastName = lastName;
     if (email !== undefined) updatePayload.email = email;
