@@ -416,6 +416,32 @@ describe('DonationsService (portal donante)', () => {
       expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
     });
 
+    it('permite a ADMIN sin fila Member generar el recibo de su organización', async () => {
+      const admin: AuthUser = {
+        id: 'admin-1',
+        email: 'admin@example.com',
+        orgId,
+        role: 'ADMIN',
+      };
+      prisma.donation.findFirst.mockResolvedValue({
+        id: 'd-admin',
+        organizationId: orgId,
+        memberId: null,
+        amount: 12000,
+        status: 'SUCCEEDED',
+        createdAt: new Date('2026-01-15T00:00:00Z'),
+        campaign: null,
+        organization: { name: 'ONG Impacta', slug: 'impacta' },
+        member: null,
+      });
+
+      const pdf = await service.generateReceiptPdf(orgId, admin, 'd-admin');
+
+      expect(prisma.member.findFirst).not.toHaveBeenCalled();
+      expect(Buffer.isBuffer(pdf)).toBe(true);
+      expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
+    });
+
     it('lanza 404 si el member del donante no existe (denied_attempt loggeado)', async () => {
       prisma.member.findFirst.mockResolvedValue(null);
 
@@ -446,6 +472,38 @@ describe('DonationsService (portal donante)', () => {
   });
 
   describe('updateRecurringStatus', () => {
+    it('permite a ADMIN sin fila Member actualizar una recurrencia de su organización', async () => {
+      const admin: AuthUser = {
+        id: 'admin-1',
+        email: 'admin@example.com',
+        orgId,
+        role: 'ADMIN',
+      };
+      prisma.donation.findFirst.mockResolvedValue({
+        id: 'd-1',
+        organizationId: orgId,
+        memberId: 'member-1',
+      });
+      prisma.donation.update.mockResolvedValue({
+        id: 'd-1',
+        recurringStatus: 'PAUSED',
+      });
+
+      const result = await service.updateRecurringStatus(
+        orgId,
+        admin,
+        'd-1',
+        'PAUSED',
+      );
+
+      expect(prisma.member.findFirst).not.toHaveBeenCalled();
+      expect(prisma.donation.update).toHaveBeenCalledWith({
+        where: { id: 'd-1' },
+        data: { recurringStatus: 'PAUSED' },
+      });
+      expect(result.recurringStatus).toBe('PAUSED');
+    });
+
     it('actualiza recurringStatus si la donacion pertenece al donante', async () => {
       prisma.member.findFirst.mockResolvedValue(member);
       prisma.donation.findFirst.mockResolvedValue({

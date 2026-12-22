@@ -125,6 +125,45 @@ describe('CampaignsService P2P updates', () => {
     });
   });
 
+  describe('updateCampaign y completeCampaign', () => {
+    it('actualiza endDate en la campaña', async () => {
+      prisma.campaign.update = jest
+        .fn()
+        .mockResolvedValue({ id: campaignId, status: 'ACTIVE' });
+      await service.updateCampaign(orgId, campaignId, {
+        endDate: '2027-01-31T00:00:00.000Z',
+      });
+
+      expect(prisma.campaign.update).toHaveBeenCalledWith({
+        where: { id: campaignId, organizationId: orgId },
+        data: expect.objectContaining({
+          endDate: new Date('2027-01-31T00:00:00.000Z'),
+        }),
+      });
+    });
+
+    it('completeCampaign devuelve el objeto Campaign y no un arreglo', async () => {
+      prisma.campaignP2PPage.updateMany = jest
+        .fn()
+        .mockResolvedValue({ count: 1 });
+      prisma.campaign.update = jest
+        .fn()
+        .mockResolvedValue({ id: campaignId, status: 'COMPLETED' });
+      prisma.$transaction = jest.fn((operations: Promise<unknown>[]) =>
+        Promise.all(operations),
+      );
+
+      const result = await service.completeCampaign(orgId, campaignId);
+
+      expect(Array.isArray(result)).toBe(false);
+      expect(result).toEqual({ id: campaignId, status: 'COMPLETED' });
+      expect(prisma.campaignP2PPage.updateMany).toHaveBeenCalledWith({
+        where: { campaignId, organizationId: orgId },
+        data: { status: 'COMPLETED' },
+      });
+    });
+  });
+
   describe('getPublicP2PPage', () => {
     it('returns only minimal public fields without ids, email or member data', async () => {
       const endDate = new Date('2026-12-31T00:00:00.000Z');
