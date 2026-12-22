@@ -6,9 +6,12 @@ import {
   Param,
   Patch,
   Res,
+  Req,
+  Headers,
   UseGuards,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { RawBodyRequest } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { DonationsService } from './donations.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
 import { UpdateRecurringDonationDto } from './dto/update-recurring-donation.dto';
@@ -83,7 +86,21 @@ export class DonationsController {
 
   @Public()
   @Post('callback')
-  handleCallback(@Body() body: DonationCallbackDto) {
-    return this.donationsService.handleCallback(body.gatewayRef, body.status);
+  handleCallback(
+    @Req() req: RawBodyRequest<Request>,
+    @Body() body: DonationCallbackDto,
+    @Headers('x-webhook-signature') signature?: string,
+    @Headers('x-webhook-timestamp') timestamp?: string,
+    @Headers('x-webhook-event-id') eventId?: string,
+  ) {
+    return this.donationsService.handleCallback({
+      organizationId: body.organizationId,
+      gatewayRef: body.gatewayRef,
+      status: body.status,
+      eventId,
+      timestamp,
+      signature,
+      rawBody: req.rawBody,
+    });
   }
 }

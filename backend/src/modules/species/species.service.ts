@@ -26,7 +26,10 @@ export class SpeciesService {
 
     return this.prisma.species.create({
       data: {
-        ...dto,
+        commonName: dto.commonName,
+        scientificName: dto.scientificName,
+        description: dto.description,
+        status: dto.status,
         organizationId: orgId,
         imageUrl,
       },
@@ -68,12 +71,22 @@ export class SpeciesService {
       );
     }
 
+    const updateData: {
+      commonName?: string;
+      scientificName?: string;
+      description?: string;
+      status?: string;
+      imageUrl: string | null;
+    } = { imageUrl };
+    if (dto.commonName !== undefined) updateData.commonName = dto.commonName;
+    if (dto.scientificName !== undefined)
+      updateData.scientificName = dto.scientificName;
+    if (dto.description !== undefined) updateData.description = dto.description;
+    if (dto.status !== undefined) updateData.status = dto.status;
+
     return this.prisma.species.update({
-      where: { id },
-      data: {
-        ...dto,
-        imageUrl,
-      },
+      where: { id, organizationId: orgId },
+      data: updateData,
     });
   }
 }

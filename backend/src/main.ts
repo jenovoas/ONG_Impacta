@@ -39,7 +39,10 @@ function validateRequiredEnv(): void {
 async function bootstrap(): Promise<void> {
   validateRequiredEnv();
 
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+    rawBody: true,
+  });
   app.useLogger(app.get(PinoLogger));
   // IP real del cliente detrás del proxy inverso (TRUST_PROXY, default 1 salto).
   configureTrustProxy(app);

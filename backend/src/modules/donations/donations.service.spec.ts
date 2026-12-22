@@ -4,6 +4,7 @@ import { DatabaseService } from '../../database/database.service';
 import { CampaignsService } from '../campaigns/campaigns.service';
 import { NotFoundException } from '@nestjs/common';
 import { AuthUser } from '../../auth/decorators/current-user.decorator';
+import { signDonationsWebhook } from './webhook-signature';
 
 describe('DonationsService (portal donante)', () => {
   let service: DonationsService;
@@ -115,65 +116,258 @@ describe('DonationsService (portal donante)', () => {
 
   describe('confirmDonation', () => {
     it('increments the P2P page and parent campaign atomically once', async () => {
+      const existing = {
+        id: 'donation-1',
+        organizationId: orgId,
+        amount: 250,
+        status: 'PENDING',
+        p2pPageId: 'page-1',
+        campaignId: 'campaign-1',
+        p2pPage: { id: 'page-1', campaignId: 'campaign-1' },
+      };
       const tx = {
         donation: {
-          findFirst: jest.fn().mockResolvedValue({
-            id: 'donation-1',
-            amount: 250,
-            status: 'PENDING',
-            p2pPageId: 'page-1',
-            campaignId: 'campaign-1',
-            p2pPage: { id: 'page-1', campaignId: 'campaign-1' },
-          }),
-          update: jest.fn().mockResolvedValue({
-            id: 'donation-1',
-            amount: 250,
-            status: 'SUCCEEDED',
-            p2pPageId: 'page-1',
-          }),
+          findFirst: jest
+            .fn()
+            .mockResolvedValueOnce(existing)
+            .mockResolvedValueOnce({
+              ...existing,
+              status: 'SUCCEEDED',
+              p2pPage: undefined,
+            }),
+          updateMany: jest.fn().mockResolvedValue({ count: 1 }),
         },
         campaignP2PPage: { update: jest.fn() },
         campaign: { update: jest.fn() },
       };
       prisma.$transaction.mockImplementation((callback) => callback(tx));
 
-      await service.confirmDonation({ captureId: 'capture-1' }, 'SUCCEEDED');
+      await service.confirmDonation(
+        { captureId: 'capture-1', organizationId: orgId },
+        'SUCCEEDED',
+      );
 
       expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), {
         isolationLevel: 'Serializable',
       });
+      expect(tx.donation.findFirst).toHaveBeenCalledWith({
+        where: {
+          captureId: 'capture-1',
+          organizationId: orgId,
+        },
+        include: { p2pPage: { select: { id: true, campaignId: true } } },
+      });
+      expect(tx.donation.updateMany).toHaveBeenCalledWith({
+        where: {
+          id: 'donation-1',
+          organizationId: orgId,
+          status: 'PENDING',
+        },
+        data: { status: 'SUCCEEDED', captureId: 'capture-1' },
+      });
       expect(tx.campaignP2PPage.update).toHaveBeenCalledWith({
-        where: { id: 'page-1' },
+        where: { id: 'page-1', organizationId: orgId },
         data: { currentAmount: { increment: 250 } },
       });
       expect(tx.campaign.update).toHaveBeenCalledWith({
-        where: { id: 'campaign-1' },
+        where: { id: 'campaign-1', organizationId: orgId },
         data: { currentAmount: { increment: 250 } },
       });
     });
 
-    it('does not apply the same successful capture twice', async () => {
+    it('does not apply the same successful donation twice', async () => {
+      const existing = {
+        id: 'donation-1',
+        organizationId: orgId,
+        amount: 250,
+        status: 'SUCCEEDED',
+        p2pPageId: 'page-1',
+        p2pPage: { id: 'page-1', campaignId: 'campaign-1' },
+      };
       const tx = {
         donation: {
-          findFirst: jest.fn().mockResolvedValue({
-            id: 'donation-1',
-            amount: 250,
-            status: 'SUCCEEDED',
-            p2pPageId: 'page-1',
-            p2pPage: { id: 'page-1', campaignId: 'campaign-1' },
-          }),
-          update: jest.fn(),
+          findFirst: jest.fn().mockResolvedValue(existing),
+          updateMany: jest.fn(),
         },
         campaignP2PPage: { update: jest.fn() },
         campaign: { update: jest.fn() },
       };
       prisma.$transaction.mockImplementation((callback) => callback(tx));
 
-      await service.confirmDonation({ captureId: 'capture-1' }, 'SUCCEEDED');
+      await service.confirmDonation(
+        { captureId: 'capture-1', organizationId: orgId },
+        'SUCCEEDED',
+      );
 
-      expect(tx.donation.update).not.toHaveBeenCalled();
+      expect(tx.donation.updateMany).not.toHaveBeenCalled();
       expect(tx.campaignP2PPage.update).not.toHaveBeenCalled();
       expect(tx.campaign.update).not.toHaveBeenCalled();
+    });
+
+    it('never rewrites a final FAILED state to SUCCEEDED', async () => {
+      const existing = {
+        id: 'donation-1',
+        organizationId: orgId,
+        amount: 250,
+        status: 'FAILED',
+        p2pPageId: 'page-1',
+        p2pPage: { id: 'page-1', campaignId: 'campaign-1' },
+      };
+      const tx = {
+        donation: {
+          findFirst: jest.fn().mockResolvedValue(existing),
+          updateMany: jest.fn(),
+        },
+        campaignP2PPage: { update: jest.fn() },
+        campaign: { update: jest.fn() },
+      };
+      prisma.$transaction.mockImplementation((callback) => callback(tx));
+
+      const result = await service.confirmDonation(
+        { captureId: 'capture-1', organizationId: orgId },
+        'SUCCEEDED',
+      );
+
+      expect(result).toBe(existing);
+      expect(tx.donation.updateMany).not.toHaveBeenCalled();
+      expect(tx.campaignP2PPage.update).not.toHaveBeenCalled();
+      expect(tx.campaign.update).not.toHaveBeenCalled();
+    });
+
+    it('lanza error si no hay organizationId', async () => {
+      await expect(
+        service.confirmDonation(
+          { gatewayRef: 'mock_ref_1' } as any,
+          'SUCCEEDED',
+        ),
+      ).rejects.toThrow('organizationId is required');
+    });
+
+    it('records eventId and rejects a replay within the same organization', async () => {
+      const tx = {
+        donationWebhookEvent: {
+          findUnique: jest.fn().mockResolvedValue({ id: 'evt-row' }),
+          create: jest.fn(),
+        },
+        donation: {
+          findFirst: jest.fn(),
+          updateMany: jest.fn(),
+        },
+        campaignP2PPage: { update: jest.fn() },
+        campaign: { update: jest.fn() },
+      };
+      prisma.$transaction.mockImplementation((callback) => callback(tx));
+
+      await expect(
+        service.confirmDonation(
+          { gatewayRef: 'mock_ref_1', organizationId: orgId },
+          'SUCCEEDED',
+          { eventId: 'evt-1' },
+        ),
+      ).rejects.toThrow('Replay de webhook detectado');
+
+      expect(tx.donationWebhookEvent.findUnique).toHaveBeenCalledWith({
+        where: {
+          organizationId_eventId: {
+            organizationId: orgId,
+            eventId: 'evt-1',
+          },
+        },
+        select: { id: true },
+      });
+      expect(tx.donation.findFirst).not.toHaveBeenCalled();
+      expect(tx.donation.updateMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('handleCallback', () => {
+    const originalSecret = process.env.DONATIONS_WEBHOOK_SECRET;
+
+    afterEach(() => {
+      if (originalSecret === undefined) {
+        delete process.env.DONATIONS_WEBHOOK_SECRET;
+      } else {
+        process.env.DONATIONS_WEBHOOK_SECRET = originalSecret;
+      }
+    });
+
+    it('rechaza con 503 si no hay secreto configurado', async () => {
+      delete process.env.DONATIONS_WEBHOOK_SECRET;
+      await expect(
+        service.handleCallback({
+          organizationId: orgId,
+          gatewayRef: 'mock_ref_1',
+          status: 'SUCCEEDED',
+          eventId: 'evt-1',
+          timestamp: '1700000000',
+          signature: 'a'.repeat(64),
+          rawBody: Buffer.from('{}'),
+        }),
+      ).rejects.toMatchObject({ status: 503 });
+    });
+
+    it('rechaza firma inválida con 401', async () => {
+      process.env.DONATIONS_WEBHOOK_SECRET = 'secret';
+      const now = Math.floor(Date.now() / 1000).toString();
+      await expect(
+        service.handleCallback({
+          organizationId: orgId,
+          gatewayRef: 'mock_ref_1',
+          status: 'SUCCEEDED',
+          eventId: 'evt-invalid',
+          timestamp: now,
+          signature: 'f'.repeat(64),
+          rawBody: Buffer.from('{"a":1}'),
+        }),
+      ).rejects.toMatchObject({ status: 401 });
+    });
+
+    it('rechaza timestamp fuera de ventana con 401', async () => {
+      process.env.DONATIONS_WEBHOOK_SECRET = 'secret';
+      await expect(
+        service.handleCallback({
+          organizationId: orgId,
+          gatewayRef: 'mock_ref_1',
+          status: 'SUCCEEDED',
+          eventId: 'evt-old',
+          timestamp: '1000000000',
+          signature: 'f'.repeat(64),
+          rawBody: Buffer.from('{}'),
+        }),
+      ).rejects.toMatchObject({ status: 401 });
+    });
+
+    it('valida firma y delega en confirmDonation con organización y eventId', async () => {
+      process.env.DONATIONS_WEBHOOK_SECRET = 'secret';
+      const now = Math.floor(Date.now() / 1000).toString();
+      const eventId = 'evt-valid';
+      const rawBody = Buffer.from(
+        JSON.stringify({
+          gatewayRef: 'mock_ref_1',
+          status: 'SUCCEEDED',
+          organizationId: orgId,
+        }),
+      );
+      const signature = signDonationsWebhook('secret', now, eventId, rawBody);
+      const confirmSpy = jest
+        .spyOn(service, 'confirmDonation')
+        .mockResolvedValue({ id: 'donation-1' } as any);
+
+      await service.handleCallback({
+        organizationId: orgId,
+        gatewayRef: 'mock_ref_1',
+        status: 'SUCCEEDED',
+        eventId,
+        timestamp: now,
+        signature: `sha256=${signature}`,
+        rawBody,
+      });
+
+      expect(confirmSpy).toHaveBeenCalledWith(
+        { gatewayRef: 'mock_ref_1', organizationId: orgId },
+        'SUCCEEDED',
+        { eventId },
+      );
     });
   });
 
