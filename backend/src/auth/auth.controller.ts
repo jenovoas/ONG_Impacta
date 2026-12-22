@@ -32,7 +32,7 @@ export class AuthController {
   @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 10, ttl: 60_000 } }) // 10 attempts/min por IP
+  @Throttle({ default: { limit: 10, ttl: 60_000 } }) // 10 intentos/min por IP real
   async login(@Body() loginDto: LoginDto, @Req() req: Request) {
     const user = await this.authService.validateUser(
       loginDto.email,
@@ -48,7 +48,7 @@ export class AuthController {
   @Public()
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  @Throttle({ default: { limit: 5, ttl: 60_000 } }) // 5 registros/min por IP
+  @Throttle({ default: { limit: 5, ttl: 60_000 } }) // 5 registros/min por IP real
   async register(@Body() dto: RegisterDto, @Req() req: Request) {
     return this.authService.register(dto, this.ctx(req));
   }
@@ -89,7 +89,7 @@ export class AuthController {
   @Public()
   @Post('oauth/login')
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 15, ttl: 60_000 } })
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async oauthLogin(@Body() dto: OAuthLoginDto, @Req() req: Request) {
     return this.authService.loginWithOAuth(dto, this.ctx(req));
   }
@@ -97,7 +97,7 @@ export class AuthController {
   @Public()
   @Post('oauth/register')
   @HttpCode(HttpStatus.CREATED)
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Throttle({ default: { limit: 5, ttl: 60_000 } }) // 5 altas OAuth/min por IP real
   async oauthRegister(@Body() dto: OAuthRegisterDto, @Req() req: Request) {
     return this.authService.registerWithOAuth(dto, this.ctx(req));
   }

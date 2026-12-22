@@ -5,6 +5,7 @@ import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { TenantMiddleware } from './common/middleware/tenant.middleware';
+import { TrustProxyMiddleware } from './common/middleware/trust-proxy.middleware';
 import { UsersModule } from './modules/users/users.module';
 import { MembersModule } from './modules/members/members.module';
 import { DonationsModule } from './modules/donations/donations.module';
@@ -101,6 +102,8 @@ const logTransport = isDevelopment
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(TenantMiddleware).forRoutes('*');
+    // TrustProxyMiddleware debe ejecutarse antes de guards/interceptores para
+    // que req.ip use los proxies confiables configurados en TRUST_PROXY.
+    consumer.apply(TrustProxyMiddleware, TenantMiddleware).forRoutes('*');
   }
 }

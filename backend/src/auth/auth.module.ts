@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
@@ -10,6 +10,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { TenantContextInterceptor } from '../common/interceptors/tenant-context.interceptor';
+import { ClientIpThrottlerGuard } from '../common/guards/client-ip-throttler.guard';
 import { OAuthModule } from './oauth/oauth.module';
 import { DatabaseModule } from '../database/database.module';
 
@@ -45,9 +46,10 @@ import { DatabaseModule } from '../database/database.module';
       useClass: JwtAuthGuard,
     },
     // ThrottlerGuard aplica rate limit global; @Throttle permite override.
+    // Usa la IP real del cliente derivada con TRUST_PROXY.
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: ClientIpThrottlerGuard,
     },
     // RolesGuard aplica RBAC y validación de pertenencia a tenant globalmente.
     {
