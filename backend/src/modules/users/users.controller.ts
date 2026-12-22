@@ -6,6 +6,8 @@ import {
   Body,
   Param,
   UseGuards,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -15,6 +17,7 @@ import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import type { AuthUser } from '../../auth/decorators/current-user.decorator';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Controller('users')
 @UseGuards(RolesGuard)
@@ -52,5 +55,17 @@ export class UsersController {
     @CurrentUser() actor: AuthUser,
   ) {
     return this.usersService.update(orgId, id, updateUserDto, actor);
+  }
+
+  @Post(':id/reset-password')
+  @HttpCode(HttpStatus.OK)
+  @Roles('SUPERADMIN', 'ADMIN')
+  resetPassword(
+    @CurrentTenant() orgId: string,
+    @Param('id') id: string,
+    @Body() dto: ResetPasswordDto,
+    @CurrentUser() actor: AuthUser,
+  ) {
+    return this.usersService.resetPassword(orgId, id, dto, actor);
   }
 }
