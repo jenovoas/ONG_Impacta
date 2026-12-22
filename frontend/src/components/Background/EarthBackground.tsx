@@ -1,9 +1,9 @@
-import React, { useRef, Suspense } from 'react';
+import React, { useEffect, useRef, useState, Suspense } from 'react';
 import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { Sphere, Stars, Float } from '@react-three/drei';
 import * as THREE from 'three';
 
-const Earth = () => {
+const Earth = ({ reducedMotion }: { reducedMotion: boolean }) => {
   const earthRef = useRef<THREE.Mesh>(null);
   const atmosphereRef = useRef<THREE.Mesh>(null);
 
@@ -17,6 +17,7 @@ const Earth = () => {
   ]);
 
   useFrame(({ clock }) => {
+    if (reducedMotion) return;
     const elapsedTime = clock.getElapsedTime();
     if (earthRef.current) {
       earthRef.current.rotation.y = elapsedTime * 0.05;
@@ -88,28 +89,38 @@ const Earth = () => {
 };
 
 export const EarthBackground: React.FC = () => {
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setReducedMotion(preference.matches);
+    updatePreference();
+    preference.addEventListener('change', updatePreference);
+    return () => preference.removeEventListener('change', updatePreference);
+  }, []);
+
   return (
     <div className="fixed inset-0 z-0 bg-[#050505] overflow-hidden pointer-events-none">
-      <Canvas camera={{ position: [0, 0, 3.5], fov: 45 }}>
+      <Canvas dpr={[1, 1.5]} frameloop={reducedMotion ? 'demand' : 'always'} camera={{ position: [0, 0, 3.5], fov: 45 }}>
         <color attach="background" args={['#050505']} />
-        
-        <Stars 
-          radius={100} 
-          depth={50} 
-          count={5000} 
-          factor={4} 
-          saturation={0} 
-          fade 
-          speed={1} 
+
+        <Stars
+          radius={100}
+          depth={50}
+          count={5000}
+          factor={4}
+          saturation={0}
+          fade
+          speed={reducedMotion ? 0 : 1}
         />
-        
+
         <Suspense fallback={null}>
-          <Float 
-            speed={1.5} 
-            rotationIntensity={0.2} 
-            floatIntensity={0.2}
+          <Float
+            speed={reducedMotion ? 0 : 1.5}
+            rotationIntensity={reducedMotion ? 0 : 0.2}
+            floatIntensity={reducedMotion ? 0 : 0.2}
           >
-            <Earth />
+            <Earth reducedMotion={reducedMotion} />
           </Float>
         </Suspense>
       </Canvas>

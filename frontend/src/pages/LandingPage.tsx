@@ -10,6 +10,7 @@ import {
   Compass,
   ShieldCheck,
   CheckCircle2,
+  Heart,
 } from 'lucide-react';
 
 type PublicStats = {
@@ -23,6 +24,7 @@ type PublicStats = {
 
 export const LandingPage: React.FC = () => {
   const [showDemoModal, setShowDemoModal] = React.useState(false);
+  const [helpChoice, setHelpChoice] = React.useState<'campaign' | 'share' | 'learn'>('campaign');
   const [demoSubmitted, setDemoSubmitted] = React.useState(false);
   const [demoSubmitting, setDemoSubmitting] = React.useState(false);
   const [demoError, setDemoError] = React.useState<string | null>(null);
@@ -132,20 +134,20 @@ export const LandingPage: React.FC = () => {
               <span>Organizaciones y comunidades cuidando su territorio</span>
             </div>
 
-            <h1 className="mx-auto mb-7 max-w-4xl font-headline text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl">
+            <h1 className="hero-enter hero-enter-2 mx-auto mb-7 max-w-4xl font-headline text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl">
               Cada aporte suma vida real al territorio
             </h1>
 
-            <p className="mx-auto mb-9 max-w-2xl text-base leading-relaxed text-[#d3dbe3] sm:text-lg">
+            <p className="hero-enter hero-enter-3 mx-auto mb-9 max-w-2xl text-base leading-relaxed text-[#d3dbe3] sm:text-lg">
               Conecta con iniciativas de conservación, conoce el trabajo de las organizaciones y encuentra una forma concreta de participar.
             </p>
 
-            <div className="mb-2 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <a href="#impact" className="flex min-h-12 w-full items-center justify-center rounded-lg bg-[#80d8ff] px-7 text-base font-bold text-[#001d32] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:w-auto">
+            <div className="hero-enter hero-enter-4 mb-2 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <a href="#impact" className="flex min-h-12 w-full items-center justify-center rounded-lg bg-[#80d8ff] px-7 text-base font-bold text-[#001d32] shadow-[0_12px_35px_rgba(0,168,255,0.25)] transition duration-200 hover:-translate-y-0.5 hover:bg-white active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:w-auto">
                 Ver campañas activas
               </a>
               <a
-                href="#modules"
+                href="#how-it-works"
                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-[#70818a] px-7 text-base font-semibold text-white hover:bg-[#1c272c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:w-auto"
               >
                 <span>Conocer el impacto</span>
@@ -160,43 +162,30 @@ export const LandingPage: React.FC = () => {
                 {/* Cómo funciona */}
         <section id="how-it-works" className="relative overflow-hidden py-24 md:py-32 border-b border-[#2a2a2a]/40">
           <div className="max-w-7xl mx-auto px-6 relative z-10">
-            <div className="text-center mb-16">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#00a8ff]/10 text-[#00a8ff] text-xs font-bold tracking-widest uppercase mb-4">Flujo</span>
-              <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4 font-headline">
-                De la <span className="impacta-gradient-text">oficina a la nube</span> en 3 pasos
-              </h2>
-              <p className="max-w-2xl mx-auto text-lg text-[#d3dbe3]">
-                Organiza la información de tu equipo y conoce las herramientas disponibles para coordinar el trabajo.
-              </p>
+            <div className="mx-auto mb-10 max-w-3xl text-center">
+              <span className="mb-4 inline-flex rounded-full border border-[#00d4aa]/30 bg-[#00d4aa]/10 px-3 py-1 text-xs font-bold text-[#b9f4e4]">Participar a tu manera</span>
+              <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-white md:text-5xl">¿Cómo puedes ayudar?</h2>
+              <p className="mx-auto max-w-2xl text-lg text-[#d3dbe3]">Cada persona puede acercarse al cuidado del territorio de una forma distinta.</p>
             </div>
-
-            <div className="grid md:grid-cols-3 gap-8 relative">
-              {/* Connector line on md+ */}
-              <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-px bg-gradient-to-r from-transparent via-[#00a8ff]/40 to-transparent" />
-
-              <div className="relative bg-[#161616]/70 backdrop-blur border border-[#2a2a2a] rounded-2xl p-8">
-                <div className="absolute -top-5 left-8 w-10 h-10 rounded-xl bg-gradient-to-br from-[#00a8ff] to-[#00d4aa] flex items-center justify-center text-[#003352] font-black text-lg shadow-lg shadow-[#00a8ff]/20">1</div>
-                <h3 className="text-xl font-bold mt-2 mb-3">Crea tu organización</h3>
-                <p className="text-sm leading-relaxed text-[#d3dbe3]">
-                  Crea el espacio de tu organización y administra el acceso del equipo según sus responsabilidades.
-                </p>
-              </div>
-
-              <div className="relative bg-[#161616]/70 backdrop-blur border border-[#2a2a2a] rounded-2xl p-8">
-                <div className="absolute -top-5 left-8 w-10 h-10 rounded-xl bg-gradient-to-br from-[#00a8ff] to-[#00d4aa] flex items-center justify-center text-[#003352] font-black text-lg shadow-lg shadow-[#00a8ff]/20">2</div>
-                <h3 className="text-xl font-bold mt-2 mb-3">Conecta tus datos</h3>
-                <p className="text-sm leading-relaxed text-[#d3dbe3]">
-                  Reúne la información de miembros, campañas, especies y misiones de campo.
-                </p>
-              </div>
-
-              <div className="relative bg-[#161616]/70 backdrop-blur border border-[#2a2a2a] rounded-2xl p-8">
-                <div className="absolute -top-5 left-8 w-10 h-10 rounded-xl bg-gradient-to-br from-[#00a8ff] to-[#00d4aa] flex items-center justify-center text-[#003352] font-black text-lg shadow-lg shadow-[#00a8ff]/20">3</div>
-                <h3 className="text-xl font-bold mt-2 mb-3">Coordina y reporta</h3>
-                <p className="text-sm leading-relaxed text-[#d3dbe3]">
-                  Tu equipo puede revisar la actividad de la organización y coordinar tareas desde un mismo panel.
-                </p>
-              </div>
+            <div className="grid gap-4 md:grid-cols-3" role="group" aria-label="Formas de participar">
+              {([
+                { id: 'campaign', title: 'Apoyar una campaña', text: 'Conoce iniciativas y elige la que quieras acompañar.', icon: Heart },
+                { id: 'share', title: 'Invitar a más personas', text: 'Comparte una causa con tu comunidad y amistades.', icon: Users },
+                { id: 'learn', title: 'Conocer el trabajo', text: 'Explora la actividad pública de las organizaciones.', icon: Compass },
+              ] as const).map((choice) => {
+                const Icon = choice.icon;
+                const active = helpChoice === choice.id;
+                return <button key={choice.id} type="button" aria-pressed={active} onClick={() => setHelpChoice(choice.id)} className={`help-card rounded-2xl border p-6 text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#80d8ff] ${active ? 'border-[#80d8ff]/70 bg-[#0a2938]/90 shadow-[0_16px_50px_rgba(0,168,255,0.16)]' : 'border-white/15 bg-[#07131b]/65 hover:border-[#80d8ff]/40 hover:bg-[#0a1d28]/80'}`}>
+                  <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${active ? 'bg-[#80d8ff]/15 text-[#80d8ff]' : 'bg-white/5 text-[#b9f4e4]'}`}><Icon aria-hidden="true" className="h-5 w-5" /></span>
+                  <span className="mt-4 block text-lg font-semibold text-white">{choice.title}</span>
+                  <span className="mt-2 block text-sm leading-relaxed text-[#d3dbe3]">{choice.text}</span>
+                </button>;
+              })}
+            </div>
+            <div aria-live="polite" className="mt-5 rounded-xl border border-white/10 bg-[#07131b]/75 px-5 py-4 text-sm text-[#d3dbe3] shadow-[0_12px_40px_rgba(0,20,30,0.25)]">
+              {helpChoice === 'campaign' && <>Empieza por <a href="#impact" className="font-semibold text-[#80d8ff] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#80d8ff]">ver la actividad pública</a> de Impacta+.</>}
+              {helpChoice === 'share' && <>Cuando encuentres una iniciativa que te importe, comparte su información con las personas cercanas.</>}
+              {helpChoice === 'learn' && <>En esta página puedes revisar la actividad pública disponible y conocer las herramientas de las organizaciones.</>}
             </div>
           </div>
         </section>
