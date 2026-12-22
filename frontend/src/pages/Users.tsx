@@ -14,6 +14,7 @@ import {
   type BadgeTone,
 } from '../components/ui/Primitives';
 import { formatDate, getApiErrorMessage, roleLabel } from '../lib/admin';
+import { USER_ROLES, canAssignRole, getAssignableRoles } from '../lib/roles';
 import { useAuthStore } from '../store/auth.store';
 import { useToast } from '../lib/toast';
 
@@ -25,7 +26,7 @@ type UserRecord = {
   createdAt: string;
 };
 
-const ALL_ROLES = ['SUPERADMIN', 'ADMIN', 'OPERATOR', 'MEMBER', 'VIEWER'] as const;
+const ALL_ROLES = USER_ROLES;
 
 const roleTone = (role: string): BadgeTone => {
   if (role === 'SUPERADMIN') return 'warning';
@@ -49,10 +50,9 @@ export const Users: React.FC = () => {
     },
   });
 
-  const creatableRoles = useMemo(
-    () => (currentUser?.role === 'SUPERADMIN' ? ALL_ROLES : ALL_ROLES.filter((role) => role !== 'SUPERADMIN')),
-    [currentUser?.role],
-  );
+  const creatableRoles = useMemo(() => getAssignableRoles(currentUser?.role), [currentUser?.role]);
+  const canCreateUsers = creatableRoles.length > 0;
+  const defaultRole = creatableRoles.includes('VIEWER') ? 'VIEWER' : creatableRoles[0];
 
   const createMutation = useMutation({
     mutationFn: async (values: { email: string; role: string }) => {
@@ -81,14 +81,22 @@ export const Users: React.FC = () => {
         description="Administra las cuentas que acceden al espacio de tu organización."
         accent="primary"
       >
-        <button type="button" onClick={() => setIsModalOpen(true)} className="btn btn-primary">
-          <Plus aria-hidden="true" className="h-5 w-5" />
-          Nuevo usuario
-        </button>
+        {canCreateUsers && (
+          <button type="button" onClick={() => setIsModalOpen(true)} className="btn btn-primary">
+            <Plus aria-hidden="true" className="h-5 w-5" />
+            Nuevo usuario
+          </button>
+        )}
       </PageHeader>
 
-      <InfoNotice title="Acciones de cuenta en preparación">
-        El alta de usuarios está conectada a <code className="text-[#d5dce4]">POST /users</code>. El cambio de rol, activar/desactivar y cambio de contraseña estarán disponibles cuando el backend exponga <code className="text-[#d5dce4]">PATCH /users/:id</code> y el flujo de contraseña (PIN-122).
+      {!canCreateUsers && (
+        <InfoNotice tone="warning" title="Tu rol no permite crear ni asignar usuarios">
+          Tu rol actual{currentUser ? ` (${roleLabel(currentUser.role)})` : ''} no puede crear usuarios ni asignar roles. Solo un superadministrador o un administrador pueden gestionar cuentas; solicita el alta o el cambio de rol a una persona con ese permiso.
+        </InfoNotice>
+      )}
+
+      <InfoNotice title="Acciones de cuenta disponibles">
+        El alta de usuarios usa <code className="text-[#d5dce4]">POST /users</code> y el cambio de rol desde el detalle usa <code className="text-[#d5dce4]">PATCH /users/:id</code>. Activar/desactivar y el cambio de contraseña siguen pendientes de PIN-122.
       </InfoNotice>
 
       <section className="panel flex flex-col gap-3 rounded-2xl p-4 lg:flex-row lg:items-center" aria-label="Buscar y filtrar usuarios">
@@ -146,7 +154,7 @@ export const Users: React.FC = () => {
           }
           tone="primary"
         >
-          {!users.length && (
+          {!users.length && canCreateUsers && (
             <button type="button" onClick={() => setIsModalOpen(true)} className="btn btn-primary">
               <Plus aria-hidden="true" className="h-4 w-4" />
               Crear usuario
@@ -240,20 +248,20 @@ export const Users: React.FC = () => {
       )}
 
       <Modal
-        open={isModalOpen}
+        open={isModalOpen && canCreateUsers}
         onClose={() => {
           if (!createMutation.isPending) setIsModalOpen(false);
         }}
         title="Crear usuario"
-        description="El alta envía el correo y el rol a POST /users. La contraseña local se definirá cuando PIN-122 habilite el flujo correspondiente."
+        description="El alta envía el correo y el rol a POST /users. Solo verás los roles que tu rol actual puede asignar."
       >
         <form
           onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
             event.preventDefault();
             const formData = new FormData(event.currentTarget);
             const email = String(formData.get('email') ?? '').trim();
-            const role = String(formData.get('role') ?? 'VIEWER');
-            if (!email) return;
+            const role = String(formData.get('role') ?? defaultRole ?? 'VIEWER');
+            if (!email || !canAssignRole(currentUser?.role, role)) return;
             createMutation.mutate({ email, role });
           }}
           className="space-y-5"
@@ -277,17 +285,28 @@ export const Users: React.FC = () => {
             <label htmlFor="new-user-role" className="mb-2 block text-sm font-medium text-on-surface">
               Rol inicial
             </label>
-            <select id="new-user-role" name="role" defaultValue="VIEWER" className="field">
+            <select
+              id="new-user-role"
+              name="role"
+              defaultValue={defaultRole}
+              aria-describedby="new-user-role-help"
+              className="field"
+            >
               {creatableRoles.map((role) => (
                 <option key={role} value={role}>
                   {roleLabel(role)}
                 </option>
               ))}
             </select>
+            <p id="new-user-role-help" className="mt-2 text-xs text-on-surface-variant">
+              {currentUser?.role === 'ADMIN'
+                ? 'Como administrador solo puedes asignar roles inferiores: operador, miembro o lector.'
+                : 'Como superadministrador puedes asignar cualquier rol del catálogo.'}
+            </p>
           </div>
 
           <InfoNotice tone="neutral">
-            El backend creará la cuenta sin contraseña local. Las acciones de cambio de rol, activar/desactivar y restablecer contraseña están pendientes de PIN-122.
+            El backend creará la cuenta sin contraseña local. Las acciones de activar/desactivar y restablecer contraseña están pendientes de PIN-122.
           </InfoNotice>
 
           {createMutation.isError && (

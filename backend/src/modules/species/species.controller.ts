@@ -12,6 +12,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SpeciesService } from './species.service';
 import { CreateSpeciesDto } from './dto/create-species.dto';
+import { UpdateSpeciesDto } from './dto/update-species.dto';
 import { CurrentTenant } from '../../common/decorators/current-tenant.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -48,7 +49,7 @@ export class SpeciesController {
   update(
     @CurrentTenant() orgId: string,
     @Param('id') id: string,
-    @Body() updateDto: any,
+    @Body() updateDto: UpdateSpeciesDto,
     @UploadedFile() file: Express.Multer.File,
   ) {
     return this.speciesService.update(orgId, id, updateDto, file);

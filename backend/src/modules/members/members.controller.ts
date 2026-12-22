@@ -12,6 +12,8 @@ import { MembersService } from './members.service';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentTenant } from '../../common/decorators/current-tenant.decorator';
+import { CreateMemberDto } from './dto/create-member.dto';
+import { UpdateMemberDto } from './dto/update-member.dto';
 
 @Controller('members')
 @UseGuards(RolesGuard)
@@ -41,7 +43,10 @@ export class MembersController {
 
   @Post()
   @Roles('SUPERADMIN', 'ADMIN', 'OPERATOR')
-  create(@CurrentTenant() orgId: string, @Body() createMemberDto: any) {
+  create(
+    @CurrentTenant() orgId: string,
+    @Body() createMemberDto: CreateMemberDto,
+  ) {
     return this.membersService.create(orgId, createMemberDto);
   }
 
@@ -50,7 +55,7 @@ export class MembersController {
   update(
     @CurrentTenant() orgId: string,
     @Param('id') id: string,
-    @Body() updateMemberDto: any,
+    @Body() updateMemberDto: UpdateMemberDto,
   ) {
     return this.membersService.update(orgId, id, updateMemberDto);
   }
