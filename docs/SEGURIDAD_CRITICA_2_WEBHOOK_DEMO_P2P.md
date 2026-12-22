@@ -23,11 +23,14 @@ No existía un gateway real en el repositorio (solo `mock_ref_*`), por lo que se
 
 ## 2. `GET /api/demo-requests` por organización
 
-- `DemoRequest.organizationId` es **nullable** en Prisma; tiene índice `(organizationId, createdAt)` y FK a `Organization`. La migración es **estrictamente aditiva** (columna nullable + índice + FK; sin `NOT NULL`, sin backfill ni `DROP`), por lo que puede aplicarse antes de desplegar el código.
+- `DemoRequest.organizationId` es **nullable** en Prisma; tiene índice `(organizationId, createdAt)` y FK a `Organization`. La migración es **estrictamente aditiva** (columna nullable + índice + FK + backfill seguro; sin `NOT NULL`, sin `DROP` ni cambios destructivos), por lo que puede aplicarse antes de desplegar el código nuevo (el código viejo sigue insertando sin `organizationId`).
 - Migración nueva: `backend/prisma/migrations/20261222160000_demo_requests_tenant_webhook_events`.
-  - **Filas existentes:** quedan con `organizationId = NULL`; las consultas filtradas por organización (`where organizationId = <orgId>`) no las muestran y el POST público siempre guarda la organización resuelta en el servidor (nunca desde el cuerpo). Para asignarlas después, ejecutar por separado y bajo revisión:
+  - **Filas existentes:** el mismo SQL las asigna a la organización con slug `impacta` o, si no existe, a la organización más antigua. Si no existe ninguna organización, no aborta: las filas quedan con `organizationId = NULL` y las consultas filtradas por organización no las muestran. Las solicitudes nuevas siempre guardan la organización resuelta en el servidor (nunca desde el cuerpo). Para revisar o reasignar filas que hayan quedado `NULL` (por ejemplo, tras aplicar la migración antes de que existiera una organización), ejecutar por separado y bajo revisión:
     ```sql
-    -- Si existe la organización por defecto del formulario (slug 'impacta'):
+    -- Revisar filas legadas sin organización:
+    SELECT "id", "email", "createdAt" FROM "DemoRequest" WHERE "organizationId" IS NULL;
+
+    -- Asignarlas a una organización concreta (slug 'impacta'):
     UPDATE "DemoRequest"
     SET "organizationId" = (SELECT "id" FROM "Organization" WHERE "slug" = 'impacta')
     WHERE "organizationId" IS NULL;
@@ -37,9 +40,6 @@ No existía un gateway real en el repositorio (solo `mock_ref_*`), por lo que se
     SET "organizationId" = (SELECT "id" FROM "Organization")
     WHERE "organizationId" IS NULL
       AND (SELECT COUNT(*) FROM "Organization") = 1;
-
-    -- Revisar antes las filas legadas:
-    SELECT "id", "email", "createdAt" FROM "DemoRequest" WHERE "organizationId" IS NULL;
     ```
 - **Paso de migración:** en Fenix, `./deploy.sh migrate` (ejecuta `docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm --no-deps backend npx prisma migrate deploy`); equivalente local/CI: `cd backend && npx prisma migrate deploy`. La migración exacta es `20261222160000_demo_requests_tenant_webhook_events`. **No fue aplicada** en dev/producción; solo se validó en un PostgreSQL efímero de pruebas.
 - `POST /api/demo-requests` (público) asigna la organización resuelta por `DEMO_REQUESTS_ORGANIZATION_SLUG` (por defecto `impacta`, con fallback a la organización más antigua si la variable no está definida). El DTO no acepta `organizationId`; un campo extra se rechaza con `400`.
