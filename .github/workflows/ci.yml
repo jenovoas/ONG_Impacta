@@ -7,10 +7,9 @@ on:
 
 jobs:
   backend:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
-    runs-on: [self-hosted, luna]
+    runs-on: ubuntu-latest
     services:
       postgres:
         image: postgres:16-alpine
@@ -44,10 +43,9 @@ jobs:
       - run: npm run test:e2e
 
   frontend:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
-    runs-on: [self-hosted, luna]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend
@@ -60,10 +58,9 @@ jobs:
       - run: npm run build
 
   landing:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
-    runs-on: [self-hosted, luna]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: landing
