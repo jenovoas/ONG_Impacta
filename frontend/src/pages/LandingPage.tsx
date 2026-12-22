@@ -126,21 +126,24 @@ export const LandingPage: React.FC = () => {
         </header>
 
         <main id="main-content">
-        <section id="hero" className="border-b border-white/15 bg-[#07131b]/55 backdrop-blur-[2px] py-16 sm:py-20 md:py-28">
-          <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
+        <section id="hero" className="relative isolate py-16 sm:py-20 md:py-28">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-full bg-gradient-to-b from-[#07131b]/75 via-[#07131b]/55 to-transparent" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 text-center sm:px-6">
             {/* Pill Badge */}
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#49606a] bg-[#182126] px-4 py-2 text-xs font-semibold text-[#b9f4e4]">
               <span className="h-2 w-2 rounded-full bg-[#00d4aa]" />
               <span>Organizaciones y comunidades cuidando su territorio</span>
             </div>
 
+            <div className="text-readability-glow hero-copy-glow mx-auto mb-9 max-w-4xl">
             <h1 className="hero-enter hero-enter-2 mx-auto mb-7 max-w-4xl font-headline text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl">
               Cada aporte suma vida real al territorio
             </h1>
 
-            <p className="hero-enter hero-enter-3 mx-auto mb-9 max-w-2xl text-base leading-relaxed text-[#d3dbe3] sm:text-lg">
+            <p className="hero-enter hero-enter-3 mx-auto max-w-2xl text-base leading-relaxed text-[#d3dbe3] sm:text-lg">
               Conecta con iniciativas de conservación, conoce el trabajo de las organizaciones y encuentra una forma concreta de participar.
             </p>
+            </div>
 
             <div className="hero-enter hero-enter-4 mb-2 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <a href="#impact" className="flex min-h-12 w-full items-center justify-center rounded-lg bg-[#80d8ff] px-7 text-base font-bold text-[#001d32] shadow-[0_12px_35px_rgba(0,168,255,0.25)] transition duration-200 hover:-translate-y-0.5 hover:bg-white active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:w-auto">
@@ -160,9 +163,9 @@ export const LandingPage: React.FC = () => {
 
         {/* Product Modules Section */}
                 {/* Cómo funciona */}
-        <section id="how-it-works" className="relative overflow-hidden py-24 md:py-32 border-b border-[#2a2a2a]/40">
+        <section id="how-it-works" className="relative isolate overflow-hidden py-24 md:py-32">
           <div className="max-w-7xl mx-auto px-6 relative z-10">
-            <div className="mx-auto mb-10 max-w-3xl text-center">
+            <div className="text-readability-glow how-heading-glow mx-auto mb-10 max-w-3xl text-center">
               <span className="mb-4 inline-flex rounded-full border border-[#00d4aa]/30 bg-[#00d4aa]/10 px-3 py-1 text-xs font-bold text-[#b9f4e4]">Participar a tu manera</span>
               <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-white md:text-5xl">¿Cómo puedes ayudar?</h2>
               <p className="mx-auto max-w-2xl text-lg text-[#d3dbe3]">Cada persona puede acercarse al cuidado del territorio de una forma distinta.</p>

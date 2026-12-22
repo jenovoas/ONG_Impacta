@@ -124,3 +124,24 @@ h1, h2, h3, h4, h5, h6 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Soft radial veils keep copy readable over the moving globe without hiding it. */
+.text-readability-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.text-readability-glow::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  inset: -1.5rem -2.5rem;
+  background: radial-gradient(ellipse at center, rgba(3, 12, 20, 0.94) 0%, rgba(3, 12, 20, 0.9) 72%, rgba(3, 12, 20, 0.55) 90%, transparent 100%);
+  filter: blur(10px);
+}
+
+.hero-copy-glow::before {
+  inset: -2rem -4rem;
+  background: radial-gradient(ellipse at center, rgba(3, 12, 20, 0.92) 0%, rgba(3, 12, 20, 0.86) 72%, rgba(3, 12, 20, 0.5) 90%, transparent 100%);
+}
