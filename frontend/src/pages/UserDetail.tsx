@@ -1,11 +1,14 @@
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, KeyRound, ShieldCheck, ToggleLeft, UserRound } from 'lucide-react';
+import { ArrowLeft, Calendar, Check, KeyRound, Loader2, ShieldCheck, ToggleLeft, UserRound } from 'lucide-react';
 import client from '../api/client';
 import { TransitionLink } from '../components/TransitionLink';
 import { Badge, ErrorState, InfoNotice, LoadingState, PageHeader, type BadgeTone } from '../components/ui/Primitives';
 import { formatDateTime, getApiErrorMessage, roleLabel } from '../lib/admin';
+import { canAssignRole, canManageUser, getAssignableRoles } from '../lib/roles';
+import { useAuthStore } from '../store/auth.store';
+import { useToast } from '../lib/toast';
 
 type UserRecord = {
   id: string;
@@ -15,8 +18,6 @@ type UserRecord = {
   createdAt: string;
 };
 
-const ALL_ROLES = ['SUPERADMIN', 'ADMIN', 'OPERATOR', 'MEMBER', 'VIEWER'] as const;
-
 const roleTone = (role: string): BadgeTone => {
   if (role === 'SUPERADMIN') return 'warning';
   if (role === 'ADMIN') return 'info';
@@ -25,11 +26,26 @@ const roleTone = (role: string): BadgeTone => {
 
 export const UserDetail: React.FC = () => {
   const { userId } = useParams<{ userId: string }>();
+  const currentUser = useAuthStore((state) => state.user);
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
 
   const userQuery = useQuery<UserRecord | null>({
     queryKey: ['user', userId],
     queryFn: async () => (await client.get<UserRecord | null>(`/users/${userId}`)).data,
     enabled: Boolean(userId),
+  });
+
+  const roleMutation = useMutation({
+    mutationFn: async (role: string) => {
+      const { data } = await client.patch<UserRecord>(`/users/${userId}`, { role });
+      return data;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['user', userId] });
+      void queryClient.invalidateQueries({ queryKey: ['users'] });
+      showToast('Rol actualizado correctamente.');
+    },
   });
 
   if (userQuery.isLoading) {
@@ -72,6 +88,9 @@ export const UserDetail: React.FC = () => {
   }
 
   const user = userQuery.data;
+  const assignableRoles = getAssignableRoles(currentUser?.role);
+  const hasAssignableRoles = assignableRoles.length > 0;
+  const canManageTarget = canManageUser(currentUser?.role, user.role);
 
   return (
     <div className="space-y-8">
@@ -143,73 +162,127 @@ export const UserDetail: React.FC = () => {
         </section>
 
         <aside className="space-y-6">
-          <InfoNotice id="user-actions-pending" tone="warning" title="Acciones de cuenta pendientes de PIN-122">
-            El backend actual solo expone <code className="text-[#d5dce4]">GET /users</code>, <code className="text-[#d5dce4]">GET /users/:id</code> y <code className="text-[#d5dce4]">POST /users</code>. Los controles de abajo permanecen deshabilitados para no simular cambios que aún no se pueden guardar.
-          </InfoNotice>
+          {!hasAssignableRoles ? (
+            <InfoNotice id="user-actions-forbidden" tone="warning" title="Tu rol no permite gestionar usuarios">
+              Tu rol actual{currentUser ? ` (${roleLabel(currentUser.role)})` : ''} no puede crear ni asignar roles. Solo un superadministrador o un administrador pueden modificar cuentas; solicita el cambio a una persona con ese permiso.
+            </InfoNotice>
+          ) : !canManageTarget ? (
+            <InfoNotice id="user-actions-forbidden" tone="warning" title="No puedes modificar esta cuenta">
+              El rol de esta cuenta ({roleLabel(user.role)}) es igual o superior al tuyo. Solo puedes gestionar usuarios de rango estrictamente inferior; solicita el cambio a un superadministrador.
+            </InfoNotice>
+          ) : (
+            <>
+              <InfoNotice tone="info" title="Jerarquía de roles">
+                {currentUser?.role === 'ADMIN'
+                  ? 'Como administrador solo puedes asignar roles inferiores: operador, miembro o lector.'
+                  : 'Como superadministrador puedes asignar cualquier rol del catálogo.'}
+              </InfoNotice>
 
-          <section className="panel rounded-2xl p-5 sm:p-7" aria-labelledby="user-actions-title">
-            <h2 id="user-actions-title" className="font-headline text-xl font-semibold text-white">
-              Administración de la cuenta
-            </h2>
-            <p className="mt-1 text-sm text-on-surface-variant">
-              Controles preparados para cuando el backend libere los endpoints correspondientes.
-            </p>
-
-            <div className="mt-6 space-y-5">
-              <div>
-                <label htmlFor="user-role-disabled" className="mb-2 flex items-center gap-2 text-sm font-medium text-on-surface">
-                  <ShieldCheck aria-hidden="true" className="h-4 w-4 text-on-surface-variant" />
-                  Cambiar rol
-                </label>
-                <select
-                  id="user-role-disabled"
-                  disabled
-                  aria-describedby="user-actions-pending"
-                  defaultValue={user.role}
-                  className="field"
-                >
-                  {ALL_ROLES.map((role) => (
-                    <option key={role} value={role}>
-                      {roleLabel(role)}
-                    </option>
-                  ))}
-                </select>
-                <p className="mt-2 text-xs text-on-surface-variant">
-                  Requiere <code className="text-[#d5dce4]">PATCH /users/:id</code> con <code className="text-[#d5dce4]">{'{ role }'}</code>.
+              <section className="panel rounded-2xl p-5 sm:p-7" aria-labelledby="user-actions-title">
+                <h2 id="user-actions-title" className="font-headline text-xl font-semibold text-white">
+                  Administración de la cuenta
+                </h2>
+                <p className="mt-1 text-sm text-on-surface-variant">
+                  El cambio de rol se guarda con <code className="text-[#d5dce4]">PATCH /users/:id</code>.
                 </p>
-              </div>
 
-              <div>
-                <button
-                  type="button"
-                  disabled
-                  aria-describedby="user-actions-pending"
-                  className="btn btn-ghost w-full justify-start"
+                <form
+                  onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
+                    event.preventDefault();
+                    const formData = new FormData(event.currentTarget);
+                    const role = String(formData.get('role') ?? '');
+                    if (!role || !canAssignRole(currentUser?.role, role)) return;
+                    roleMutation.mutate(role);
+                  }}
+                  className="mt-6 space-y-5"
                 >
-                  <ToggleLeft aria-hidden="true" className="h-4 w-4" />
-                  {user.isActive ? 'Desactivar usuario' : 'Activar usuario'}
-                </button>
-                <p className="mt-2 text-xs text-on-surface-variant">
-                  Requiere <code className="text-[#d5dce4]">PATCH /users/:id</code> con <code className="text-[#d5dce4]">{'{ isActive }'}</code>.
-                </p>
-              </div>
+                  <div>
+                    <label htmlFor="user-role" className="mb-2 flex items-center gap-2 text-sm font-medium text-on-surface">
+                      <ShieldCheck aria-hidden="true" className="h-4 w-4 text-on-surface-variant" />
+                      Cambiar rol
+                    </label>
+                    <select
+                      id="user-role"
+                      name="role"
+                      defaultValue={user.role}
+                      aria-describedby="user-role-help"
+                      className="field"
+                    >
+                      {assignableRoles.map((role) => (
+                        <option key={role} value={role}>
+                          {roleLabel(role)}
+                        </option>
+                      ))}
+                    </select>
+                    <p id="user-role-help" className="mt-2 text-xs text-on-surface-variant">
+                      Solo se muestran los roles que tu rol actual puede asignar.
+                    </p>
+                  </div>
 
-              <div>
-                <button
-                  type="button"
-                  disabled
-                  aria-describedby="user-actions-pending"
-                  className="btn btn-ghost w-full justify-start"
-                >
-                  <KeyRound aria-hidden="true" className="h-4 w-4" />
-                  Cambiar contraseña
-                </button>
-                <p className="mt-2 text-xs text-on-surface-variant">
-                  Requiere un endpoint de administración de contraseña en PIN-122.
-                </p>
-              </div>
-            </div>
-          </section>
+                  {roleMutation.isError && (
+                    <p role="alert" className="rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm leading-relaxed text-[#ffd7d2]">
+                      {getApiErrorMessage(roleMutation.error, 'No pudimos actualizar el rol. Inténtalo de nuevo.')}
+                    </p>
+                  )}
+
+                  {roleMutation.isSuccess && (
+                    <p role="status" className="rounded-xl border border-secondary/30 bg-secondary/10 px-4 py-3 text-sm leading-relaxed text-secondary">
+                      Rol actualizado correctamente.
+                    </p>
+                  )}
+
+                  <button type="submit" disabled={roleMutation.isPending} className="btn btn-primary w-full justify-center">
+                    {roleMutation.isPending ? (
+                      <>
+                        <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                        Guardando…
+                      </>
+                    ) : (
+                      <>
+                        <Check aria-hidden="true" className="h-4 w-4" />
+                        Guardar rol
+                      </>
+                    )}
+                  </button>
+                </form>
+
+                <div className="mt-6 space-y-5 border-t border-white/8 pt-6">
+                  <InfoNotice tone="neutral">
+                    Activar/desactivar la cuenta y el cambio de contraseña siguen pendientes de PIN-122.
+                  </InfoNotice>
+
+                  <div>
+                    <button
+                      type="button"
+                      disabled
+                      aria-describedby="user-actions-pending"
+                      className="btn btn-ghost w-full justify-start"
+                    >
+                      <ToggleLeft aria-hidden="true" className="h-4 w-4" />
+                      {user.isActive ? 'Desactivar usuario' : 'Activar usuario'}
+                    </button>
+                    <p id="user-actions-pending" className="mt-2 text-xs text-on-surface-variant">
+                      Requiere <code className="text-[#d5dce4]">PATCH /users/:id</code> con <code className="text-[#d5dce4]">{'{ isActive }'}</code>.
+                    </p>
+                  </div>
+
+                  <div>
+                    <button
+                      type="button"
+                      disabled
+                      className="btn btn-ghost w-full justify-start"
+                    >
+                      <KeyRound aria-hidden="true" className="h-4 w-4" />
+                      Cambiar contraseña
+                    </button>
+                    <p className="mt-2 text-xs text-on-surface-variant">
+                      Requiere un endpoint de administración de contraseña en PIN-122.
+                    </p>
+                  </div>
+                </div>
+              </section>
+            </>
+          )}
         </aside>
       </div>
     </div>

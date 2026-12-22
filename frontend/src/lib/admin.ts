@@ -237,13 +237,34 @@ export const buildP2PPageRefs = (donations: DonationForAdmin[]): P2PPageRef[] =>
   return Array.from(pages.values()).sort((a, b) => a.title.localeCompare(b.title, 'es'));
 };
 
+export const getForbiddenErrorMessage = (backendMessage?: string | string[]): string => {
+  const detail = Array.isArray(backendMessage) ? backendMessage.join(', ') : backendMessage ?? '';
+  const normalized = detail.toLowerCase();
+
+  if (normalized.includes('asignar ese rol') || normalized.includes('asignar rol')) {
+    return 'No tienes permisos suficientes para asignar ese rol. Tu rol actual solo permite asignar roles inferiores al tuyo; elige un rol permitido o solicita el cambio a un administrador.';
+  }
+  if (normalized.includes('gestionar un usuario') || normalized.includes('privilegio')) {
+    return 'No tienes permisos suficientes para gestionar esta cuenta porque su rol es igual o superior al tuyo. Solicita el cambio a un administrador o superadministrador.';
+  }
+  if (
+    normalized.includes('cross-tenant') ||
+    normalized.includes('tenant') ||
+    normalized.includes('organizaci')
+  ) {
+    return 'La organización solicitada no coincide con la organización de tu sesión. Vuelve a iniciar sesión o verifica la organización activa; no se permiten accesos entre organizaciones.';
+  }
+  return 'No tienes permisos suficientes para realizar esta acción. Verifica que tu rol y la organización de tu sesión permitan este cambio; si necesitas acceso, solicita a un administrador que lo habilite.';
+};
+
 export const getApiErrorMessage = (error: unknown, fallback: string): string => {
   if (axios.isAxiosError(error)) {
+    const status = error.response?.status;
     const message = (error.response?.data as { message?: string | string[] } | undefined)?.message;
+    if (status === 403) return getForbiddenErrorMessage(message);
     if (Array.isArray(message) && message.length > 0) return message.join(', ');
     if (typeof message === 'string' && message.trim()) return message;
-    if (error.response?.status === 403) return 'No tienes permisos para realizar esta acción.';
-    if (error.response?.status === 404) return 'No encontramos el recurso solicitado.';
+    if (status === 404) return 'No encontramos el recurso solicitado.';
   }
   return fallback;
 };
