@@ -1,12 +1,8 @@
-import {
-  Injectable,
-  CanActivate,
-  ExecutionContext,
-  ForbiddenException,
-} from '@nestjs/common';
+import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 import { IS_PUBLIC_KEY } from '../../auth/decorators/public.decorator';
+import { assertTenantHeaderMatchesOrg } from '../utils/tenant-header';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
@@ -27,20 +23,9 @@ export class RolesGuard implements CanActivate {
       return false;
     }
 
-    const headerTenant =
-      request.headers?.['x-tenant-id'] ??
-      request.headers?.['x-organization-id'];
-    const requestedOrgId = Array.isArray(headerTenant)
-      ? headerTenant[0]
-      : headerTenant;
-
-    if (
-      requestedOrgId &&
-      requestedOrgId !== user.orgId &&
-      user.role !== 'SUPERADMIN'
-    ) {
-      throw new ForbiddenException('Acceso cross-tenant denegado');
-    }
+    // El tenant efectivo es el del JWT. Una cabecera que apunte a otra
+    // organización se rechaza siempre, incluido el rol SUPERADMIN.
+    assertTenantHeaderMatchesOrg(request.headers, user.orgId);
 
     const requiredRoles = this.reflector.getAllAndOverride<string[]>(
       ROLES_KEY,

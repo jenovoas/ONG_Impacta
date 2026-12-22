@@ -1,10 +1,18 @@
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { DatabaseService } from '../../database/database.service';
+
+interface JwtPayload {
+  sub?: string;
+  email?: string;
+  orgId?: string;
+  role?: string;
+}
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(private readonly database: DatabaseService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
@@ -14,12 +22,34 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: any) {
+  async validate(payload: JwtPayload) {
+    if (!payload?.sub) {
+      throw new UnauthorizedException('Token inválido');
+    }
+
+    // El rol, estado y organización vigentes salen de la BD en cada request.
+    // Un token previo no conserva privilegios tras degradar o desactivar al
+    // usuario.
+    const user = await this.database.user.findUnique({
+      where: { id: payload.sub },
+      select: {
+        id: true,
+        email: true,
+        organizationId: true,
+        role: true,
+        isActive: true,
+      },
+    });
+
+    if (!user || !user.isActive) {
+      throw new UnauthorizedException('Usuario inactivo o inexistente');
+    }
+
     return {
-      id: payload.sub,
-      email: payload.email,
-      orgId: payload.orgId,
-      role: payload.role,
+      id: user.id,
+      email: user.email,
+      orgId: user.organizationId,
+      role: user.role,
     };
   }
 }

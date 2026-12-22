@@ -92,4 +92,44 @@ describe('RolesGuard', () => {
     );
     expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);
   });
+
+  it('rechaza cross-tenant de SUPERADMIN via x-tenant-id', () => {
+    const ctx = createContext(
+      { id: 'u1', orgId: 'org-1', role: 'SUPERADMIN' },
+      { 'x-tenant-id': 'org-2' },
+      false,
+      ['ADMIN'],
+    );
+    expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);
+  });
+
+  it('acepta cabecera de tenant que coincide con la organización del token', () => {
+    const ctx = createContext(
+      { id: 'u1', orgId: 'org-1', role: 'ADMIN' },
+      { 'x-tenant-id': 'org-1' },
+      false,
+      ['ADMIN'],
+    );
+    expect(guard.canActivate(ctx)).toBe(true);
+  });
+
+  it('rechaza cabeceras dobles si una apunta a otra organización', () => {
+    const ctx = createContext(
+      { id: 'u1', orgId: 'org-1', role: 'ADMIN' },
+      { 'x-tenant-id': 'org-1', 'x-organization-id': 'org-2' },
+      false,
+      ['ADMIN'],
+    );
+    expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);
+  });
+
+  it('rechaza cabeceras dobles si la primera apunta a otra organización', () => {
+    const ctx = createContext(
+      { id: 'u1', orgId: 'org-1', role: 'ADMIN' },
+      { 'x-tenant-id': 'org-2', 'x-organization-id': 'org-1' },
+      false,
+      ['ADMIN'],
+    );
+    expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);
+  });
 });

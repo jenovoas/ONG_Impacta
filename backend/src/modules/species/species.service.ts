@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { StorageService } from '../storage/storage.service';
 import { CreateSpeciesDto } from './dto/create-species.dto';
+import { UpdateSpeciesDto } from './dto/update-species.dto';
 
 @Injectable()
 export class SpeciesService {
@@ -54,7 +55,7 @@ export class SpeciesService {
   async update(
     orgId: string,
     id: string,
-    dto: any,
+    dto: UpdateSpeciesDto,
     file?: Express.Multer.File,
   ) {
     const species = await this.findOne(orgId, id);

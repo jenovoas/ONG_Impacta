@@ -3,6 +3,7 @@ import {
   UnauthorizedException,
   ConflictException,
   BadRequestException,
+  ForbiddenException,
   Logger,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -67,10 +68,29 @@ export class AuthService {
     return this.issueTokensForUser(user, ctx);
   }
 
+  /**
+   * El registro público está cerrado por defecto. Solo se habilita con
+   * ALLOW_PUBLIC_REGISTRATION=true y nunca otorga roles privilegiados:
+   * las cuentas creadas por esta vía reciben únicamente el rol MEMBER.
+   */
+  private assertPublicRegistrationEnabled(): void {
+    const enabled =
+      (process.env.ALLOW_PUBLIC_REGISTRATION ?? '').trim().toLowerCase() ===
+      'true';
+    if (!enabled) {
+      throw new ForbiddenException({
+        message:
+          'El registro público está deshabilitado. Solicita una invitación.',
+        error: 'PUBLIC_REGISTRATION_DISABLED',
+      });
+    }
+  }
+
   async register(
     dto: RegisterDto,
     ctx?: { userAgent?: string; ipAddress?: string },
   ) {
+    this.assertPublicRegistrationEnabled();
     const slug = dto.orgSlug ?? this.slugify(dto.orgName);
 
     // 1) Verificar que el slug no exista
@@ -102,7 +122,7 @@ export class AuthService {
           create: {
             email: dto.email,
             passwordHash,
-            role: 'ADMIN',
+            role: 'MEMBER',
             isActive: true,
             emailVerified: false,
           },
@@ -284,6 +304,7 @@ export class AuthService {
     dto: OAuthRegisterDto,
     ctx?: { userAgent?: string; ipAddress?: string },
   ) {
+    this.assertPublicRegistrationEnabled();
     const profile = await this.oauthService.verify(dto.provider, {
       idToken: dto.idToken,
       accessToken: dto.accessToken,
@@ -342,7 +363,7 @@ export class AuthService {
           create: {
             email: profile.email,
             // passwordHash omitido: user OAuth-only (campo nullable)
-            role: 'ADMIN',
+            role: 'MEMBER',
             isActive: true,
             emailVerified: profile.emailVerified,
             avatarUrl: profile.avatarUrl,
