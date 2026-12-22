@@ -258,7 +258,15 @@ export class CampaignsService {
   }
 
   async completeCampaign(orgId: string, campaignId: string) {
-    return this.prisma.$transaction([
+    const existing = await this.prisma.campaign.findFirst({
+      where: { id: campaignId, organizationId: orgId },
+      select: { id: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('Campaign not found');
+    }
+
+    const [campaign] = await this.prisma.$transaction([
       this.prisma.campaign.update({
         where: { id: campaignId, organizationId: orgId },
         data: { status: 'COMPLETED' },
@@ -268,6 +276,7 @@ export class CampaignsService {
         data: { status: 'COMPLETED' },
       }),
     ]);
+    return campaign;
   }
 
   async updateCampaign(orgId: string, id: string, dto: UpdateCampaignDto) {
@@ -284,6 +293,9 @@ export class CampaignsService {
         description: dto.description,
         status: dto.status,
         goalAmount: dto.goalAmount,
+        ...(dto.endDate !== undefined
+          ? { endDate: new Date(dto.endDate) }
+          : {}),
       },
     });
   }
