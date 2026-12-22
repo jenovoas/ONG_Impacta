@@ -1,20 +1,29 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { 
-  Search, 
-  Mail, 
-  Phone, 
-  ShieldCheck, 
-  X, 
-  Check, 
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
   Loader2,
+  Mail,
+  Phone,
+  Search,
+  ShieldCheck,
   UserPlus,
   Users,
-  ChevronLeft,
-  ChevronRight
+  X,
 } from 'lucide-react';
 import client from '../api/client';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Modal } from '../components/ui/Modal';
+import {
+  Badge,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  PageHeader,
+} from '../components/ui/Primitives';
+import { formatDate, getApiErrorMessage } from '../lib/admin';
+import { useToast } from '../lib/toast';
 
 interface Member {
   id: string;
@@ -23,8 +32,8 @@ interface Member {
   email: string;
   phone: string | null;
   rut: string | null;
-  type: string;
   status: string;
+  createdAt?: string;
 }
 
 interface MemberPage {
@@ -37,18 +46,20 @@ interface NewMember {
   lastName: string;
   email: string;
   phone?: string;
-  type: 'VOLUNTEER' | 'PARTNER';
+  rut?: string;
+  status?: string;
 }
 
 export const Members: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [page, setPage] = useState(1);
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
 
-  const { data: memberPage, isLoading, isError } = useQuery({
+  const { data: memberPage, isLoading, isError, refetch } = useQuery({
     queryKey: ['members', page],
     queryFn: async () => {
       const { data } = await client.get<MemberPage>('/members', { params: { page, pageSize: 20 } });
@@ -63,251 +74,352 @@ export const Members: React.FC = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['members'] });
+      void queryClient.invalidateQueries({ queryKey: ['members'] });
+      void queryClient.invalidateQueries({ queryKey: ['org-summary'] });
       setIsModalOpen(false);
+      showToast('Miembro registrado correctamente.');
     },
   });
 
-  const filteredMembers = members.filter((m: Member) => {
-    const matchesSearch = 
-      `${m.firstName} ${m.lastName}`.toLowerCase().includes(search.toLowerCase()) ||
-      m.email.toLowerCase().includes(search.toLowerCase());
-    const matchesType = typeFilter === 'ALL' || m.type === typeFilter;
-    return matchesSearch && matchesType;
+  const statusMutation = useMutation({
+    mutationFn: async (member: Member) => {
+      const { data } = await client.patch(`/members/${member.id}`, {
+        status: member.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE',
+      });
+      return data;
+    },
+    onSuccess: (_data, member) => {
+      const nextStatus = member.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      setSelectedMember((current) => (current ? { ...current, status: nextStatus } : current));
+      void queryClient.invalidateQueries({ queryKey: ['members'] });
+      void queryClient.invalidateQueries({ queryKey: ['org-summary'] });
+      showToast(nextStatus === 'ACTIVE' ? 'Miembro activado.' : 'Miembro desactivado.');
+    },
+  });
+
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredMembers = members.filter((member) => {
+    const matchesSearch =
+      !normalizedSearch ||
+      `${member.firstName} ${member.lastName} ${member.email}`.toLowerCase().includes(normalizedSearch);
+    const matchesStatus = statusFilter === 'ALL' || member.status === statusFilter;
+    return matchesSearch && matchesStatus;
   });
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="mb-3 text-sm font-semibold text-secondary">Comunidad</p>
-          <h1 className="font-headline text-3xl font-semibold tracking-tight text-white sm:text-4xl">Miembros</h1>
-          <p className="mt-3 max-w-2xl text-on-surface-variant">Gestiona las personas que colaboran con tu organización.</p>
-        </div>
-
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-secondary px-5 py-3 font-semibold text-on-secondary transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
-        >
-          <UserPlus className="w-5 h-5" />
-          Registrar Miembro
+      <PageHeader
+        eyebrow="Comunidad"
+        title="Miembros"
+        description="Gestiona las personas del directorio de tu organización con sus datos reales de contacto y estado."
+        accent="secondary"
+      >
+        <button type="button" onClick={() => setIsModalOpen(true)} className="btn btn-secondary">
+          <UserPlus aria-hidden="true" className="h-5 w-5" />
+          Registrar miembro
         </button>
-      </header>
+      </PageHeader>
 
-      <div className="glass-card flex flex-col gap-3 rounded-2xl p-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+      <section className="panel flex flex-col gap-3 rounded-2xl p-4 sm:flex-row" aria-label="Buscar y filtrar miembros">
+        <div className="relative min-w-0 flex-1">
+          <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant" />
           <input
-            type="text"
-            placeholder="Buscar por nombre o email..."
+            type="search"
+            placeholder="Buscar por nombre o correo…"
             value={search}
-            onChange={(e) => { setPage(1); setSearch(e.target.value); }}
+            onChange={(event) => {
+              setPage(1);
+              setSearch(event.target.value);
+            }}
             aria-label="Buscar miembros por nombre o correo"
-            className="w-full rounded-xl bg-surface-container-high py-3.5 pl-12 pr-4 text-white placeholder:text-on-surface-variant/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+            className="field pl-11"
           />
         </div>
 
-        <div className="flex gap-1 overflow-x-auto rounded-xl bg-surface-container-high p-1" role="group" aria-label="Filtrar miembros por tipo">
-          {['ALL', 'VOLUNTEER', 'PARTNER'].map((t) => (
+        <div className="flex gap-1 overflow-x-auto rounded-xl bg-surface-container-high p-1" role="group" aria-label="Filtrar miembros por estado">
+          {(['ALL', 'ACTIVE', 'INACTIVE'] as const).map((status) => (
             <button
-              key={t}
-              onClick={() => { setPage(1); setTypeFilter(t); }}
-              aria-pressed={typeFilter === t}
-              className={`whitespace-nowrap rounded-lg px-3 py-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary ${
-                typeFilter === t ? 'bg-surface-bright text-white' : 'text-on-surface-variant hover:text-white'
+              key={status}
+              type="button"
+              onClick={() => {
+                setPage(1);
+                setStatusFilter(status);
+              }}
+              aria-pressed={statusFilter === status}
+              className={`min-h-11 whitespace-nowrap rounded-lg px-3.5 text-xs font-semibold transition-colors ${
+                statusFilter === status ? 'bg-surface-bright text-white' : 'text-on-surface-variant hover:text-white'
               }`}
             >
-              {t === 'ALL' ? 'Todos' : t === 'VOLUNTEER' ? 'Voluntarios' : 'Socios'}
+              {status === 'ALL' ? 'Todos' : status === 'ACTIVE' ? 'Activos' : 'Inactivos'}
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
       {isLoading ? (
-        <div className="flex justify-center p-20">
-          <Loader2 className="w-10 h-10 animate-spin text-secondary" />
+        <div className="panel-soft rounded-2xl">
+          <LoadingState label="Cargando miembros…" />
         </div>
       ) : isError ? (
-        <p role="alert" className="rounded-2xl bg-error-container/40 p-5 text-sm text-error">No pudimos cargar el directorio. Vuelve a intentarlo.</p>
+        <ErrorState message="No pudimos cargar el directorio. Vuelve a intentarlo." onRetry={() => void refetch()} />
+      ) : filteredMembers.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="No encontramos miembros"
+          description="Prueba con otro nombre o cambia el filtro de estado."
+          tone="secondary"
+        />
       ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
-          <AnimatePresence>
-            {filteredMembers.map((m: Member) => (
-              <motion.div
-                key={m.id}
-                layout
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="glass-card flex items-start gap-4 rounded-2xl p-5 transition-colors hover:bg-surface-container-high"
-              >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary/10 text-base font-semibold text-secondary">
-                  {m.firstName?.[0]}{m.lastName?.[0]}
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          {filteredMembers.map((member) => (
+            <li key={member.id} className="panel flex items-start gap-4 rounded-2xl p-5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary/10 text-base font-semibold text-secondary">
+                {member.firstName?.[0]}
+                {member.lastName?.[0]}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <h2 className="truncate text-lg font-semibold text-white">
+                    {member.firstName} {member.lastName}
+                  </h2>
+                  <Badge tone={member.status === 'ACTIVE' ? 'success' : 'neutral'}>
+                    {member.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}
+                  </Badge>
                 </div>
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="text-lg font-bold text-white truncate">{m.firstName} {m.lastName}</h3>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                      m.type === 'VOLUNTEER' ? 'bg-primary/10 text-primary' : 'bg-tertiary/10 text-tertiary'
-                    }`}>
-                      {m.type === 'VOLUNTEER' ? 'Voluntario' : 'Socio'}
-                    </span>
+                <div className="mt-2 space-y-1.5">
+                  <div className="flex items-center gap-2 text-on-surface-variant">
+                    <Mail aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate text-xs">{member.email}</span>
                   </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2 text-gray-500">
-                      <Mail className="w-3.5 h-3.5" />
-                      <span className="text-xs truncate">{m.email}</span>
+                  {member.phone && (
+                    <div className="flex items-center gap-2 text-on-surface-variant">
+                      <Phone aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                      <span className="text-xs">{member.phone}</span>
                     </div>
-                    {m.phone && (
-                      <div className="flex items-center gap-2 text-gray-500">
-                        <Phone className="w-3.5 h-3.5" />
-                        <span className="text-xs">{m.phone}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
-                      <ShieldCheck className="h-4 w-4 text-secondary" />
-                      {m.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}
-                    </div>
-                    <button onClick={() => setSelectedMember(m)} className="rounded-lg px-2 py-1 text-sm font-medium text-primary-fixed-dim hover:bg-surface-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Ver perfil</button>
-                  </div>
+                  )}
                 </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-          {filteredMembers.length === 0 && (
-            <div className="col-span-full rounded-2xl bg-surface-container px-6 py-12 text-center">
-              <Users aria-hidden="true" className="mx-auto h-7 w-7 text-secondary" />
-              <p className="mt-3 font-medium text-white">No encontramos miembros</p>
-              <p className="mt-1 text-sm text-on-surface-variant">Prueba con otro nombre o cambia el filtro.</p>
-            </div>
-          )}
-        </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
+                    <ShieldCheck aria-hidden="true" className="h-4 w-4 text-secondary" />
+                    {member.createdAt ? `Desde ${formatDate(member.createdAt)}` : 'Miembro del directorio'}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMember(member)}
+                    className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-primary-fixed-dim transition-colors hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    Ver perfil
+                  </button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       {!isLoading && !isError && memberPage && memberPage.meta.totalPages > 1 && (
-        <nav aria-label="Páginas de miembros" className="flex items-center justify-between rounded-2xl bg-surface-container px-4 py-3 text-sm">
-          <span className="text-on-surface-variant">Página {memberPage.meta.page} de {memberPage.meta.totalPages} · {memberPage.meta.total} miembros</span>
+        <nav aria-label="Páginas de miembros" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-container px-4 py-3 text-sm">
+          <span className="text-on-surface-variant">
+            Página {memberPage.meta.page} de {memberPage.meta.totalPages} · {memberPage.meta.total} miembros
+          </span>
           <div className="flex gap-2">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="flex items-center gap-1 rounded-lg px-3 py-2 text-on-surface-variant hover:bg-surface-container-high disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-primary"><ChevronLeft className="h-4 w-4" /> Anterior</button>
-            <button disabled={page >= memberPage.meta.totalPages} onClick={() => setPage((p) => p + 1)} className="flex items-center gap-1 rounded-lg px-3 py-2 text-on-surface-variant hover:bg-surface-container-high disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-primary">Siguiente <ChevronRight className="h-4 w-4" /></button>
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((current) => current - 1)}
+              className="btn btn-ghost min-h-11 px-3 py-2 text-xs"
+            >
+              <ChevronLeft aria-hidden="true" className="h-4 w-4" />
+              Anterior
+            </button>
+            <button
+              type="button"
+              disabled={page >= memberPage.meta.totalPages}
+              onClick={() => setPage((current) => current + 1)}
+              className="btn btn-ghost min-h-11 px-3 py-2 text-xs"
+            >
+              Siguiente
+              <ChevronRight aria-hidden="true" className="h-4 w-4" />
+            </button>
           </div>
         </nav>
       )}
 
-      {/* Modal de Registro */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsModalOpen(false)}
-              className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-surface-container shadow-2xl"
-            >
-              <div className="p-8 md:p-12">
-                <div className="mb-8 flex items-center justify-between gap-4">
-                  <div><p className="text-sm font-semibold text-secondary">Comunidad</p><h2 className="mt-1 font-headline text-2xl font-semibold text-white">Registrar miembro</h2></div>
-                  <button aria-label="Cerrar formulario" onClick={() => setIsModalOpen(false)} className="rounded-xl p-2 text-on-surface-variant transition-colors hover:bg-surface-bright hover:text-white focus-visible:outline-2 focus-visible:outline-primary">
-                    <X className="w-6 h-6" />
-                  </button>
-                </div>
-
-                <form 
-                  onSubmit={(e: React.FormEvent<HTMLFormElement>) => {
-                    e.preventDefault();
-                    const formData = new FormData(e.currentTarget);
-                    createMutation.mutate({
-                      firstName: String(formData.get('firstName') ?? ''),
-                      lastName: String(formData.get('lastName') ?? ''),
-                      email: String(formData.get('email') ?? ''),
-                      phone: String(formData.get('phone') ?? '') || undefined,
-                      type: formData.get('type') === 'PARTNER' ? 'PARTNER' : 'VOLUNTEER',
-                    });
-                  }} 
-                  className="space-y-6"
-                >
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-2 block text-sm font-medium text-on-surface">Nombres</label>
-                      <input name="firstName" autoComplete="given-name" required className="w-full rounded-xl bg-surface-container-high px-4 py-3.5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary" />
-                    </div>
-                    <div>
-                      <label className="mb-2 block text-sm font-medium text-on-surface">Apellidos</label>
-                      <input name="lastName" autoComplete="family-name" required className="w-full rounded-xl bg-surface-container-high px-4 py-3.5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary" />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-on-surface">Correo electrónico</label>
-                    <input name="email" type="email" autoComplete="email" required className="w-full rounded-xl bg-surface-container-high px-4 py-3.5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary" />
-                  </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-2 block text-sm font-medium text-on-surface">Teléfono</label>
-                      <input name="phone" type="tel" autoComplete="tel" className="w-full rounded-xl bg-surface-container-high px-4 py-3.5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary" />
-                    </div>
-                    <div>
-                      <label className="mb-2 block text-sm font-medium text-on-surface">Tipo</label>
-                      <select name="type" className="w-full appearance-none rounded-xl bg-surface-container-high px-4 py-3.5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
-                        <option value="VOLUNTEER" className="bg-surface">Voluntario</option>
-                        <option value="PARTNER" className="bg-surface">Socio</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {createMutation.isError && <p role="alert" className="text-sm text-error">No pudimos registrar al miembro. Revisa los datos e inténtalo de nuevo.</p>}
-                  <button
-                    disabled={createMutation.isPending}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-secondary py-3.5 font-semibold text-on-secondary transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:opacity-50"
-                  >
-                    {createMutation.isPending ? <Loader2 className="w-6 h-6 animate-spin" /> : (
-                      <>
-                        <Check className="w-6 h-6" />
-                        Finalizar Registro
-                      </>
-                    )}
-                  </button>
-                </form>
-              </div>
-            </motion.div>
+      <Modal
+        open={isModalOpen}
+        onClose={() => {
+          if (!createMutation.isPending) setIsModalOpen(false);
+        }}
+        title="Registrar miembro"
+        description="Guarda los datos reales del directorio. El RUT, si lo ingresas, debe ser válido."
+      >
+        <form
+          onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
+            event.preventDefault();
+            const formData = new FormData(event.currentTarget);
+            createMutation.mutate({
+              firstName: String(formData.get('firstName') ?? '').trim(),
+              lastName: String(formData.get('lastName') ?? '').trim(),
+              email: String(formData.get('email') ?? '').trim(),
+              phone: String(formData.get('phone') ?? '').trim() || undefined,
+              rut: String(formData.get('rut') ?? '').trim() || undefined,
+              status: String(formData.get('status') ?? 'ACTIVE'),
+            });
+          }}
+          className="space-y-5"
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="member-first-name" className="mb-2 block text-sm font-medium text-on-surface">
+                Nombres
+              </label>
+              <input id="member-first-name" name="firstName" autoComplete="given-name" required className="field" />
+            </div>
+            <div>
+              <label htmlFor="member-last-name" className="mb-2 block text-sm font-medium text-on-surface">
+                Apellidos
+              </label>
+              <input id="member-last-name" name="lastName" autoComplete="family-name" required className="field" />
+            </div>
           </div>
-        )}
-      </AnimatePresence>
+          <div>
+            <label htmlFor="member-email" className="mb-2 block text-sm font-medium text-on-surface">
+              Correo electrónico
+            </label>
+            <input id="member-email" name="email" type="email" autoComplete="email" required className="field" />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="member-phone" className="mb-2 block text-sm font-medium text-on-surface">
+                Teléfono <span className="text-on-surface-variant">(opcional)</span>
+              </label>
+              <input id="member-phone" name="phone" type="tel" autoComplete="tel" className="field" />
+            </div>
+            <div>
+              <label htmlFor="member-rut" className="mb-2 block text-sm font-medium text-on-surface">
+                RUT <span className="text-on-surface-variant">(opcional)</span>
+              </label>
+              <input id="member-rut" name="rut" autoComplete="off" spellCheck={false} className="field" placeholder="12.345.678-9…" />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="member-status" className="mb-2 block text-sm font-medium text-on-surface">
+              Estado inicial
+            </label>
+            <select id="member-status" name="status" defaultValue="ACTIVE" className="field">
+              <option value="ACTIVE">Activo</option>
+              <option value="INACTIVE">Inactivo</option>
+            </select>
+          </div>
 
-      <AnimatePresence>
+          {createMutation.isError && (
+            <p role="alert" className="rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm leading-relaxed text-[#ffd7d2]">
+              {getApiErrorMessage(createMutation.error, 'No pudimos registrar al miembro. Revisa los datos e inténtalo de nuevo.')}
+            </p>
+          )}
+
+          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => setIsModalOpen(false)} disabled={createMutation.isPending} className="btn btn-ghost">
+              Cancelar
+            </button>
+            <button type="submit" disabled={createMutation.isPending} className="btn btn-secondary">
+              {createMutation.isPending ? (
+                <>
+                  <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
+                  Registrando…
+                </>
+              ) : (
+                <>
+                  <Check aria-hidden="true" className="h-5 w-5" />
+                  Registrar miembro
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={selectedMember !== null}
+        onClose={() => {
+          if (!statusMutation.isPending) setSelectedMember(null);
+        }}
+        title={selectedMember ? `${selectedMember.firstName} ${selectedMember.lastName}` : ''}
+        description="Perfil de miembro del directorio"
+        size="sm"
+      >
         {selectedMember && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" role="presentation">
-            <motion.button aria-label="Cerrar perfil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedMember(null)} className="absolute inset-0 bg-black/75 backdrop-blur-sm" />
-            <motion.section role="dialog" aria-modal="true" aria-labelledby="member-profile-title" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} className="glass-card relative w-full max-w-lg rounded-3xl p-6 shadow-2xl sm:p-8">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary/10 font-semibold text-secondary">{selectedMember.firstName?.[0]}{selectedMember.lastName?.[0]}</div>
-                  <div><p className="text-sm text-secondary">Perfil de miembro</p><h2 id="member-profile-title" className="mt-1 font-headline text-xl font-semibold text-white">{selectedMember.firstName} {selectedMember.lastName}</h2></div>
-                </div>
-                <button aria-label="Cerrar perfil" onClick={() => setSelectedMember(null)} className="rounded-xl p-2 text-on-surface-variant hover:bg-surface-bright hover:text-white focus-visible:outline-2 focus-visible:outline-primary"><X className="h-5 w-5" /></button>
+          <div className="space-y-5">
+            <div className="flex flex-wrap gap-2">
+              <Badge tone={selectedMember.status === 'ACTIVE' ? 'success' : 'neutral'}>
+                {selectedMember.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}
+              </Badge>
+            </div>
+            <dl className="space-y-4 rounded-2xl border border-white/8 bg-white/[0.03] p-5 text-sm">
+              <div>
+                <dt className="text-on-surface-variant">Correo</dt>
+                <dd className="mt-1 break-all font-medium text-white">{selectedMember.email}</dd>
               </div>
-              <dl className="mt-7 space-y-4 rounded-2xl bg-surface-container-high p-5 text-sm">
-                <div><dt className="text-on-surface-variant">Tipo</dt><dd className="mt-1 font-medium text-white">{selectedMember.type === 'VOLUNTEER' ? 'Voluntario' : 'Socio'}</dd></div>
-                <div><dt className="text-on-surface-variant">Correo</dt><dd className="mt-1 break-all font-medium text-white">{selectedMember.email}</dd></div>
-                {selectedMember.phone && <div><dt className="text-on-surface-variant">Teléfono</dt><dd className="mt-1 font-medium text-white">{selectedMember.phone}</dd></div>}
-                {selectedMember.rut && <div><dt className="text-on-surface-variant">RUT</dt><dd className="mt-1 font-medium text-white">{selectedMember.rut}</dd></div>}
-                <div><dt className="text-on-surface-variant">Estado</dt><dd className="mt-1 font-medium text-white">{selectedMember.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}</dd></div>
-              </dl>
-            </motion.section>
+              {selectedMember.phone && (
+                <div>
+                  <dt className="text-on-surface-variant">Teléfono</dt>
+                  <dd className="mt-1 font-medium text-white">{selectedMember.phone}</dd>
+                </div>
+              )}
+              {selectedMember.rut && (
+                <div>
+                  <dt className="text-on-surface-variant">RUT</dt>
+                  <dd className="mt-1 font-medium text-white">{selectedMember.rut}</dd>
+                </div>
+              )}
+              {selectedMember.createdAt && (
+                <div>
+                  <dt className="text-on-surface-variant">Registro</dt>
+                  <dd className="mt-1 font-medium text-white">{formatDate(selectedMember.createdAt)}</dd>
+                </div>
+              )}
+            </dl>
+
+            {statusMutation.isError && (
+              <p role="alert" className="rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm leading-relaxed text-[#ffd7d2]">
+                {getApiErrorMessage(statusMutation.error, 'No pudimos actualizar el estado del miembro.')}
+              </p>
+            )}
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedMember(null)}
+                disabled={statusMutation.isPending}
+                className="btn btn-ghost"
+              >
+                <X aria-hidden="true" className="h-4 w-4" />
+                Cerrar
+              </button>
+              <button
+                type="button"
+                onClick={() => statusMutation.mutate(selectedMember)}
+                disabled={statusMutation.isPending}
+                className={selectedMember.status === 'ACTIVE' ? 'btn btn-danger' : 'btn btn-secondary'}
+              >
+                {statusMutation.isPending ? (
+                  <>
+                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                    Actualizando…
+                  </>
+                ) : selectedMember.status === 'ACTIVE' ? (
+                  'Desactivar miembro'
+                ) : (
+                  'Activar miembro'
+                )}
+              </button>
+            </div>
           </div>
         )}
-      </AnimatePresence>
+      </Modal>
     </div>
   );
 };
