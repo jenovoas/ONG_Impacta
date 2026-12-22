@@ -17,6 +17,7 @@ describe('Auth + Tenant isolation (e2e)', () => {
   let tokenMemberA: string;
   let superAdminAId: string;
   let memberIdA: string;
+  let passwordHash: string;
 
   const login = async (email: string, orgSlug: string) => {
     const res = await request(app.getHttpServer())
@@ -42,7 +43,7 @@ describe('Auth + Tenant isolation (e2e)', () => {
     db = mod.get(DatabaseService);
     await resetDb(db);
 
-    const passwordHash = await bcrypt.hash('pw123456', 10);
+    passwordHash = await bcrypt.hash('pw123456', 10);
     const orgA = await db.organization.create({
       data: {
         name: 'OrgA',
@@ -358,5 +359,76 @@ describe('Auth + Tenant isolation (e2e)', () => {
       .set('Authorization', `Bearer ${tokenB}`)
       .send({ role: 'SUPERADMIN', isActive: false })
       .expect(404);
+  });
+
+  it('rechaza cabeceras dobles de tenant si una no coincide con el JWT', async () => {
+    await request(app.getHttpServer())
+      .get('/users')
+      .set('Authorization', `Bearer ${tokenB}`)
+      .set('x-tenant-id', orgBId)
+      .set('x-organization-id', orgAId)
+      .expect(403);
+  });
+
+  it('token previo de SUPERADMIN degradado a VIEWER no conserva privilegios', async () => {
+    const user = await db.user.create({
+      data: {
+        organizationId: orgAId,
+        email: 'degradado@a.cl',
+        passwordHash,
+        role: 'SUPERADMIN',
+        isActive: true,
+      },
+    });
+    const oldToken = await login('degradado@a.cl', 'org-a');
+
+    await db.user.update({
+      where: { id: user.id },
+      data: { role: 'VIEWER' },
+    });
+
+    await request(app.getHttpServer())
+      .get('/users')
+      .set('Authorization', `Bearer ${oldToken}`)
+      .expect(403);
+
+    await request(app.getHttpServer())
+      .patch(`/users/${user.id}`)
+      .set('Authorization', `Bearer ${oldToken}`)
+      .send({ role: 'SUPERADMIN' })
+      .expect(403);
+
+    const persisted = await db.user.findUniqueOrThrow({
+      where: { id: user.id },
+    });
+    expect(persisted.role).toBe('VIEWER');
+  });
+
+  it('token previo de usuario desactivado es rechazado con 401', async () => {
+    const user = await db.user.create({
+      data: {
+        organizationId: orgAId,
+        email: 'desactivado@a.cl',
+        passwordHash,
+        role: 'SUPERADMIN',
+        isActive: true,
+      },
+    });
+    const oldToken = await login('desactivado@a.cl', 'org-a');
+
+    await db.user.update({
+      where: { id: user.id },
+      data: { isActive: false },
+    });
+
+    await request(app.getHttpServer())
+      .get('/users')
+      .set('Authorization', `Bearer ${oldToken}`)
+      .expect(401);
+
+    await request(app.getHttpServer())
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${oldToken}`)
+      .expect(401);
   });
 });

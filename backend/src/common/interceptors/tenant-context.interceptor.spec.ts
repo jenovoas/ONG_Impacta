@@ -88,6 +88,16 @@ describe('TenantContextInterceptor', () => {
     expect(req.tenant).toBe('org-alpha');
   });
 
+  it('rechaza cabeceras dobles si una apunta a otra organización', () => {
+    const { ctx } = makeContext(
+      { id: 'u1', orgId: 'org-alpha', role: 'ADMIN' },
+      { 'x-tenant-id': 'org-alpha', 'x-organization-id': 'org-beta' },
+    );
+    expect(() =>
+      interceptor.intercept(ctx, { handle: () => of({ ok: true }) }),
+    ).toThrow(ForbiddenException);
+  });
+
   it('no establece tenantContextStorage en requests sin usuario autenticado', async () => {
     const { ctx, req } = makeContext(undefined);
 

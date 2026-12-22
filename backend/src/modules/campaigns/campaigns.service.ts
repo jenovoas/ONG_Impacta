@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateP2PPageDto } from './dto/update-p2p-page.dto';
+import { UpdateCampaignDto } from './dto/update-campaign.dto';
 
 @Injectable()
 export class CampaignsService {
@@ -188,7 +189,7 @@ export class CampaignsService {
     ]);
   }
 
-  async updateCampaign(orgId: string, id: string, dto: any) {
+  async updateCampaign(orgId: string, id: string, dto: UpdateCampaignDto) {
     const campaign = await this.prisma.campaign.findFirst({
       where: { id, organizationId: orgId },
     });
