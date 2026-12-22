@@ -44,7 +44,7 @@ async function bootstrap(): Promise<void> {
     rawBody: true,
   });
   app.useLogger(app.get(PinoLogger));
-  // IP real del cliente detrás del proxy inverso (TRUST_PROXY, default 1 salto).
+  // IP real del cliente solo si el peer pertenece a TRUST_PROXY (sin default).
   configureTrustProxy(app);
 
   const httpAdapter = app.getHttpAdapter();

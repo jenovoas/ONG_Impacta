@@ -14,7 +14,8 @@ describe('Seguridad crítica 3: rate limit por IP real y métricas (e2e)', () =>
   const originalMetricsIps = process.env.METRICS_ALLOWED_IPS;
 
   beforeAll(async () => {
-    delete process.env.TRUST_PROXY;
+    // Simula el peer nginx confiable solo para las pruebas de XFF.
+    process.env.TRUST_PROXY = '127.0.0.1/32';
     delete process.env.METRICS_TOKEN;
     delete process.env.METRICS_ALLOWED_IPS;
 
@@ -82,6 +83,27 @@ describe('Seguridad crítica 3: rate limit por IP real y métricas (e2e)', () =>
       .expect(429);
   });
 
+  it('un peer no confiable usa la IP del socket e ignora X-Forwarded-For falsificado', async () => {
+    const previous = process.env.TRUST_PROXY;
+    delete process.env.TRUST_PROXY;
+    try {
+      for (let i = 0; i < 5; i++) {
+        await request(app.getHttpServer())
+          .post('/auth/register')
+          .set('X-Forwarded-For', `198.51.100.${i + 1}`)
+          .send(badRegister)
+          .expect(400);
+      }
+      await request(app.getHttpServer())
+        .post('/auth/register')
+        .set('X-Forwarded-For', '198.51.100.99')
+        .send(badRegister)
+        .expect(429);
+    } finally {
+      process.env.TRUST_PROXY = previous;
+    }
+  });
+
   it('login mantiene límite estricto por IP real (10/min) sin compartir entre IPs', async () => {
     const invalidLogin = {
       email: 'nadie@example.cl',
@@ -140,6 +162,20 @@ describe('Seguridad crítica 3: rate limit por IP real y métricas (e2e)', () =>
       expect(res.text).toContain('process_uptime_seconds');
       expect(res.text).not.toContain('tenant=');
       expect(res.text).not.toContain('impacta');
+    });
+
+    it('METRICS_ALLOWED_IPS no confía en X-Forwarded-For de un peer no confiable', async () => {
+      const previousTrust = process.env.TRUST_PROXY;
+      delete process.env.TRUST_PROXY;
+      process.env.METRICS_ALLOWED_IPS = '203.0.113.0/24';
+      try {
+        await request(app.getHttpServer())
+          .get('/metrics')
+          .set('X-Forwarded-For', '203.0.113.5')
+          .expect(403);
+      } finally {
+        process.env.TRUST_PROXY = previousTrust;
+      }
     });
 
     it('permite por METRICS_ALLOWED_IPS interna y deniega fuera', async () => {

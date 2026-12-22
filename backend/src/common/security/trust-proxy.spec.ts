@@ -1,4 +1,8 @@
-import { getClientIp, parseTrustProxy } from './trust-proxy';
+import {
+  applyTrustProxySetting,
+  getClientIp,
+  parseTrustProxy,
+} from './trust-proxy';
 import {
   matchesIpAllowlist,
   normalizeClientIp,
@@ -6,35 +10,47 @@ import {
 } from './net-utils';
 
 describe('trust proxy y utilidades de IP', () => {
-  it('TRUST_PROXY vacío usa 1 salto por defecto', () => {
-    expect(parseTrustProxy(undefined)).toBe(1);
-    expect(parseTrustProxy('')).toBe(1);
-    expect(parseTrustProxy('   ')).toBe(1);
+  it('sin TRUST_PROXY no confía en ningún proxy (lista vacía)', () => {
+    expect(parseTrustProxy(undefined)).toEqual([]);
+    expect(parseTrustProxy('')).toEqual([]);
+    expect(parseTrustProxy('   ')).toEqual([]);
   });
 
-  it('acepta número de saltos o lista de IPs/CIDR', () => {
-    expect(parseTrustProxy('2')).toBe(2);
-    expect(parseTrustProxy('0')).toBe(0);
+  it('acepta solo listas de IPs/CIDR de proxies confiables', () => {
     expect(parseTrustProxy('10.88.0.2/32, 127.0.0.1')).toEqual([
       '10.88.0.2/32',
       '127.0.0.1',
     ]);
     expect(parseTrustProxy('fc00::/7, ::1/128')).toHaveLength(2);
+    expect(parseTrustProxy('172.24.0.0/16')).toEqual(['172.24.0.0/16']);
   });
 
-  it('rechaza configuraciones que confiarían en cualquier origen', () => {
+  it('rechaza conteos de saltos y configuraciones que confiarían en cualquier origen', () => {
     for (const invalid of [
+      '0',
+      '1',
+      '2',
+      '-1',
+      '21',
       'true',
       '*',
       '0.0.0.0/0',
       '::/0',
       '999.1.1.1',
       '10.0.0.0/33',
-      '-1',
-      '21',
     ]) {
       expect(() => parseTrustProxy(invalid)).toThrow();
     }
+  });
+
+  it('configura trust proxy en false cuando no hay proxies confiables', () => {
+    const set = jest.fn();
+    const instance = { set };
+    applyTrustProxySetting(instance, undefined);
+    expect(set).toHaveBeenCalledWith('trust proxy', false);
+    set.mockClear();
+    applyTrustProxySetting(instance, '127.0.0.1/32');
+    expect(set).toHaveBeenCalledWith('trust proxy', ['127.0.0.1/32']);
   });
 
   it('normaliza IPv4 mapeada y prioriza req.ip sobre socket', () => {

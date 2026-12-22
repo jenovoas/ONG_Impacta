@@ -1,34 +1,25 @@
 import { INestApplication } from '@nestjs/common';
 import { isValidTrustProxyNetwork, normalizeClientIp } from './net-utils';
 
-export type TrustProxyValue = number | string[];
+export type TrustProxyValue = string[];
 
 interface ExpressLikeApp {
   set?: (name: string, value: unknown) => void;
 }
 
 /**
- * TRUST_PROXY admite:
- *  - vacío/ausente: 1 salto (nginx de borde -> backend), valor por defecto;
- *  - número entero de saltos confiables (0 desactiva el trust proxy);
- *  - lista separada por comas de IPs/CIDR de proxies confiables.
- * No se acepta `true`/`*` porque confiaría en cualquier X-Forwarded-For.
+ * TRUST_PROXY es una lista separada por comas de IPs/CIDR de proxies
+ * confiables (p. ej. `172.24.0.0/16` o `127.0.0.1/32`).
+ *
+ * Sin valor/vacío NO se confía en ningún proxy: Express usa la IP del socket
+ * y nunca lee X-Forwarded-For. No se aceptan conteos de saltos (`1`, `2`, ...)
+ * ni `true`/`*`/`/0`, porque un peer no confiable podría falsificar la IP.
  */
 export function parseTrustProxy(
   raw: string | undefined = process.env.TRUST_PROXY,
 ): TrustProxyValue {
   const value = (raw ?? '').trim();
-  if (!value) return 1;
-
-  if (/^\d+$/.test(value)) {
-    const hops = Number(value);
-    if (!Number.isSafeInteger(hops) || hops < 0 || hops > 20) {
-      throw new Error(
-        'TRUST_PROXY inválido: usa un número de saltos entre 0 y 20 o una lista de IPs/CIDR',
-      );
-    }
-    return hops;
-  }
+  if (!value) return [];
 
   const entries = value
     .split(',')
@@ -39,7 +30,7 @@ export function parseTrustProxy(
     entries.some((entry) => !isValidTrustProxyNetwork(entry))
   ) {
     throw new Error(
-      'TRUST_PROXY inválido: usa un número de saltos o una lista separada por comas de IPs/CIDR (no se permite /0)',
+      'TRUST_PROXY inválido: usa una lista separada por comas de IPs/CIDR de proxies confiables (no se permiten saltos, true, * ni /0)',
     );
   }
   return entries;
@@ -50,7 +41,12 @@ export function applyTrustProxySetting(
   raw: string | undefined = process.env.TRUST_PROXY,
 ): void {
   if (typeof instance?.set !== 'function') return;
-  instance.set('trust proxy', parseTrustProxy(raw));
+  const trustedProxies = parseTrustProxy(raw);
+  // Lista vacía => false: no confiar en ningún proxy ni en X-Forwarded-For.
+  instance.set(
+    'trust proxy',
+    trustedProxies.length > 0 ? trustedProxies : false,
+  );
 }
 
 export function configureTrustProxy(
