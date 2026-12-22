@@ -156,7 +156,7 @@ export const LandingPage: React.FC = () => {
             {/* Navigation Links */}
             <nav aria-label="Navegación principal" className="hidden items-center gap-5 text-sm font-medium text-[#d1d8e0] lg:flex">
               <a href="#hero" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Inicio</a>
-              <a href="#impact" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Qué hacemos</a>
+              <a href="#modules" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Qué hacemos</a>
               <a href="#how-it-works" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Cómo funciona</a>
               <a href="#why-us" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Por qué Impacta+</a>
               <a href="#impact" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Impacto</a>
@@ -200,7 +200,7 @@ export const LandingPage: React.FC = () => {
 
             <div className="hero-enter hero-enter-4 mb-2 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
               <a href="#impact" className="flex min-h-12 w-full items-center justify-center rounded-lg bg-[#80d8ff] px-7 text-base font-bold text-[#001d32] shadow-[0_12px_35px_rgba(0,168,255,0.25)] transition duration-200 hover:-translate-y-0.5 hover:bg-white active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:w-auto">
-                Ver campañas activas
+                Ver actividad pública
               </a>
               <a href="#how-it-works" className="flex min-h-11 items-center gap-2 px-1 text-sm font-semibold text-[#d3dbe3] underline decoration-white/35 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Conocer cómo participar <ChevronDown aria-hidden="true" className="h-4 w-4" /></a>
             </div>
@@ -271,7 +271,7 @@ export const LandingPage: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setShowDemoModal(true)}
-                  className="mt-8 flex min-h-11 items-center gap-2 border-t border-[#45545a] pt-3 text-sm font-semibold text-[#80d8ff] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]"
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#bdd1db] underline decoration-white/25 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]"
                 >
                   <span>Solicitar demo</span>
                   <ArrowRight className="w-4 h-4" />
@@ -291,7 +291,7 @@ export const LandingPage: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setShowDemoModal(true)}
-                  className="mt-8 flex min-h-11 items-center gap-2 border-t border-[#45545a] pt-3 text-sm font-semibold text-[#b9f4e4] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]"
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#bdd1db] underline decoration-white/25 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]"
                 >
                   <span>Solicitar demo</span>
                   <ArrowRight className="w-4 h-4" />
@@ -311,7 +311,7 @@ export const LandingPage: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setShowDemoModal(true)}
-                  className="mt-8 flex min-h-11 items-center gap-2 border-t border-[#45545a] pt-3 text-sm font-semibold text-[#80d8ff] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]"
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#bdd1db] underline decoration-white/25 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]"
                 >
                   <span>Solicitar demo</span>
                   <ArrowRight className="w-4 h-4" />
@@ -331,7 +331,7 @@ export const LandingPage: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setShowDemoModal(true)}
-                  className="mt-8 flex min-h-11 items-center gap-2 border-t border-[#45545a] pt-3 text-sm font-semibold text-[#80d8ff] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]"
+                  className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#bdd1db] underline decoration-white/25 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]"
                 >
                   <span>Solicitar demo</span>
                   <ArrowRight className="w-4 h-4" />
@@ -468,7 +468,7 @@ export const LandingPage: React.FC = () => {
             <p className="text-base md:text-lg text-[#d3dbe3] mb-8 max-w-xl mx-auto">
               Mira la actividad pública y encuentra una forma de acercarte a las iniciativas.
             </p>
-            <a href="#impact" className="inline-flex min-h-12 items-center gap-3 rounded-lg bg-[#80d8ff] px-8 font-bold text-[#001d32] shadow-[0_12px_35px_rgba(0,168,255,.25)] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Ver campañas activas <ArrowRight aria-hidden="true" className="h-5 w-5" /></a>
+            <a href="#impact" className="inline-flex min-h-12 items-center gap-3 rounded-lg bg-[#80d8ff] px-8 font-bold text-[#001d32] shadow-[0_12px_35px_rgba(0,168,255,.25)] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Ver actividad pública <ArrowRight aria-hidden="true" className="h-5 w-5" /></a>
           </div>
         </section>
 
@@ -480,13 +480,11 @@ export const LandingPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <img src="/logo.png" alt="Impacta+" className="w-6 h-6 object-contain" />
               <span className="font-bold text-white font-headline">Impacta+</span>
-              <span>Logo definitivo: [pendiente]</span>
               <span>— Organizaciones y comunidades por la conservación</span>
             </div>
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-right">
               <span>© {new Date().getFullYear()} Impacta+. Todos los derechos reservados.</span>
               {/* Pendiente de definir: correo oficial y enlaces a privacidad y términos legales. */}
-              <span className="text-[#bec7d3]">Correo oficial: [pendiente] · Privacidad: [pendiente] · Términos: [pendiente]</span>
               <span className="hidden sm:inline text-[#2a2a2a]">|</span>
               <span className="inline-flex items-center gap-1.5 text-[#95ccff]/90 font-medium">
                 Operado por{' '}
