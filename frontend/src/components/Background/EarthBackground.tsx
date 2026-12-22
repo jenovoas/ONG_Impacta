@@ -100,7 +100,7 @@ export const EarthBackground: React.FC = () => {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-0 bg-[#050505] overflow-hidden pointer-events-none">
+    <div className="earth-scroll-layer fixed inset-0 z-0 origin-center overflow-hidden bg-[#050505] pointer-events-none">
       <Canvas dpr={[1, 1.5]} frameloop={reducedMotion ? 'demand' : 'always'} camera={{ position: [0, 0, 3.5], fov: 45 }}>
         <color attach="background" args={['#050505']} />
 

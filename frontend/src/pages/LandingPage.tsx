@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { EarthBackground } from '../components/Background/EarthBackground';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
   ChevronDown,
@@ -23,6 +25,7 @@ type PublicStats = {
 };
 
 export const LandingPage: React.FC = () => {
+  const landingRef = React.useRef<HTMLDivElement>(null);
   const [showDemoModal, setShowDemoModal] = React.useState(false);
   const [helpChoice, setHelpChoice] = React.useState<'campaign' | 'share' | 'learn'>('campaign');
   const [demoSubmitted, setDemoSubmitted] = React.useState(false);
@@ -33,6 +36,30 @@ export const LandingPage: React.FC = () => {
   const [stats, setStats] = React.useState<PublicStats | null>(null);
   const [statsLoading, setStatsLoading] = React.useState(true);
   const [statsError, setStatsError] = React.useState(false);
+
+  React.useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.to('.earth-scroll-layer', {
+        xPercent: 3,
+        yPercent: -5,
+        scale: 1.08,
+        rotation: 1.5,
+        ease: 'none',
+        scrollTrigger: { trigger: landingRef.current, start: 'top top', end: 'bottom bottom', scrub: 1.2 },
+      });
+      gsap.fromTo('.modules-editorial', { clipPath: 'inset(0 0 0 12%)' }, {
+        clipPath: 'inset(0 0 0 0%)', ease: 'none',
+        scrollTrigger: { trigger: '#modules', start: 'top 82%', end: 'top 35%', scrub: 0.7 },
+      });
+      gsap.fromTo('.lower-reveal', { x: -22, autoAlpha: 0.65 }, {
+        x: 0, autoAlpha: 1, duration: 0.8, stagger: 0.12, ease: 'power2.out',
+        scrollTrigger: { trigger: '#why-us', start: 'top 72%', once: true },
+      });
+    }, landingRef);
+    return () => media.revert();
+  }, []);
 
   React.useEffect(() => {
     fetch('/api/organizations/public-stats')
@@ -52,6 +79,11 @@ export const LandingPage: React.FC = () => {
   }, []);
 
   const hasPublishedActivity = stats !== null && Object.values(stats).some((value) => value > 0);
+  const helpChoices = ([
+    { id: 'campaign', title: 'Apoyar una campaña', text: 'Conoce iniciativas y elige la que quieras acompañar.', icon: Heart },
+    { id: 'share', title: 'Invitar a más personas', text: 'Comparte una causa con tu comunidad y amistades.', icon: Users },
+    { id: 'learn', title: 'Conocer el trabajo', text: 'Explora la actividad pública de las organizaciones.', icon: Compass },
+  ] as const);
 
   const handleDemoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,7 +113,7 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-transparent text-[#e5e2e1] font-sans selection:bg-[#00a8ff]/30 selection:text-[#95ccff]">
+    <div ref={landingRef} className="relative min-h-screen overflow-x-clip bg-transparent text-[#e5e2e1] font-sans selection:bg-[#00a8ff]/30 selection:text-[#95ccff]">
       <EarthBackground />
       <div className="relative z-10 flex min-h-screen flex-col">
         {/* Top Navbar */}
@@ -118,7 +150,7 @@ export const LandingPage: React.FC = () => {
               >
                 Ingresar
               </Link>
-              <Link to="/login" className="flex min-h-11 items-center whitespace-nowrap rounded-lg bg-[#80d8ff] px-2.5 text-xs font-bold text-[#001d32] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:px-3 sm:text-sm">
+              <Link to="/login" className="hidden min-h-11 items-center whitespace-nowrap px-2 text-xs font-medium text-[#c2d4de] underline decoration-white/30 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:inline-flex sm:text-sm">
                 Crear mi página P2P
               </Link>
             </div>
@@ -126,85 +158,88 @@ export const LandingPage: React.FC = () => {
         </header>
 
         <main id="main-content">
-        <section id="hero" className="relative isolate py-16 sm:py-20 md:py-28">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-full bg-gradient-to-b from-[#07131b]/75 via-[#07131b]/55 to-transparent" />
-          <div className="relative z-10 mx-auto max-w-7xl px-4 text-center sm:px-6">
+        <section id="hero" className="relative isolate min-h-[calc(100svh-5rem)] py-14 sm:py-20 md:flex md:items-center md:py-24">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_28%_48%,rgba(3,12,20,.94)_0%,rgba(3,12,20,.78)_38%,rgba(3,12,20,.18)_75%,transparent_100%)]" />
+          <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-5 px-4 sm:px-6 md:grid-cols-[minmax(0,0.95fr)_minmax(18rem,1.05fr)]">
+            <div className="max-w-2xl text-left">
             {/* Pill Badge */}
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#49606a] bg-[#182126] px-4 py-2 text-xs font-semibold text-[#b9f4e4]">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#9bdfff]/25 bg-[#07131b]/75 px-4 py-2 text-xs font-semibold text-[#b9f4e4] backdrop-blur-md">
               <span className="h-2 w-2 rounded-full bg-[#00d4aa]" />
               <span>Organizaciones y comunidades cuidando su territorio</span>
             </div>
 
-            <div className="text-readability-glow hero-copy-glow mx-auto mb-9 max-w-4xl">
-            <h1 className="hero-enter hero-enter-2 mx-auto mb-7 max-w-4xl font-headline text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl">
+            <div className="text-readability-glow hero-copy-glow mb-8">
+            <h1 className="hero-enter hero-enter-2 mb-7 max-w-2xl font-headline text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl">
               Cada aporte suma vida real al territorio
             </h1>
 
-            <p className="hero-enter hero-enter-3 mx-auto max-w-2xl text-base leading-relaxed text-[#d3dbe3] sm:text-lg">
+            <p className="hero-enter hero-enter-3 max-w-xl text-base leading-relaxed text-[#d3dbe3] sm:text-lg">
               Conecta con iniciativas de conservación, conoce el trabajo de las organizaciones y encuentra una forma concreta de participar.
             </p>
             </div>
 
-            <div className="hero-enter hero-enter-4 mb-2 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="hero-enter hero-enter-4 mb-2 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
               <a href="#impact" className="flex min-h-12 w-full items-center justify-center rounded-lg bg-[#80d8ff] px-7 text-base font-bold text-[#001d32] shadow-[0_12px_35px_rgba(0,168,255,0.25)] transition duration-200 hover:-translate-y-0.5 hover:bg-white active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:w-auto">
                 Ver campañas activas
               </a>
-              <a
-                href="#how-it-works"
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-[#70818a] px-7 text-base font-semibold text-white hover:bg-[#1c272c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:w-auto"
-              >
-                <span>Conocer el impacto</span>
-                <ChevronDown className="w-5 h-5" />
-              </a>
+              <a href="#how-it-works" className="flex min-h-11 items-center gap-2 px-1 text-sm font-semibold text-[#d3dbe3] underline decoration-white/35 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Conocer cómo participar <ChevronDown aria-hidden="true" className="h-4 w-4" /></a>
             </div>
-
+            </div>
+            <div aria-hidden="true" className="hidden min-h-[18rem] md:block" />
           </div>
         </section>
 
         {/* Product Modules Section */}
                 {/* Cómo funciona */}
-        <section id="how-it-works" className="relative isolate overflow-hidden py-24 md:py-32">
+        <section id="how-it-works" className="relative isolate overflow-hidden py-20 md:py-28">
           <div className="max-w-7xl mx-auto px-6 relative z-10">
-            <div className="text-readability-glow how-heading-glow mx-auto mb-10 max-w-3xl text-center">
+            <div className="text-readability-glow how-heading-glow mb-9 max-w-3xl">
               <span className="mb-4 inline-flex rounded-full border border-[#00d4aa]/30 bg-[#00d4aa]/10 px-3 py-1 text-xs font-bold text-[#b9f4e4]">Participar a tu manera</span>
               <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-white md:text-5xl">¿Cómo puedes ayudar?</h2>
-              <p className="mx-auto max-w-2xl text-lg text-[#d3dbe3]">Cada persona puede acercarse al cuidado del territorio de una forma distinta.</p>
+              <p className="max-w-2xl text-lg text-[#d3dbe3]">Cada persona puede acercarse al cuidado del territorio de una forma distinta.</p>
             </div>
-            <div className="grid gap-4 md:grid-cols-3" role="group" aria-label="Formas de participar">
-              {([
-                { id: 'campaign', title: 'Apoyar una campaña', text: 'Conoce iniciativas y elige la que quieras acompañar.', icon: Heart },
-                { id: 'share', title: 'Invitar a más personas', text: 'Comparte una causa con tu comunidad y amistades.', icon: Users },
-                { id: 'learn', title: 'Conocer el trabajo', text: 'Explora la actividad pública de las organizaciones.', icon: Compass },
-              ] as const).map((choice) => {
+            <div className="grid overflow-hidden rounded-3xl border border-[#9bdfff]/20 bg-[#06131d]/65 shadow-[0_24px_80px_rgba(0,7,14,.24)] backdrop-blur-xl md:grid-cols-[minmax(14rem,.78fr)_minmax(0,1.22fr)]" role="group" aria-label="Formas de participar">
+              <div role="tablist" aria-label="Formas de participar" className="border-b border-white/10 md:border-b-0 md:border-r">
+              {helpChoices.map((choice) => {
                 const Icon = choice.icon;
                 const active = helpChoice === choice.id;
-                return <button key={choice.id} type="button" aria-pressed={active} onClick={() => setHelpChoice(choice.id)} className={`help-card rounded-2xl border p-6 text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#80d8ff] ${active ? 'border-[#80d8ff]/70 bg-[#0a2938]/90 shadow-[0_16px_50px_rgba(0,168,255,0.16)]' : 'border-white/15 bg-[#07131b]/65 hover:border-[#80d8ff]/40 hover:bg-[#0a1d28]/80'}`}>
-                  <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${active ? 'bg-[#80d8ff]/15 text-[#80d8ff]' : 'bg-white/5 text-[#b9f4e4]'}`}><Icon aria-hidden="true" className="h-5 w-5" /></span>
-                  <span className="mt-4 block text-lg font-semibold text-white">{choice.title}</span>
-                  <span className="mt-2 block text-sm leading-relaxed text-[#d3dbe3]">{choice.text}</span>
+                return <button key={choice.id} id={`help-tab-${choice.id}`} type="button" role="tab" aria-selected={active} aria-controls="help-detail" tabIndex={active ? 0 : -1} onKeyDown={(event) => {
+                  if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+                  event.preventDefault();
+                  const current = helpChoices.findIndex((item) => item.id === choice.id);
+                  const next = event.key === 'Home' ? 0 : event.key === 'End' ? helpChoices.length - 1 : (current + (event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : helpChoices.length - 1)) % helpChoices.length;
+                  const nextChoice = helpChoices[next];
+                  setHelpChoice(nextChoice.id);
+                  document.getElementById(`help-tab-${nextChoice.id}`)?.focus();
+                }} onClick={() => setHelpChoice(choice.id)} className={`flex min-h-16 w-full items-center gap-4 border-b border-white/10 px-5 py-4 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#80d8ff] ${active ? 'bg-[#0a2938]/90 text-white' : 'text-[#c7d4dc] hover:bg-white/5 hover:text-white'}`}>
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${active ? 'bg-[#80d8ff]/15 text-[#80d8ff]' : 'bg-white/5 text-[#b9f4e4]'}`}><Icon aria-hidden="true" className="h-5 w-5" /></span>
+                  <span className="flex-1 text-base font-semibold">{choice.title}</span>
+                  {active && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#80d8ff] shadow-[0_0_14px_#80d8ff]" />}
                 </button>;
               })}
-            </div>
-            <div aria-live="polite" className="mt-5 rounded-xl border border-white/10 bg-[#07131b]/75 px-5 py-4 text-sm text-[#d3dbe3] shadow-[0_12px_40px_rgba(0,20,30,0.25)]">
-              {helpChoice === 'campaign' && <>Empieza por <a href="#impact" className="font-semibold text-[#80d8ff] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#80d8ff]">ver la actividad pública</a> de Impacta+.</>}
-              {helpChoice === 'share' && <>Cuando encuentres una iniciativa que te importe, comparte su información con las personas cercanas.</>}
-              {helpChoice === 'learn' && <>En esta página puedes revisar la actividad pública disponible y conocer las herramientas de las organizaciones.</>}
+              </div>
+              <div key={helpChoice} id="help-detail" role="tabpanel" aria-labelledby={`help-tab-${helpChoice}`} aria-live="polite" className="help-panel relative flex min-h-56 flex-col justify-center overflow-hidden p-7 sm:p-10">
+                <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-56 w-56 rounded-full border border-[#80d8ff]/15 bg-[radial-gradient(circle,rgba(0,168,255,.2),transparent_68%)]" />
+                <span className="relative mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#9fe8dd]"><span className="h-px w-8 bg-current" />Una forma de empezar</span>
+                <h3 className="relative mb-3 max-w-lg font-headline text-2xl font-bold text-white sm:text-3xl">{helpChoice === 'campaign' ? 'Acompaña una causa cercana.' : helpChoice === 'share' ? 'Haz que una causa llegue más lejos.' : 'Conoce quién cuida el territorio.'}</h3>
+                <p className="relative max-w-lg text-base leading-relaxed text-[#d3dbe3]">{helpChoice === 'campaign' ? <>Empieza por <a href="#impact" className="font-semibold text-[#80d8ff] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#80d8ff]">revisar la actividad pública</a> de Impacta+ y elige dónde quieres involucrarte.</> : helpChoice === 'share' ? 'Cuando encuentres una iniciativa que te importe, comparte su información con las personas cercanas.' : 'Explora la actividad pública disponible y conoce las herramientas que usan las organizaciones.'}</p>
+              </div>
             </div>
           </div>
         </section>
 
-<section id="modules" className="border-b border-[#2a2a2a] bg-[#131313] py-20">
+<section id="modules" className="modules-editorial relative isolate border-y border-[#9bdfff]/10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(0,168,255,.12),transparent_60%)] py-20 md:py-28">
           <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center max-w-2xl mx-auto mb-16">
-              <h2 className="text-xs uppercase font-bold tracking-widest text-[#00d4aa] mb-3">Módulos Integrados</h2>
+            <div className="mb-12 max-w-2xl">
+              <h2 className="mb-3 text-sm font-bold text-[#9fe8dd]">Módulos integrados</h2>
               <h3 className="text-3xl md:text-4xl font-bold text-white font-headline">
                 Herramientas para organizar el trabajo de tu ONG
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-[#9bdfff]/20 bg-[#9bdfff]/15 sm:grid-cols-2 lg:grid-cols-4">
               {/* Card 1 */}
-              <div className="p-8 rounded-2xl bg-[#1c1b1b]/80 backdrop-blur-md border border-[#2a2a2a] hover:border-[#00a8ff]/50 transition-all group flex flex-col justify-between">
+              <div className="group flex flex-col justify-between bg-[#06131d]/78 p-7 backdrop-blur-xl transition-colors hover:bg-[#092131]/90 sm:p-8">
                 <div>
                   <div className="w-12 h-12 rounded-xl bg-[#00a8ff]/10 border border-[#00a8ff]/20 flex items-center justify-center text-[#00a8ff] mb-6 group-hover:scale-110 transition-transform">
                     <DollarSign className="w-6 h-6" />
@@ -224,12 +259,12 @@ export const LandingPage: React.FC = () => {
               </div>
 
               {/* Card 2 */}
-              <div className="p-8 rounded-2xl bg-[#1c1b1b]/80 backdrop-blur-md border border-[#2a2a2a] hover:border-[#00d4aa]/50 transition-all group flex flex-col justify-between">
+              <div className="group flex flex-col justify-between bg-[#06131d]/78 p-7 backdrop-blur-xl transition-colors hover:bg-[#092131]/90 sm:p-8">
                 <div>
                   <div className="w-12 h-12 rounded-xl bg-[#00d4aa]/10 border border-[#00d4aa]/20 flex items-center justify-center text-[#00d4aa] mb-6 group-hover:scale-110 transition-transform">
                     <Users className="w-6 h-6" />
                   </div>
-                  <h4 className="text-xl font-bold text-white mb-3 font-headline">Gestión de Socios</h4>
+                  <h4 className="text-xl font-bold text-white mb-3 font-headline">Personas y equipos</h4>
                   <p className="text-sm text-[#bec7d3] leading-relaxed">
                     Directorio interno para organizar socios y miembros del equipo. La inscripción pública de voluntariado está pendiente por implementar y forma parte de la hoja de ruta.
                   </p>
@@ -244,7 +279,7 @@ export const LandingPage: React.FC = () => {
               </div>
 
               {/* Card 3 */}
-              <div className="p-8 rounded-2xl bg-[#1c1b1b]/80 backdrop-blur-md border border-[#2a2a2a] hover:border-[#ffb877]/50 transition-all group flex flex-col justify-between">
+              <div className="group flex flex-col justify-between bg-[#06131d]/78 p-7 backdrop-blur-xl transition-colors hover:bg-[#092131]/90 sm:p-8">
                 <div>
                   <div className="w-12 h-12 rounded-xl bg-[#ffb877]/10 border border-[#ffb877]/20 flex items-center justify-center text-[#ffb877] mb-6 group-hover:scale-110 transition-transform">
                     <PawPrint className="w-6 h-6" />
@@ -264,7 +299,7 @@ export const LandingPage: React.FC = () => {
               </div>
 
               {/* Card 4 */}
-              <div className="p-8 rounded-2xl bg-[#1c1b1b]/80 backdrop-blur-md border border-[#2a2a2a] hover:border-[#00a8ff]/50 transition-all group flex flex-col justify-between">
+              <div className="group flex flex-col justify-between bg-[#06131d]/78 p-7 backdrop-blur-xl transition-colors hover:bg-[#092131]/90 sm:p-8">
                 <div>
                   <div className="w-12 h-12 rounded-xl bg-[#00a8ff]/10 border border-[#00a8ff]/20 flex items-center justify-center text-[#00a8ff] mb-6 group-hover:scale-110 transition-transform">
                     <Compass className="w-6 h-6" />
@@ -288,10 +323,10 @@ export const LandingPage: React.FC = () => {
 
         {/* Live Impact Feature Highlight */}
                 {/* Por qué Impacta+ */}
-        <section id="why-us" className="relative overflow-hidden py-24 md:py-32 border-b border-[#2a2a2a]/40">
+        <section id="why-us" className="relative overflow-hidden border-b border-[#9bdfff]/10 bg-[radial-gradient(ellipse_at_72%_48%,rgba(0,212,170,.08),transparent_56%)] py-24 md:py-32">
           <div className="max-w-7xl mx-auto px-6 relative z-10">
-            <div className="text-center mb-16">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#00d4aa]/10 text-[#00d4aa] text-xs font-bold tracking-widest uppercase mb-4">Diferencia</span>
+            <div className="text-readability-glow text-center mb-16">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#00d4aa]/10 text-[#00d4aa] text-xs font-bold mb-4">Diferencia</span>
               <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4 font-headline">
                 Herramientas para coordinar el trabajo de conservación
               </h2>
@@ -301,17 +336,17 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-[#161616]/70 border border-[#2a2a2a] rounded-2xl p-8 hover:border-[#00a8ff]/40 transition-colors">
+              <div className="lower-reveal rounded-2xl border border-[#9bdfff]/20 bg-[#06131d]/76 p-8 backdrop-blur-xl transition-colors hover:border-[#80d8ff]/45">
                 <div className="w-12 h-12 rounded-xl bg-[#00a8ff]/10 flex items-center justify-center mb-4">
                   <ShieldCheck className="w-6 h-6 text-[#00a8ff]" />
                 </div>
-                <h3 className="text-xl font-bold mb-2">Multi-tenant estricto</h3>
+                <h3 className="text-xl font-bold mb-2">Cada organización en su espacio</h3>
                 <p className="text-sm leading-relaxed text-[#d3dbe3]">
                   El acceso se limita a la organización asociada a la sesión y al rol de cada usuario.
                 </p>
               </div>
 
-              <div className="bg-[#161616]/70 border border-[#2a2a2a] rounded-2xl p-8 hover:border-[#00a8ff]/40 transition-colors">
+              <div className="lower-reveal rounded-2xl border border-[#9bdfff]/20 bg-[#06131d]/76 p-8 backdrop-blur-xl transition-colors hover:border-[#80d8ff]/45">
                 <div className="w-12 h-12 rounded-xl bg-[#00d4aa]/10 flex items-center justify-center mb-4">
                   <Compass className="w-6 h-6 text-[#00d4aa]" />
                 </div>
@@ -321,7 +356,7 @@ export const LandingPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-[#161616]/70 border border-[#2a2a2a] rounded-2xl p-8 hover:border-[#00a8ff]/40 transition-colors">
+              <div className="lower-reveal rounded-2xl border border-[#9bdfff]/20 bg-[#06131d]/76 p-8 backdrop-blur-xl transition-colors hover:border-[#80d8ff]/45">
                 <div className="w-12 h-12 rounded-xl bg-[#00a8ff]/10 flex items-center justify-center mb-4">
                   <DollarSign className="w-6 h-6 text-[#00a8ff]" />
                 </div>
@@ -331,11 +366,11 @@ export const LandingPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-[#161616]/70 border border-[#2a2a2a] rounded-2xl p-8 hover:border-[#00a8ff]/40 transition-colors">
+              <div className="lower-reveal rounded-2xl border border-[#9bdfff]/20 bg-[#06131d]/76 p-8 backdrop-blur-xl transition-colors hover:border-[#80d8ff]/45">
                 <div className="w-12 h-12 rounded-xl bg-[#00d4aa]/10 flex items-center justify-center mb-4">
                   <Users className="w-6 h-6 text-[#00d4aa]" />
                 </div>
-                <h3 className="text-xl font-bold mb-2">Padrón de miembros y voluntarios</h3>
+                <h3 className="text-xl font-bold mb-2">Personas y voluntariado</h3>
                 <p className="text-sm leading-relaxed text-[#d3dbe3]">
                   Organiza el directorio interno de miembros. La inscripción pública de voluntariado está pendiente por implementar y forma parte de la hoja de ruta.
                 </p>
@@ -344,12 +379,12 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-<section id="impact" className="border-b border-white/15 bg-[#07131b]/85 backdrop-blur-md py-20">
+<section id="impact" className="relative border-b border-white/15 bg-[radial-gradient(ellipse_at_28%_50%,rgba(0,168,255,.1),transparent_60%)] py-20">
           <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
+            <div className="impact-copy-glow text-readability-glow">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#00d4aa]/10 text-[#00d4aa] text-xs font-bold mb-4 border border-[#00d4aa]/20">
                 <ShieldCheck className="w-4 h-4" />
-                <span>Aislamiento por Organización (Multi-Tenant)</span>
+                <span>Información cuidada por organización</span>
               </div>
               <h3 className="text-3xl md:text-5xl font-extrabold text-white font-headline mb-6 leading-tight">
                 Datos de tu organización con acceso controlado
@@ -364,7 +399,7 @@ export const LandingPage: React.FC = () => {
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-[#00d4aa] shrink-0 mt-0.5" />
-                  <span className="text-sm text-[#e5e2e1]">Roles diferenciados (SuperAdmin, Admin, Operator, Viewer)</span>
+                  <span className="text-sm text-[#e5e2e1]">Acceso según la responsabilidad de cada persona</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-[#00d4aa] shrink-0 mt-0.5" />
@@ -373,7 +408,7 @@ export const LandingPage: React.FC = () => {
               </ul>
             </div>
 
-            <section className="rounded-2xl border border-[#45545a] bg-[#151b1e] p-6 sm:p-8" aria-labelledby="public-activity-heading">
+            <section className="rounded-2xl border border-[#9bdfff]/25 bg-[#06131d]/85 p-6 shadow-[0_20px_70px_rgba(0,8,18,.25)] backdrop-blur-xl sm:p-8" aria-labelledby="public-activity-heading">
               <h3 id="public-activity-heading" className="font-headline text-2xl font-semibold text-white">Actividad pública</h3>
               {statsLoading ? (
                 <p className="mt-5 text-sm text-[#d3dbe3]" role="status">Cargando métricas públicas…</p>
@@ -405,21 +440,15 @@ export const LandingPage: React.FC = () => {
 
 
         {/* CTA Bottom Banner */}
-        <section className="relative overflow-hidden bg-[#101416] py-20">
-          <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
+        <section className="relative overflow-hidden border-y border-[#9bdfff]/15 bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,168,255,.17),rgba(4,16,24,.55)_58%,transparent_100%)] py-20">
+          <div className="text-readability-glow mx-auto max-w-4xl px-6 text-center relative z-10">
             <h2 className="text-3xl md:text-5xl font-extrabold text-white font-headline mb-6">
-              ¿Listo para llevar el impacto de tu ONG al siguiente nivel?
+              ¿Quieres conocer el trabajo que ya está en marcha?
             </h2>
             <p className="text-base md:text-lg text-[#d3dbe3] mb-8 max-w-xl mx-auto">
-              Conoce las herramientas de Impacta+ y revisa si se ajustan al trabajo de tu organización.
+              Mira la actividad pública y encuentra una forma de acercarte a las iniciativas.
             </p>
-            <button
-              onClick={() => setShowDemoModal(true)}
-              className="inline-flex min-h-12 items-center gap-3 rounded-lg bg-[#80d8ff] px-8 font-bold text-[#001d32] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]"
-            >
-              <span>Solicitar demo</span>
-              <ArrowRight className="w-5 h-5" />
-            </button>
+            <a href="#impact" className="inline-flex min-h-12 items-center gap-3 rounded-lg bg-[#80d8ff] px-8 font-bold text-[#001d32] shadow-[0_12px_35px_rgba(0,168,255,.25)] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Ver campañas activas <ArrowRight aria-hidden="true" className="h-5 w-5" /></a>
           </div>
         </section>
 
@@ -431,12 +460,13 @@ export const LandingPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <img src="/logo.png" alt="Impacta+" className="w-6 h-6 object-contain" />
               <span className="font-bold text-white font-headline">Impacta+</span>
+              <span>Logo definitivo: [pendiente]</span>
               <span>— Organizaciones y comunidades por la conservación</span>
             </div>
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-right">
               <span>© {new Date().getFullYear()} Impacta+. Todos los derechos reservados.</span>
               {/* Pendiente de definir: correo oficial y enlaces a privacidad y términos legales. */}
-              <span className="text-[#bec7d3]">Contacto y enlaces legales: próximamente</span>
+              <span className="text-[#bec7d3]">Correo oficial: [pendiente] · Privacidad: [pendiente] · Términos: [pendiente]</span>
               <span className="hidden sm:inline text-[#2a2a2a]">|</span>
               <span className="inline-flex items-center gap-1.5 text-[#95ccff]/90 font-medium">
                 Operado por{' '}
