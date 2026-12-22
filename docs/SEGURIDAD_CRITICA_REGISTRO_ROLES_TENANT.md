@@ -26,7 +26,8 @@ SUPERADMIN (4) > ADMIN (3) > OPERATOR (2) > MEMBER (1) > VIEWER (0)
 ## 3. Aislamiento por tenant
 
 - La organización efectiva de toda petición autenticada se toma **exclusivamente del JWT** (`user.orgId`, emitido en login/refresh desde la pertenencia del usuario).
-- Las cabeceras `x-tenant-id` y `x-organization-id` **no seleccionan tenant**. Si apuntan a una organización distinta de la del token, se rechaza la petición con `403` **para cualquier rol, incluido `SUPERADMIN`**.
+- `JwtStrategy` recarga el usuario desde la base en cada request y usa su rol, estado (`isActive`) y organización vigentes; un token previo de un usuario degradado o desactivado ya no conserva privilegios.
+- Las cabeceras `x-tenant-id` y `x-organization-id` **no seleccionan tenant**. Si apuntan a una organización distinta de la del token, se rechaza la petición con `403` **para cualquier rol, incluido `SUPERADMIN`**; si llegan ambas, **las dos** deben coincidir con la organización del token.
 - `RolesGuard`, `TenantContextInterceptor`, `TenantMiddleware` y la extensión multi-tenant de Prisma usan la organización del usuario autenticado.
 - Excepciones globales explícitas y documentadas para `SUPERADMIN`: `GET /organizations` (listado de organizaciones) y `GET /organizations/:id` (lectura de una organización con verificación explícita en `OrganizationsController`). No habilitan acceso a datos de otras organizaciones mediante cabeceras ni a través de los endpoints multi-tenant.
 

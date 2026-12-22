@@ -1,36 +1,8 @@
--- DemoRequest: add mandatory tenant ownership and backfill legacy rows.
--- Existing rows are assigned to the default organization (slug 'impacta'),
--- or to the oldest organization if 'impacta' does not exist. If legacy rows
--- exist and there is no Organization at all, the migration aborts instead of
--- silently leaving rows without a tenant.
+-- Migración estrictamente aditiva:
+-- 1) DemoRequest.organizationId NULLABLE + índice + FK (sin NOT NULL, sin backfill
+--    ni cambios destructivos; se puede aplicar antes de desplegar el código).
+-- 2) Tabla nueva DonationWebhookEvent para anti-replay de webhooks firmados.
 ALTER TABLE "DemoRequest" ADD COLUMN "organizationId" TEXT;
-
-UPDATE "DemoRequest" AS d
-SET "organizationId" = COALESCE(
-    (
-        SELECT o."id"
-        FROM "Organization" AS o
-        WHERE o."slug" = 'impacta'
-        ORDER BY o."createdAt" ASC, o."id" ASC
-        LIMIT 1
-    ),
-    (
-        SELECT o."id"
-        FROM "Organization" AS o
-        ORDER BY o."createdAt" ASC, o."id" ASC
-        LIMIT 1
-    )
-)
-WHERE d."organizationId" IS NULL;
-
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM "DemoRequest" WHERE "organizationId" IS NULL) THEN
-        RAISE EXCEPTION 'Cannot backfill DemoRequest.organizationId: no Organization exists';
-    END IF;
-END $$;
-
-ALTER TABLE "DemoRequest" ALTER COLUMN "organizationId" SET NOT NULL;
 
 CREATE INDEX "DemoRequest_organizationId_createdAt_idx" ON "DemoRequest"("organizationId", "createdAt");
 
@@ -39,7 +11,6 @@ ADD CONSTRAINT "DemoRequest_organizationId_fkey"
 FOREIGN KEY ("organizationId") REFERENCES "Organization"("id")
 ON DELETE RESTRICT ON UPDATE CASCADE;
 
--- Anti-replay store for signed donation webhooks (scoped by organization).
 CREATE TABLE "DonationWebhookEvent" (
     "id" TEXT NOT NULL,
     "organizationId" TEXT NOT NULL,

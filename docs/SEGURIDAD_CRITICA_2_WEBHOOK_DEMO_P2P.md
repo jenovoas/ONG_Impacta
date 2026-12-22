@@ -1,6 +1,6 @@
 # Seguridad crítica 2: webhook de donaciones, demos, especies y P2P
 
-Fecha: 2026-12-22. Rama: `forja/impacta-aislamiento-org-2` (parte de `1b59652`, PR #18).
+Fecha: 2026-12-22. Rama: `forja/impacta-aislamiento-org-2` (integrada sobre `dedec32`, PR #18).
 
 ## 1. Webhook `POST /api/donations/callback`
 
@@ -16,19 +16,39 @@ No existía un gateway real en el repositorio (solo `mock_ref_*`), por lo que se
 - Anti-replay: el `eventId` se registra en `DonationWebhookEvent` con índice único `(organizationId, eventId)`. Un evento ya visto responde `409` (y una carrera concurrente también se traduce a `409` por `P2002`).
 - Idempotencia: solo se permite la transición `PENDING -> SUCCEEDED | FAILED` con `updateMany` condicional sobre `status = 'PENDING'`. Un estado final (`SUCCEEDED` o `FAILED`) nunca se reescribe ni revierte; un evento nuevo sobre una donación ya final devuelve el estado existente sin duplicar incrementos.
 
+### Origen del secreto y ubicación en Fenix (solo lectura, sin valores)
+
+- Origen: el código actual solo genera referencias mock (`mock_ref_*`) y no integra un proveedor real ni SDK de pagos; `docs/P2P_ESTADO_BACKEND.md` deja Webpay/Flow como pendiente. Por tanto no existe un panel de proveedor del que leerlo todavía: para el contrato actual es un secreto compartido generado aparte por el operador (aleatorio) y configurado tanto en el backend como en el gateway/mock. Si más adelante se integra Webpay/Flow, el secreto/certificado se obtendrá del panel/credenciales que entregue el proveedor y se guardará solo en el servidor.
+- Archivo de entorno en Fenix: el `.env` privado de la raíz del repositorio, cargado por `docker-compose.yml` (`env_file: - .env`) y por `deploy.sh` (`$REPO_ROOT/.env`). Según `PLAN.md`, en Fenix el checkout vive en `/home/jnovoas/proyectos/ONG_Impacta/`, por lo que el archivo es `/home/jnovoas/proyectos/ONG_Impacta/.env`. Agregar allí `DONATIONS_WEBHOOK_SECRET=...` (sin versionarlo ni copiarlo al frontend).
+
 ## 2. `GET /api/demo-requests` por organización
 
-- `DemoRequest.organizationId` es obligatorio en Prisma y tiene FK/índice por organización.
+- `DemoRequest.organizationId` es **nullable** en Prisma; tiene índice `(organizationId, createdAt)` y FK a `Organization`. La migración es **estrictamente aditiva** (columna nullable + índice + FK; sin `NOT NULL`, sin backfill ni `DROP`), por lo que puede aplicarse antes de desplegar el código.
 - Migración nueva: `backend/prisma/migrations/20261222160000_demo_requests_tenant_webhook_events`.
-  - **Filas existentes:** se asignan a la organización con slug `impacta`; si no existe, a la organización más antigua. Si hay filas y ningún `Organization`, la migración se detiene con error para no dejar datos huérfanos.
-  - La migración **no fue aplicada** en dev/producción; solo se validó en un PostgreSQL efímero de pruebas.
+  - **Filas existentes:** quedan con `organizationId = NULL`; las consultas filtradas por organización (`where organizationId = <orgId>`) no las muestran y el POST público siempre guarda la organización resuelta en el servidor (nunca desde el cuerpo). Para asignarlas después, ejecutar por separado y bajo revisión:
+    ```sql
+    -- Si existe la organización por defecto del formulario (slug 'impacta'):
+    UPDATE "DemoRequest"
+    SET "organizationId" = (SELECT "id" FROM "Organization" WHERE "slug" = 'impacta')
+    WHERE "organizationId" IS NULL;
+
+    -- O si solo hay una organización en la base:
+    UPDATE "DemoRequest"
+    SET "organizationId" = (SELECT "id" FROM "Organization")
+    WHERE "organizationId" IS NULL
+      AND (SELECT COUNT(*) FROM "Organization") = 1;
+
+    -- Revisar antes las filas legadas:
+    SELECT "id", "email", "createdAt" FROM "DemoRequest" WHERE "organizationId" IS NULL;
+    ```
+- **Paso de migración:** en Fenix, `./deploy.sh migrate` (ejecuta `docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm --no-deps backend npx prisma migrate deploy`); equivalente local/CI: `cd backend && npx prisma migrate deploy`. La migración exacta es `20261222160000_demo_requests_tenant_webhook_events`. **No fue aplicada** en dev/producción; solo se validó en un PostgreSQL efímero de pruebas.
 - `POST /api/demo-requests` (público) asigna la organización resuelta por `DEMO_REQUESTS_ORGANIZATION_SLUG` (por defecto `impacta`, con fallback a la organización más antigua si la variable no está definida). El DTO no acepta `organizationId`; un campo extra se rechaza con `400`.
 - `GET /api/demo-requests` filtra con `organizationId` tomado del JWT (`@CurrentTenant`).
 
 ## 3. `PATCH /api/species/:id`
 
 - DTO `UpdateSpeciesDto` con whitelist (sin `organizationId`).
-- La actualización usa `where: { id, organizationId: orgId }` además de la verificación previa `findOne(orgId, id)`. Un `organizationId` en el cuerpo se rechaza con `400` y un ID de otra organización responde `404`.
+- La actualización usa `where: { id, organizationId: orgId }` además de la verificación previa `findOne(orgId, id)` y campos explícitos. Un `organizationId` en el cuerpo se rechaza con `400` y un ID de otra organización responde `404`.
 
 ## 4. P2P: pertenencia y respuesta pública mínima
 
@@ -40,6 +60,6 @@ No existía un gateway real en el repositorio (solo `mock_ref_*`), por lo que se
 ## Pendientes
 
 - Integrar el gateway real (Webpay/Flow u otro) con este contrato HMAC; hoy el repositorio solo genera `mock_ref_*`.
-- Aplicar la migración mediante el proceso operativo acordado (no ejecutada aquí).
+- Aplicar la migración mediante `./deploy.sh migrate` o `npx prisma migrate deploy` en el momento acordado (no ejecutada aquí); asignar filas legadas con el SQL documentado si corresponde.
 - Ajustar la UI pública P2P si consume nombres de socio/donante retirados de la respuesta pública.
 - Re-ejecutar ataques de Argos y revisar PR antes de fusionar.

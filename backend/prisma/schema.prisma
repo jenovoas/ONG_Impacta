@@ -210,7 +210,7 @@ model MissionTask {
 
 model DemoRequest {
   id             String   @id @default(uuid())
-  organizationId String
+  organizationId String?
   name           String
   email          String
   org            String // Nombre de la ONG/organización del lead
@@ -220,7 +220,7 @@ model DemoRequest {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id])
+  organization Organization? @relation(fields: [organizationId], references: [id])
 
   @@index([email, createdAt])
   @@index([organizationId, createdAt])

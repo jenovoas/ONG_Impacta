@@ -399,6 +399,14 @@ describe('Security critical 2: webhook, demo-requests, species y P2P (e2e)', () 
           org: 'Org B',
         },
       });
+      const legacyRow = await db.demoRequest.create({
+        data: {
+          organizationId: null,
+          name: 'Legacy sin org',
+          email: 'legacy@demo.cl',
+          org: 'Legacy',
+        },
+      });
 
       const resA = await request(app.getHttpServer())
         .get('/demo-requests')
@@ -407,6 +415,7 @@ describe('Security critical 2: webhook, demo-requests, species y P2P (e2e)', () 
       const idsA = (resA.body as { id: string }[]).map((r) => r.id);
       expect(idsA).toContain(rowA.id);
       expect(idsA).not.toContain(rowB.id);
+      expect(idsA).not.toContain(legacyRow.id);
 
       const resB = await request(app.getHttpServer())
         .get('/demo-requests')
@@ -415,6 +424,7 @@ describe('Security critical 2: webhook, demo-requests, species y P2P (e2e)', () 
       const idsB = (resB.body as { id: string }[]).map((r) => r.id);
       expect(idsB).toContain(rowB.id);
       expect(idsB).not.toContain(rowA.id);
+      expect(idsB).not.toContain(legacyRow.id);
 
       await request(app.getHttpServer()).get('/demo-requests').expect(401);
     });
