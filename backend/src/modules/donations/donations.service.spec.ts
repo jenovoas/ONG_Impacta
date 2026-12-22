@@ -484,10 +484,18 @@ describe('DonationsService (portal donante)', () => {
         organizationId: orgId,
         memberId: 'member-1',
       });
-      prisma.donation.update.mockResolvedValue({
-        id: 'd-1',
-        recurringStatus: 'PAUSED',
-      });
+      const tx = {
+        donation: {
+          update: jest.fn().mockResolvedValue({
+            id: 'd-1',
+            recurringStatus: 'PAUSED',
+          }),
+          updateMany: jest.fn(),
+          findFirst: jest.fn(),
+        },
+        recurringSubscription: { updateMany: jest.fn() },
+      };
+      prisma.$transaction.mockImplementation((callback) => callback(tx));
 
       const result = await service.updateRecurringStatus(
         orgId,
@@ -497,7 +505,7 @@ describe('DonationsService (portal donante)', () => {
       );
 
       expect(prisma.member.findFirst).not.toHaveBeenCalled();
-      expect(prisma.donation.update).toHaveBeenCalledWith({
+      expect(tx.donation.update).toHaveBeenCalledWith({
         where: { id: 'd-1' },
         data: { recurringStatus: 'PAUSED' },
       });
@@ -511,10 +519,18 @@ describe('DonationsService (portal donante)', () => {
         organizationId: orgId,
         memberId: 'member-1',
       });
-      prisma.donation.update.mockResolvedValue({
-        id: 'd-1',
-        recurringStatus: 'PAUSED',
-      });
+      const tx = {
+        donation: {
+          update: jest.fn().mockResolvedValue({
+            id: 'd-1',
+            recurringStatus: 'PAUSED',
+          }),
+          updateMany: jest.fn(),
+          findFirst: jest.fn(),
+        },
+        recurringSubscription: { updateMany: jest.fn() },
+      };
+      prisma.$transaction.mockImplementation((callback) => callback(tx));
 
       const result = await service.updateRecurringStatus(
         orgId,
@@ -523,11 +539,59 @@ describe('DonationsService (portal donante)', () => {
         'PAUSED',
       );
 
-      expect(prisma.donation.update).toHaveBeenCalledWith({
+      expect(tx.donation.update).toHaveBeenCalledWith({
         where: { id: 'd-1' },
         data: { recurringStatus: 'PAUSED' },
       });
       expect(result.recurringStatus).toBe('PAUSED');
+    });
+
+    it('sincroniza suscripción y todas las donaciones de la misma suscripción en una transacción', async () => {
+      prisma.member.findFirst.mockResolvedValue(member);
+      prisma.donation.findFirst.mockResolvedValue({
+        id: 'd-1',
+        organizationId: orgId,
+        memberId: 'member-1',
+        subscriptionId: 'sub-1',
+      });
+      const tx = {
+        donation: {
+          update: jest.fn(),
+          updateMany: jest.fn().mockResolvedValue({ count: 2 }),
+          findFirst: jest.fn().mockResolvedValue({
+            id: 'd-1',
+            organizationId: orgId,
+            subscriptionId: 'sub-1',
+            recurringStatus: 'CANCELLED',
+          }),
+        },
+        recurringSubscription: {
+          updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        },
+      };
+      prisma.$transaction.mockImplementation((callback) => callback(tx));
+
+      const result = await service.updateRecurringStatus(
+        orgId,
+        user,
+        'd-1',
+        'CANCELLED',
+      );
+
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(tx.recurringSubscription.updateMany).toHaveBeenCalledWith({
+        where: { id: 'sub-1', organizationId: orgId },
+        data: { status: 'CANCELLED' },
+      });
+      expect(tx.donation.updateMany).toHaveBeenCalledWith({
+        where: { subscriptionId: 'sub-1', organizationId: orgId },
+        data: { recurringStatus: 'CANCELLED' },
+      });
+      expect(tx.donation.update).not.toHaveBeenCalled();
+      expect(tx.donation.findFirst).toHaveBeenCalledWith({
+        where: { id: 'd-1', organizationId: orgId },
+      });
+      expect(result.recurringStatus).toBe('CANCELLED');
     });
 
     it('lanza 404 si la donacion no es del donante', async () => {
@@ -544,7 +608,7 @@ describe('DonationsService (portal donante)', () => {
       expect(logger.warn).toHaveBeenCalledWith(
         expect.stringContaining('denied_attempt'),
       );
-      expect(prisma.donation.update).not.toHaveBeenCalled();
+      expect(prisma.$transaction).not.toHaveBeenCalled();
     });
 
     it('lanza 404 si el member no existe', async () => {

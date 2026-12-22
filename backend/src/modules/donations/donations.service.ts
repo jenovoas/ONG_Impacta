@@ -614,17 +614,35 @@ export class DonationsService {
       throw new NotFoundException('Donation not found');
     }
 
-    const updated = await this.prisma.donation.update({
-      where: { id: donation.id },
-      data: { recurringStatus: status },
-    });
+    const updated = await this.prisma.$transaction(async (tx) => {
+      if (donation.subscriptionId) {
+        // El bloqueo de la fila de la suscripción serializa PATCH concurrentes
+        // y garantiza que suscripción y todas sus donaciones terminen iguales.
+        await tx.recurringSubscription.updateMany({
+          where: { id: donation.subscriptionId, organizationId: orgId },
+          data: { status },
+        });
+        await tx.donation.updateMany({
+          where: {
+            subscriptionId: donation.subscriptionId,
+            organizationId: orgId,
+          },
+          data: { recurringStatus: status },
+        });
+        const refreshed = await tx.donation.findFirst({
+          where: { id: donation.id, organizationId: orgId },
+        });
+        if (!refreshed) {
+          throw new NotFoundException('Donation not found');
+        }
+        return refreshed;
+      }
 
-    if (donation.subscriptionId) {
-      await this.prisma.recurringSubscription.updateMany({
-        where: { id: donation.subscriptionId, organizationId: orgId },
-        data: { status },
+      return tx.donation.update({
+        where: { id: donation.id },
+        data: { recurringStatus: status },
       });
-    }
+    });
 
     return updated;
   }

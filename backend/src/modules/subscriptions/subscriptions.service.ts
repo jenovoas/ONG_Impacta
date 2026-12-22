@@ -185,18 +185,24 @@ export class SubscriptionsService {
     }
     if (dto.amount !== undefined) data.amount = dto.amount;
 
-    const updated = await this.prisma.recurringSubscription.update({
-      where: { id: subscription.id },
-      data,
-      include: subscriptionInclude,
-    });
-
-    if (dto.status !== undefined) {
-      await this.prisma.donation.updateMany({
-        where: { subscriptionId: subscription.id, organizationId: orgId },
-        data: { recurringStatus: dto.status },
+    const updated = await this.prisma.$transaction(async (tx) => {
+      // Mismo orden que DonationsService.updateRecurringStatus: primero la
+      // suscripción (lock de fila), luego todas sus donaciones.
+      const subscriptionUpdated = await tx.recurringSubscription.update({
+        where: { id: subscription.id },
+        data,
+        include: subscriptionInclude,
       });
-    }
+
+      if (dto.status !== undefined) {
+        await tx.donation.updateMany({
+          where: { subscriptionId: subscription.id, organizationId: orgId },
+          data: { recurringStatus: dto.status },
+        });
+      }
+
+      return subscriptionUpdated;
+    });
 
     return presentSubscription(updated);
   }

@@ -923,4 +923,112 @@ describe('PIN-122 backend interno y pruebas P1 (e2e)', () => {
       expect(Number(campaignAfter.currentAmount)).toBe(7000);
     });
   });
+
+  describe('9. Recurrencias y suscripciones: sincronización y concurrencia', () => {
+    const createSubscriptionWithTwoDonations = async (label: string) => {
+      const subscription = await db.recurringSubscription.create({
+        data: {
+          organizationId: orgAId,
+          memberId: memberA1Id,
+          campaignId: campaignAId,
+          frequency: 'MONTHLY',
+          amount: 4000,
+          nextChargeAt: new Date('2027-02-01T00:00:00.000Z'),
+          status: 'ACTIVE',
+        },
+      });
+      const suffix = `${label}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const donation1 = await db.donation.create({
+        data: {
+          organizationId: orgAId,
+          memberId: memberA1Id,
+          campaignId: campaignAId,
+          subscriptionId: subscription.id,
+          amount: 3000,
+          status: 'SUCCEEDED',
+          recurringStatus: 'ACTIVE',
+          gatewayRef: `gw-${suffix}-1`,
+        },
+      });
+      const donation2 = await db.donation.create({
+        data: {
+          organizationId: orgAId,
+          memberId: memberA1Id,
+          campaignId: campaignAId,
+          subscriptionId: subscription.id,
+          amount: 4000,
+          status: 'SUCCEEDED',
+          recurringStatus: 'ACTIVE',
+          gatewayRef: `gw-${suffix}-2`,
+        },
+      });
+      return { subscription, donation1, donation2 };
+    };
+
+    const expectConsistentStatus = async (subscriptionId: string) => {
+      const subscription = await db.recurringSubscription.findUniqueOrThrow({
+        where: { id: subscriptionId },
+      });
+      const donations = await db.donation.findMany({
+        where: { subscriptionId },
+        select: { recurringStatus: true },
+      });
+      expect(['PAUSED', 'CANCELLED']).toContain(subscription.status);
+      expect(donations).toHaveLength(2);
+      for (const donation of donations) {
+        expect(donation.recurringStatus).toBe(subscription.status);
+      }
+    };
+
+    it('/donations/recurring/:id sincroniza todas las donaciones de la suscripción y tolera PATCH concurrentes', async () => {
+      const { subscription, donation1 } =
+        await createSubscriptionWithTwoDonations('legacy');
+
+      const paused = await api()
+        .patch(`/donations/recurring/${donation1.id}`)
+        .set('Authorization', `Bearer ${adminA.access_token}`)
+        .send({ status: 'PAUSED' })
+        .expect(200);
+      expect(paused.body.recurringStatus).toBe('PAUSED');
+
+      const afterSingle = await db.donation.findMany({
+        where: { subscriptionId: subscription.id },
+      });
+      expect(afterSingle).toHaveLength(2);
+      expect(
+        afterSingle.every((donation) => donation.recurringStatus === 'PAUSED'),
+      ).toBe(true);
+
+      const [res1, res2] = await Promise.all([
+        api()
+          .patch(`/donations/recurring/${donation1.id}`)
+          .set('Authorization', `Bearer ${adminA.access_token}`)
+          .send({ status: 'PAUSED' }),
+        api()
+          .patch(`/donations/recurring/${donation1.id}`)
+          .set('Authorization', `Bearer ${adminA.access_token}`)
+          .send({ status: 'CANCELLED' }),
+      ]);
+      expect([res1.status, res2.status]).toEqual([200, 200]);
+      await expectConsistentStatus(subscription.id);
+    });
+
+    it('/portal/subscriptions/:id mantiene suscripción y donaciones consistentes bajo PATCH concurrentes', async () => {
+      const { subscription } =
+        await createSubscriptionWithTwoDonations('portal');
+
+      const [res1, res2] = await Promise.all([
+        api()
+          .patch(`/portal/subscriptions/${subscription.id}`)
+          .set('Authorization', `Bearer ${memberUser1.access_token}`)
+          .send({ status: 'PAUSED' }),
+        api()
+          .patch(`/portal/subscriptions/${subscription.id}`)
+          .set('Authorization', `Bearer ${memberUser1.access_token}`)
+          .send({ status: 'CANCELLED' }),
+      ]);
+      expect([res1.status, res2.status]).toEqual([200, 200]);
+      await expectConsistentStatus(subscription.id);
+    });
+  });
 });

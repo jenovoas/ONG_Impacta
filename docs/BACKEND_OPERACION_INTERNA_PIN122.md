@@ -143,8 +143,9 @@ Cada elemento tiene el contrato:
   ve/modifica lo propio; un recibo o recurrencia ajena responde `404`.
 - El PDF admite donaciones sin `Member` mostrando `Donante anónimo`.
 - `PATCH /donations/recurring/:id` acepta `{ status: ACTIVE | PAUSED | CANCELLED }`
-  y, si la donación tiene `subscriptionId`, sincroniza el estado de la
-  `RecurringSubscription` asociada.
+  y, si la donación tiene `subscriptionId`, actualiza en una sola transacción
+  la `RecurringSubscription` asociada y **todas** las donaciones de esa
+  suscripción (`updateMany` por `subscriptionId` + `organizationId`).
 - `GET /subscriptions` devuelve cada suscripción con `member`
   (`id, firstName, lastName, email, name`), `campaign` (`id, name, status` o
   `null`), `amount` numérico, `donationsCount`, `succeededCount`,
@@ -185,8 +186,11 @@ Errores claros:
 - Campaña de otra organización: `404` `Campaña no encontrada en esta organización`.
 - Suscripción ajena: `404` `Suscripción no encontrada`.
 - Frecuencia/estado/monto inválido o campo extra: `400`.
-- Al cambiar `status` de una suscripción se sincroniza `recurringStatus` en sus
-  donaciones asociadas dentro de la organización.
+- Al cambiar `status` de una suscripción se actualizan la suscripción y todas
+  sus donaciones asociadas en una única transacción (primero la fila de la
+  suscripción, luego `updateMany` de donaciones), igual que
+  `PATCH /donations/recurring/:id`, para que PATCH concurrentes dejen ambos
+  lados en el mismo estado.
 
 ## 8. Pruebas P1 (también cubren PIN-88)
 
@@ -198,6 +202,10 @@ Errores claros:
   - reentrancia/idempotencia de callbacks: dos callbacks concurrentes con el
     mismo `eventId` producen un `201` y un `409`, el monto se incrementa una
     sola vez y un evento nuevo sobre una donación final no duplica el monto;
+  - sincronización de todas las donaciones de una suscripción (al menos 2
+    donaciones) al cambiar una recurrencia y consistencia bajo PATCH
+    concurrentes `PAUSED`/`CANCELLED` en `/donations/recurring/:id` y
+    `/portal/subscriptions/:id`;
   - publicaciones, donantes, usuarios/password/reset, campañas, suscripciones
     admin y autoservicio `/portal`.
 - Unitarias nuevas/ampliadas en `publications`, `subscriptions`, `users`,

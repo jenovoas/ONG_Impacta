@@ -31,6 +31,7 @@ describe('SubscriptionsService', () => {
         update: jest.fn(),
       },
       donation: { updateMany: jest.fn() },
+      $transaction: jest.fn(),
     };
     service = new SubscriptionsService(prisma);
   });
@@ -114,24 +115,40 @@ describe('SubscriptionsService', () => {
       }),
     ).rejects.toBeInstanceOf(NotFoundException);
 
-    prisma.recurringSubscription.update.mockResolvedValue({
-      id: 'sub-ajena',
-      organizationId: orgId,
-      memberId: 'otro-miembro',
-      amount: 10000,
-      status: 'CANCELLED',
-      campaign: null,
-      donations: [],
-    });
+    const tx = {
+      recurringSubscription: {
+        update: jest.fn().mockResolvedValue({
+          id: 'sub-ajena',
+          organizationId: orgId,
+          memberId: 'otro-miembro',
+          amount: 10000,
+          status: 'CANCELLED',
+          campaign: null,
+          donations: [],
+        }),
+      },
+      donation: { updateMany: jest.fn().mockResolvedValue({ count: 2 }) },
+    };
+    prisma.$transaction.mockImplementation((callback) => callback(tx));
 
     const updated = await service.updateForUser(orgId, adminUser, 'sub-ajena', {
       status: 'CANCELLED',
     });
-    expect(updated.status).toBe('CANCELLED');
-    expect(prisma.donation.updateMany).toHaveBeenCalledWith({
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(tx.recurringSubscription.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'sub-ajena' },
+        data: expect.objectContaining({ status: 'CANCELLED' }),
+      }),
+    );
+    expect(tx.donation.updateMany).toHaveBeenCalledWith({
       where: { subscriptionId: 'sub-ajena', organizationId: orgId },
       data: { recurringStatus: 'CANCELLED' },
     });
+    expect(
+      tx.recurringSubscription.update.mock.invocationCallOrder[0],
+    ).toBeLessThan(tx.donation.updateMany.mock.invocationCallOrder[0]);
+    expect(updated.status).toBe('CANCELLED');
   });
 
   it('findAllForAdmin agrega donaciones exitosas y no cruza organizaciones', async () => {
