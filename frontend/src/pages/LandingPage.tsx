@@ -24,6 +24,30 @@ type PublicStats = {
   membersCount: number;
 };
 
+const HELP_CHOICES = [
+  {
+    id: 'campaign',
+    title: 'Apoyar una campaña',
+    icon: Heart,
+    panelTitle: 'Acompaña una causa cercana.',
+    panelContent: <>Empieza por <a href="#impact" className="font-semibold text-[#80d8ff] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#80d8ff]">revisar la actividad pública</a> de Impacta+ y elige dónde quieres involucrarte.</>,
+  },
+  {
+    id: 'share',
+    title: 'Invitar a más personas',
+    icon: Users,
+    panelTitle: 'Haz que una causa llegue más lejos.',
+    panelContent: 'Cuando encuentres una iniciativa que te importe, comparte su información con las personas cercanas.',
+  },
+  {
+    id: 'learn',
+    title: 'Conocer el trabajo',
+    icon: Compass,
+    panelTitle: 'Conoce quién cuida el territorio.',
+    panelContent: 'Explora la actividad pública disponible y conoce las herramientas que usan las organizaciones.',
+  },
+] as const;
+
 export const LandingPage: React.FC = () => {
   const landingRef = React.useRef<HTMLDivElement>(null);
   const [showDemoModal, setShowDemoModal] = React.useState(false);
@@ -49,8 +73,8 @@ export const LandingPage: React.FC = () => {
         ease: 'none',
         scrollTrigger: { trigger: landingRef.current, start: 'top top', end: 'bottom bottom', scrub: 1.2 },
       });
-      gsap.fromTo('.modules-editorial', { clipPath: 'inset(0 0 0 12%)' }, {
-        clipPath: 'inset(0 0 0 0%)', ease: 'none',
+      gsap.fromTo('.modules-editorial > div', { x: 14, autoAlpha: 0.84 }, {
+        x: 0, autoAlpha: 1, ease: 'none',
         scrollTrigger: { trigger: '#modules', start: 'top 82%', end: 'top 35%', scrub: 0.7 },
       });
       gsap.fromTo('.lower-reveal', { x: -22, autoAlpha: 0.65 }, {
@@ -79,11 +103,7 @@ export const LandingPage: React.FC = () => {
   }, []);
 
   const hasPublishedActivity = stats !== null && Object.values(stats).some((value) => value > 0);
-  const helpChoices = ([
-    { id: 'campaign', title: 'Apoyar una campaña', text: 'Conoce iniciativas y elige la que quieras acompañar.', icon: Heart },
-    { id: 'share', title: 'Invitar a más personas', text: 'Comparte una causa con tu comunidad y amistades.', icon: Users },
-    { id: 'learn', title: 'Conocer el trabajo', text: 'Explora la actividad pública de las organizaciones.', icon: Compass },
-  ] as const);
+  const selectedHelpChoice = HELP_CHOICES.find((choice) => choice.id === helpChoice) ?? HELP_CHOICES[0];
 
   const handleDemoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -200,15 +220,15 @@ export const LandingPage: React.FC = () => {
             </div>
             <div className="grid overflow-hidden rounded-3xl border border-[#9bdfff]/20 bg-[#06131d]/65 shadow-[0_24px_80px_rgba(0,7,14,.24)] backdrop-blur-xl md:grid-cols-[minmax(14rem,.78fr)_minmax(0,1.22fr)]" role="group" aria-label="Formas de participar">
               <div role="tablist" aria-label="Formas de participar" className="border-b border-white/10 md:border-b-0 md:border-r">
-              {helpChoices.map((choice) => {
+              {HELP_CHOICES.map((choice) => {
                 const Icon = choice.icon;
-                const active = helpChoice === choice.id;
+                const active = selectedHelpChoice.id === choice.id;
                 return <button key={choice.id} id={`help-tab-${choice.id}`} type="button" role="tab" aria-selected={active} aria-controls="help-detail" tabIndex={active ? 0 : -1} onKeyDown={(event) => {
                   if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
                   event.preventDefault();
-                  const current = helpChoices.findIndex((item) => item.id === choice.id);
-                  const next = event.key === 'Home' ? 0 : event.key === 'End' ? helpChoices.length - 1 : (current + (event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : helpChoices.length - 1)) % helpChoices.length;
-                  const nextChoice = helpChoices[next];
+                  const current = HELP_CHOICES.findIndex((item) => item.id === choice.id);
+                  const next = event.key === 'Home' ? 0 : event.key === 'End' ? HELP_CHOICES.length - 1 : (current + (event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : HELP_CHOICES.length - 1)) % HELP_CHOICES.length;
+                  const nextChoice = HELP_CHOICES[next];
                   setHelpChoice(nextChoice.id);
                   document.getElementById(`help-tab-${nextChoice.id}`)?.focus();
                 }} onClick={() => setHelpChoice(choice.id)} className={`flex min-h-16 w-full items-center gap-4 border-b border-white/10 px-5 py-4 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#80d8ff] ${active ? 'bg-[#0a2938]/90 text-white' : 'text-[#c7d4dc] hover:bg-white/5 hover:text-white'}`}>
@@ -218,11 +238,11 @@ export const LandingPage: React.FC = () => {
                 </button>;
               })}
               </div>
-              <div key={helpChoice} id="help-detail" role="tabpanel" aria-labelledby={`help-tab-${helpChoice}`} aria-live="polite" className="help-panel relative flex min-h-56 flex-col justify-center overflow-hidden p-7 sm:p-10">
+              <div key={selectedHelpChoice.id} id="help-detail" role="tabpanel" aria-labelledby={`help-tab-${selectedHelpChoice.id}`} aria-live="polite" className="help-panel relative flex min-h-56 flex-col justify-center overflow-hidden p-7 sm:p-10">
                 <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-56 w-56 rounded-full border border-[#80d8ff]/15 bg-[radial-gradient(circle,rgba(0,168,255,.2),transparent_68%)]" />
                 <span className="relative mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#9fe8dd]"><span className="h-px w-8 bg-current" />Una forma de empezar</span>
-                <h3 className="relative mb-3 max-w-lg font-headline text-2xl font-bold text-white sm:text-3xl">{helpChoice === 'campaign' ? 'Acompaña una causa cercana.' : helpChoice === 'share' ? 'Haz que una causa llegue más lejos.' : 'Conoce quién cuida el territorio.'}</h3>
-                <p className="relative max-w-lg text-base leading-relaxed text-[#d3dbe3]">{helpChoice === 'campaign' ? <>Empieza por <a href="#impact" className="font-semibold text-[#80d8ff] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#80d8ff]">revisar la actividad pública</a> de Impacta+ y elige dónde quieres involucrarte.</> : helpChoice === 'share' ? 'Cuando encuentres una iniciativa que te importe, comparte su información con las personas cercanas.' : 'Explora la actividad pública disponible y conoce las herramientas que usan las organizaciones.'}</p>
+                <h3 className="relative mb-3 max-w-lg font-headline text-2xl font-bold text-white sm:text-3xl">{selectedHelpChoice.panelTitle}</h3>
+                <p className="relative max-w-lg text-base leading-relaxed text-[#d3dbe3]">{selectedHelpChoice.panelContent}</p>
               </div>
             </div>
           </div>
@@ -384,26 +404,26 @@ export const LandingPage: React.FC = () => {
             <div className="impact-copy-glow text-readability-glow">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#00d4aa]/10 text-[#00d4aa] text-xs font-bold mb-4 border border-[#00d4aa]/20">
                 <ShieldCheck className="w-4 h-4" />
-                <span>Información cuidada por organización</span>
+                <span>Transparencia y cuidado</span>
               </div>
               <h3 className="text-3xl md:text-5xl font-extrabold text-white font-headline mb-6 leading-tight">
-                Datos de tu organización con acceso controlado
+                Conoce el trabajo y cuida la confianza
               </h3>
               <p className="mb-6 text-base leading-relaxed text-[#d3dbe3]">
-                Cada solicitud opera dentro de la organización asociada a la sesión del usuario y sus permisos.
+                Consulta la actividad pública que las organizaciones comparten y conoce cómo organizan el trabajo de conservación en terreno. Los registros de aportes se mantienen vinculados a cada organización.
               </p>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-[#00d4aa] shrink-0 mt-0.5" />
-                  <span className="text-sm text-[#e5e2e1]">Datos asociados a la organización del usuario</span>
+                  <span className="text-sm text-[#e5e2e1]">Actividad pública disponible cuando la organización la comparte</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-[#00d4aa] shrink-0 mt-0.5" />
-                  <span className="text-sm text-[#e5e2e1]">Acceso según la responsabilidad de cada persona</span>
+                  <span className="text-sm text-[#e5e2e1]">Registros de aportes asociados a cada organización</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-[#00d4aa] shrink-0 mt-0.5" />
-                  <span className="text-sm text-[#e5e2e1]">Consulta de donaciones registradas en la organización</span>
+                  <span className="text-sm text-[#e5e2e1]">Actividades y tareas de terreno organizadas por sus equipos</span>
                 </li>
               </ul>
             </div>
