@@ -18,15 +18,18 @@ describe('ObservabilityController', () => {
     expect(Number.isNaN(Date.parse(res.timestamp))).toBe(false);
   });
 
-  it('GET /metrics expone series Prometheus con etiqueta tenant="impacta"', () => {
+  it('GET /metrics expone series Prometheus mínimas sin etiqueta tenant', () => {
     metricsService.recordHttpRequest('GET', '/health', 200, 0.012);
     const body = controller.getMetrics();
     expect(body).toContain(
-      'http_requests_total{method="GET",handler="/health",status="200",tenant="impacta"} 1',
+      'http_requests_total{method="GET",handler="/health",status="200"} 1',
     );
     expect(body).toContain(
-      'http_request_duration_seconds_bucket{method="GET",handler="/health",tenant="impacta",le="0.025"} 1',
+      'http_request_duration_seconds_bucket{method="GET",handler="/health",le="0.025"} 1',
     );
-    expect(body).toContain('process_uptime_seconds{tenant="impacta"}');
+    expect(body).toContain('process_uptime_seconds ');
+    expect(body).toContain('nodejs_memory_rss_bytes ');
+    expect(body).not.toContain('tenant=');
+    expect(body).not.toContain('impacta');
   });
 });

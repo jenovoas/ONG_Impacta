@@ -21,9 +21,7 @@ export class MetricsInterceptor implements NestInterceptor {
     const startNs = process.hrtime.bigint();
 
     const method: string = request?.method || 'GET';
-    const routePath: string =
-      request?.route?.path ||
-      (typeof request?.path === 'string' ? request.path : '/');
+    const routePath: string = request?.route?.path || 'unmatched';
 
     return next.handle().pipe(
       tap({

@@ -2,6 +2,7 @@ import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { Logger as PinoLogger } from 'nestjs-pino';
 import { AppModule } from './app.module';
+import { configureTrustProxy } from './common/security/trust-proxy';
 
 const logger = new Logger('Bootstrap');
 
@@ -43,6 +44,8 @@ async function bootstrap(): Promise<void> {
     rawBody: true,
   });
   app.useLogger(app.get(PinoLogger));
+  // IP real del cliente solo si el peer pertenece a TRUST_PROXY (sin default).
+  configureTrustProxy(app);
 
   const httpAdapter = app.getHttpAdapter();
   const instance = httpAdapter.getInstance();
