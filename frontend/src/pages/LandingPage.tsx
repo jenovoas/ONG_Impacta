@@ -83,17 +83,18 @@ export const LandingPage: React.FC = () => {
       <EarthBackground />
       <div className="relative z-10 flex min-h-screen flex-col">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-50 border-b border-[#2a2a2a] bg-[#0e0e0e]">
+        <header className="sticky top-0 z-50 border-b border-white/15 bg-[#07131b]/85 backdrop-blur-md">
           <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6 md:h-20 md:gap-6 md:py-0">
             {/* Brand Logo */}
             <Link to="/" className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:gap-3">
+              {/* TODO: reemplazar por el logo definitivo aprobado. */}
               <img src="/logo.png" alt="" className="hidden h-10 w-10 shrink-0 object-contain sm:block" />
               <div className="flex flex-col">
                 <span className="text-xl font-black tracking-tight text-white sm:text-2xl">
                   Impacta<span className="text-[#00d4aa]">+</span>
                 </span>
                 <span className="hidden text-[10px] font-semibold uppercase tracking-widest text-[#bec7d3] sm:block">
-                  Digital Steward
+                  Conservación y comunidad
                 </span>
               </div>
             </Link>
@@ -101,7 +102,7 @@ export const LandingPage: React.FC = () => {
             {/* Navigation Links */}
             <nav aria-label="Navegación principal" className="hidden items-center gap-5 text-sm font-medium text-[#d1d8e0] lg:flex">
               <a href="#hero" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Inicio</a>
-              <a href="#modules" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Plataforma</a>
+              <a href="#impact" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Qué hacemos</a>
               <a href="#how-it-works" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Cómo funciona</a>
               <a href="#why-us" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Por qué Impacta+</a>
               <a href="#impact" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Impacto</a>
@@ -113,47 +114,41 @@ export const LandingPage: React.FC = () => {
                 to="/login"
                 className="flex min-h-11 items-center whitespace-nowrap rounded-lg px-2 text-xs font-semibold text-[#e5e2e1] hover:bg-[#1c1b1b] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:px-3 sm:text-sm"
               >
-                Iniciar sesión
+                Ingresar
               </Link>
-              <button
-                onClick={() => setShowDemoModal(true)}
-                className="flex min-h-11 items-center whitespace-nowrap rounded-lg bg-[#80d8ff] px-2.5 text-xs font-bold text-[#001d32] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:px-3 sm:text-sm"
-              >
-                Solicitar demo
-              </button>
+              <Link to="/login" className="flex min-h-11 items-center whitespace-nowrap rounded-lg bg-[#80d8ff] px-2.5 text-xs font-bold text-[#001d32] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:px-3 sm:text-sm">
+                Crear mi página P2P
+              </Link>
             </div>
           </div>
         </header>
 
         <main id="main-content">
-        <section id="hero" className="border-b border-[#2a2a2a]/80 bg-[#101416]/75 py-16 sm:py-20 md:py-28">
+        <section id="hero" className="border-b border-white/15 bg-[#07131b]/55 backdrop-blur-[2px] py-16 sm:py-20 md:py-28">
           <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
             {/* Pill Badge */}
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#49606a] bg-[#182126] px-4 py-2 text-xs font-semibold text-[#b9f4e4]">
               <span className="h-2 w-2 rounded-full bg-[#00d4aa]" />
-              <span>SaaS Multi-tenant para Conservación & ONGs Ecológicas</span>
+              <span>Organizaciones y comunidades cuidando su territorio</span>
             </div>
 
             <h1 className="mx-auto mb-7 max-w-4xl font-headline text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl">
-              Herramientas claras para coordinar el trabajo de tu organización.
+              Cada aporte suma vida real al territorio
             </h1>
 
             <p className="mx-auto mb-9 max-w-2xl text-base leading-relaxed text-[#d3dbe3] sm:text-lg">
-              Impacta+ reúne herramientas para ordenar personas, campañas, biodiversidad y trabajo en terreno desde un mismo espacio.
+              Conecta con iniciativas de conservación, conoce el trabajo de las organizaciones y encuentra una forma concreta de participar.
             </p>
 
             <div className="mb-2 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <button
-                onClick={() => setShowDemoModal(true)}
-                className="flex min-h-12 w-full items-center justify-center rounded-lg bg-[#80d8ff] px-7 text-base font-bold text-[#001d32] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:w-auto"
-              >
-                Solicitar demo
-              </button>
+              <a href="#impact" className="flex min-h-12 w-full items-center justify-center rounded-lg bg-[#80d8ff] px-7 text-base font-bold text-[#001d32] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:w-auto">
+                Ver campañas activas
+              </a>
               <a
                 href="#modules"
                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-[#70818a] px-7 text-base font-semibold text-white hover:bg-[#1c272c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:w-auto"
               >
-                <span>Explorar Módulos</span>
+                <span>Conocer el impacto</span>
                 <ChevronDown className="w-5 h-5" />
               </a>
             </div>
@@ -357,7 +352,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-<section id="impact" className="border-b border-[#2a2a2a] bg-[#0e0e0e] py-20">
+<section id="impact" className="border-b border-white/15 bg-[#07131b]/85 backdrop-blur-md py-20">
           <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#00d4aa]/10 text-[#00d4aa] text-xs font-bold mb-4 border border-[#00d4aa]/20">
@@ -444,10 +439,12 @@ export const LandingPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <img src="/logo.png" alt="Impacta+" className="w-6 h-6 object-contain" />
               <span className="font-bold text-white font-headline">Impacta+</span>
-              <span>— Plataforma SaaS para ONGs y Conservación</span>
+              <span>— Organizaciones y comunidades por la conservación</span>
             </div>
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-right">
               <span>© {new Date().getFullYear()} Impacta+. Todos los derechos reservados.</span>
+              {/* Pendiente de definir: correo oficial y enlaces a privacidad y términos legales. */}
+              <span className="text-[#bec7d3]">Contacto y enlaces legales: próximamente</span>
               <span className="hidden sm:inline text-[#2a2a2a]">|</span>
               <span className="inline-flex items-center gap-1.5 text-[#95ccff]/90 font-medium">
                 Operado por{' '}
