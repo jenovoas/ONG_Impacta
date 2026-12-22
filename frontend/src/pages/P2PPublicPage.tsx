@@ -4,6 +4,8 @@ import { Heart, LoaderCircle, Target } from 'lucide-react';
 import client from '../api/client';
 import { formatCLP, formatDate } from '../lib/admin';
 
+// Contrato público de GET /api/p2p/:slug: solo campos públicos,
+// sin IDs internos, email ni datos de socios o donantes.
 interface PublicPage {
   title: string;
   currentAmount: number | string;
@@ -11,9 +13,8 @@ interface PublicPage {
   percentRaised: number;
   daysLeft: number | null;
   organization: { name: string; logo: string | null };
-  member: { firstName: string; lastName: string };
   campaign: { name: string; description: string | null; endDate: string | null };
-  donations: Array<{ amount: number | string; createdAt: string; member: { firstName: string; lastName: string } | null }>;
+  donations: Array<{ amount: number | string; createdAt: string }>;
 }
 
 export default function P2PPublicPage() {
@@ -49,6 +50,7 @@ export default function P2PPublicPage() {
   const raised = Number(data.currentAmount || 0);
   const goal = data.personalGoal == null ? null : Number(data.personalGoal);
   const percent = Math.max(0, Math.min(100, Number(data.percentRaised) || 0));
+  const donations = data.donations ?? [];
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-surface-container-lowest px-4 py-8 text-on-surface sm:px-6 sm:py-12">
@@ -66,7 +68,7 @@ export default function P2PPublicPage() {
           <p className="text-sm font-semibold text-secondary">{data.organization.name}</p>
           <h1 className="mt-2 text-balance font-headline text-3xl font-semibold text-white sm:text-4xl">{data.title}</h1>
           <p className="mt-3 leading-relaxed text-on-surface-variant">
-            {data.member.firstName} {data.member.lastName} te invita a apoyar{' '}
+            {data.organization.name} te invita a apoyar{' '}
             <strong className="text-white">{data.campaign.name}</strong>.
           </p>
           {data.campaign.description && (
@@ -119,19 +121,19 @@ export default function P2PPublicPage() {
               Aportes recientes
             </h2>
           </div>
-          {data.donations.length === 0 ? (
+          {donations.length === 0 ? (
             <p className="mt-4 rounded-xl border border-white/8 bg-surface-container-high p-4 text-sm text-on-surface-variant">
               Aún no hay aportes registrados. Puedes ser la primera persona en apoyar.
             </p>
           ) : (
-            <ul className="mt-4 divide-y divide-white/8">
-              {data.donations.map((donation, index) => (
+            <ul className="mt-4 divide-y divide-white/8" aria-label="Listado de aportes recientes">
+              {donations.map((donation, index) => (
                 <li key={`${donation.createdAt}-${index}`} className="flex items-center justify-between gap-4 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm text-on-surface-variant">
-                      {donation.member ? `${donation.member.firstName} ${donation.member.lastName}` : 'Aporte anónimo'}
+                    <p className="truncate text-sm text-on-surface-variant">Aporte a la campaña</p>
+                    <p className="mt-0.5 text-xs text-on-surface-variant/80">
+                      <time dateTime={donation.createdAt}>{formatDate(donation.createdAt)}</time>
                     </p>
-                    <p className="mt-0.5 text-xs text-on-surface-variant/80">{formatDate(donation.createdAt)}</p>
                   </div>
                   <span className="shrink-0 font-semibold tabular-nums text-white">{formatCLP(donation.amount)}</span>
                 </li>
