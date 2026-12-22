@@ -199,7 +199,7 @@ export const Sidebar: React.FC = () => {
           </div>
           <div className="flex-1 overflow-hidden">
             <p className="text-sm font-bold text-white truncate">{user?.email}</p>
-            <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">{user?.role}</p>
+            <p className="text-xs text-[#bec7d3] font-medium uppercase tracking-wider">{user?.role}</p>
           </div>
         </div>
 
@@ -210,7 +210,7 @@ export const Sidebar: React.FC = () => {
           <LogOut className="w-5 h-5" />
           Cerrar Sesión
         </button>
-        <p className="mt-3 text-center text-[11px] text-gray-500 font-medium">
+        <p className="mt-3 text-center text-[11px] text-[#bec7d3] font-medium">
           Operado por <span className="text-gray-300">Pingüino Seguro</span>
         </p>
       </div>
