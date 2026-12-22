@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
+import { CreateP2PPageDto } from './dto/p2p-page.dto';
 import { UpdateP2PPageDto } from './dto/update-p2p-page.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 
@@ -11,7 +12,10 @@ export class CampaignsService {
   async create(orgId: string, dto: CreateCampaignDto) {
     return this.prisma.campaign.create({
       data: {
-        ...dto,
+        name: dto.name,
+        description: dto.description,
+        goalAmount: dto.goalAmount,
+        endDate: dto.endDate,
         organizationId: orgId,
       },
     });
@@ -61,8 +65,30 @@ export class CampaignsService {
   async createP2PPage(
     orgId: string,
     campaignId: string,
-    dto: { title: string; memberId: string; personalGoal?: number },
+    dto: CreateP2PPageDto,
   ) {
+    const campaign = await this.prisma.campaign.findFirst({
+      where: { id: campaignId, organizationId: orgId },
+      select: { id: true },
+    });
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found in this organization');
+    }
+
+    const member = await this.prisma.member.findFirst({
+      where: {
+        id: dto.memberId,
+        organizationId: orgId,
+        status: 'ACTIVE',
+      },
+      select: { id: true },
+    });
+    if (!member) {
+      throw new NotFoundException(
+        'Active member not found in this organization',
+      );
+    }
+
     // Generate a simple unique slug
     const baseSlug = dto.title
       .toLowerCase()
@@ -100,10 +126,14 @@ export class CampaignsService {
   async getPublicP2PPage(slug: string) {
     const page = await this.prisma.campaignP2PPage.findFirst({
       where: { slug, status: 'ACTIVE' },
-      include: {
-        organization: { select: { name: true, logo: true, slug: true } },
-        member: { select: { firstName: true, lastName: true } },
-        campaign: { select: { name: true, description: true, endDate: true } },
+      select: {
+        title: true,
+        currentAmount: true,
+        personalGoal: true,
+        organization: { select: { name: true, logo: true } },
+        campaign: {
+          select: { name: true, description: true, endDate: true },
+        },
         donations: {
           where: { status: 'SUCCEEDED' },
           orderBy: { createdAt: 'desc' },
@@ -111,7 +141,6 @@ export class CampaignsService {
           select: {
             amount: true,
             createdAt: true,
-            member: { select: { firstName: true, lastName: true } },
           },
         },
       },
@@ -129,10 +158,26 @@ export class CampaignsService {
       daysLeft = Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
     }
 
+    // Respuesta pública mínima: sin ids internos, sin email y sin datos de socios.
     return {
-      ...page,
+      title: page.title,
+      currentAmount: page.currentAmount,
+      personalGoal: page.personalGoal,
       percentRaised,
       daysLeft,
+      organization: {
+        name: page.organization.name,
+        logo: page.organization.logo,
+      },
+      campaign: {
+        name: page.campaign.name,
+        description: page.campaign.description,
+        endDate: page.campaign.endDate,
+      },
+      donations: page.donations.map((donation) => ({
+        amount: donation.amount,
+        createdAt: donation.createdAt,
+      })),
     };
   }
 
@@ -164,7 +209,7 @@ export class CampaignsService {
 
     // Cancellation must not affect currentAmount or donations
     return this.prisma.campaignP2PPage.update({
-      where: { id: pageId },
+      where: { id: pageId, campaignId, organizationId: orgId },
       data: {
         ...(dto.title !== undefined ? { title: dto.title } : {}),
         ...(dto.memberId !== undefined ? { memberId: dto.memberId } : {}),
@@ -197,8 +242,13 @@ export class CampaignsService {
       throw new NotFoundException('Campaign not found');
     }
     return this.prisma.campaign.update({
-      where: { id },
-      data: dto,
+      where: { id, organizationId: orgId },
+      data: {
+        name: dto.name,
+        description: dto.description,
+        status: dto.status,
+        goalAmount: dto.goalAmount,
+      },
     });
   }
 }

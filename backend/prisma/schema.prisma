@@ -20,16 +20,18 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  users           User[]
-  members         Member[]
-  donations       Donation[]
-  campaigns       Campaign[]
-  p2pPages        CampaignP2PPage[]
-  subscriptions   RecurringSubscription[]
-  species         Species[]
-  missions        Mission[]
-  roleAssignments RoleAssignment[]
-  knowledgeDocs   KnowledgeDocument[]
+  users                 User[]
+  members               Member[]
+  donations             Donation[]
+  campaigns             Campaign[]
+  p2pPages              CampaignP2PPage[]
+  subscriptions         RecurringSubscription[]
+  species               Species[]
+  missions              Mission[]
+  roleAssignments       RoleAssignment[]
+  knowledgeDocs         KnowledgeDocument[]
+  demoRequests          DemoRequest[]
+  donationWebhookEvents DonationWebhookEvent[]
 }
 
 model User {
@@ -207,15 +209,36 @@ model MissionTask {
 }
 
 model DemoRequest {
-  id        String   @id @default(uuid())
-  name      String
-  email     String
-  org       String // Nombre de la ONG/organización del lead
-  phone     String?
-  message   String?
-  status    String   @default("NEW") // NEW, CONTACTED, QUALIFIED, ARCHIVED
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String   @id @default(uuid())
+  organizationId String?
+  name           String
+  email          String
+  org            String // Nombre de la ONG/organización del lead
+  phone          String?
+  message        String?
+  status         String   @default("NEW") // NEW, CONTACTED, QUALIFIED, ARCHIVED
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization? @relation(fields: [organizationId], references: [id])
+
+  @@index([email, createdAt])
+  @@index([organizationId, createdAt])
+}
+
+model DonationWebhookEvent {
+  id             String   @id @default(uuid())
+  organizationId String
+  eventId        String
+  donationId     String?
+  gatewayRef     String?
+  status         String
+  receivedAt     DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, eventId])
+  @@index([organizationId, receivedAt])
 }
 
 model PersonProfile {

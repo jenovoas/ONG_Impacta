@@ -38,7 +38,10 @@ function validateRequiredEnv(): void {
 async function bootstrap(): Promise<void> {
   validateRequiredEnv();
 
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+    rawBody: true,
+  });
   app.useLogger(app.get(PinoLogger));
 
   const httpAdapter = app.getHttpAdapter();

@@ -2,6 +2,8 @@ import { PrismaClient } from '@prisma/client';
 
 export async function resetDb(prisma: PrismaClient) {
   const tables = [
+    'DonationWebhookEvent',
+    'DemoRequest',
     'Mission',
     'Species',
     'Donation',

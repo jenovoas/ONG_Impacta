@@ -1,10 +1,24 @@
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+  ServiceUnavailableException,
+  UnauthorizedException,
+  Logger,
+} from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
 import { CampaignsService } from '../campaigns/campaigns.service';
 import { AuthUser } from '../../auth/decorators/current-user.decorator';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { Prisma } from '@prisma/client';
+import {
+  DONATIONS_WEBHOOK_SECRET_ENV,
+  isValidWebhookEventId,
+  isValidWebhookTimestamp,
+  verifyDonationsWebhookSignature,
+} from './webhook-signature';
 
 const receiptDonationInclude = {
   campaign: true,
@@ -125,9 +139,18 @@ export class DonationsService {
   }
 
   async confirmDonation(
-    reference: { gatewayRef?: string; captureId?: string },
+    reference: {
+      gatewayRef?: string;
+      captureId?: string;
+      organizationId: string;
+    },
     status: 'SUCCEEDED' | 'FAILED',
+    options?: { eventId?: string },
   ) {
+    if (!reference.organizationId) {
+      throw new BadRequestException('organizationId is required');
+    }
+
     const refWhere = reference.captureId
       ? { captureId: reference.captureId }
       : reference.gatewayRef
@@ -138,70 +161,196 @@ export class DonationsService {
       throw new NotFoundException('Payment reference not provided');
     }
 
-    const result = await this.prisma.$transaction(
-      async (tx) => {
-        const existing = await tx.donation.findFirst({
-          where: refWhere,
-          include: { p2pPage: { select: { id: true, campaignId: true } } },
-        });
+    const eventId = options?.eventId;
 
-        if (!existing) {
-          throw new NotFoundException('Donation not found for this reference');
-        }
-
-        // Idempotencia: si ya fue exitosa, no duplicar
-        if (existing.status === 'SUCCEEDED') {
-          return existing;
-        }
-
-        const updated = await tx.donation.update({
-          where: { id: existing.id },
-          data: {
-            status,
-            ...(reference.captureId ? { captureId: reference.captureId } : {}),
-            ...(reference.gatewayRef
-              ? { gatewayRef: reference.gatewayRef }
-              : {}),
-          },
-        });
-
-        if (status === 'SUCCEEDED') {
-          const amountToAdd = updated.amount;
-
-          if (updated.p2pPageId && existing.p2pPage?.campaignId) {
-            await tx.campaignP2PPage.update({
-              where: { id: updated.p2pPageId },
-              data: {
-                currentAmount: { increment: amountToAdd },
+    try {
+      return await this.prisma.$transaction(
+        async (tx) => {
+          if (eventId) {
+            const replay = await tx.donationWebhookEvent.findUnique({
+              where: {
+                organizationId_eventId: {
+                  organizationId: reference.organizationId,
+                  eventId,
+                },
               },
+              select: { id: true },
             });
+            if (replay) {
+              throw new ConflictException('Replay de webhook detectado');
+            }
+          }
 
-            await tx.campaign.update({
-              where: { id: existing.p2pPage.campaignId },
+          const existing = await tx.donation.findFirst({
+            where: {
+              ...refWhere,
+              organizationId: reference.organizationId,
+            },
+            include: { p2pPage: { select: { id: true, campaignId: true } } },
+          });
+
+          if (!existing) {
+            throw new NotFoundException(
+              'Donation not found for this reference',
+            );
+          }
+
+          if (eventId) {
+            await tx.donationWebhookEvent.create({
               data: {
-                currentAmount: { increment: amountToAdd },
-              },
-            });
-          } else if (updated.campaignId) {
-            await tx.campaign.update({
-              where: { id: updated.campaignId },
-              data: {
-                currentAmount: { increment: amountToAdd },
+                organizationId: reference.organizationId,
+                eventId,
+                donationId: existing.id,
+                gatewayRef: reference.gatewayRef ?? existing.gatewayRef,
+                status,
               },
             });
           }
-        }
 
-        return updated;
-      },
-      { isolationLevel: 'Serializable' },
-    );
+          // Un estado final (SUCCEEDED/FAILED) nunca se reescribe.
+          if (existing.status !== 'PENDING') {
+            return existing;
+          }
 
-    return result;
+          const transition = await tx.donation.updateMany({
+            where: {
+              id: existing.id,
+              organizationId: reference.organizationId,
+              status: 'PENDING',
+            },
+            data: {
+              status,
+              ...(reference.captureId
+                ? { captureId: reference.captureId }
+                : {}),
+              ...(reference.gatewayRef
+                ? { gatewayRef: reference.gatewayRef }
+                : {}),
+            },
+          });
+
+          if (transition.count === 0) {
+            const current = await tx.donation.findFirst({
+              where: {
+                id: existing.id,
+                organizationId: reference.organizationId,
+              },
+            });
+            return current ?? existing;
+          }
+
+          if (status === 'SUCCEEDED') {
+            const amountToAdd = existing.amount;
+
+            if (existing.p2pPageId && existing.p2pPage?.campaignId) {
+              await tx.campaignP2PPage.update({
+                where: {
+                  id: existing.p2pPageId,
+                  organizationId: reference.organizationId,
+                },
+                data: {
+                  currentAmount: { increment: amountToAdd },
+                },
+              });
+
+              await tx.campaign.update({
+                where: {
+                  id: existing.p2pPage.campaignId,
+                  organizationId: reference.organizationId,
+                },
+                data: {
+                  currentAmount: { increment: amountToAdd },
+                },
+              });
+            } else if (existing.campaignId) {
+              await tx.campaign.update({
+                where: {
+                  id: existing.campaignId,
+                  organizationId: reference.organizationId,
+                },
+                data: {
+                  currentAmount: { increment: amountToAdd },
+                },
+              });
+            }
+          }
+
+          const updated = await tx.donation.findFirst({
+            where: {
+              id: existing.id,
+              organizationId: reference.organizationId,
+            },
+          });
+          return updated ?? existing;
+        },
+        { isolationLevel: 'Serializable' },
+      );
+    } catch (err) {
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === 'P2002'
+      ) {
+        throw new ConflictException('Replay de webhook detectado');
+      }
+      throw err;
+    }
   }
 
-  async handleCallback(gatewayRef: string, status: 'SUCCEEDED' | 'FAILED') {
-    return this.confirmDonation({ gatewayRef }, status);
+  async handleCallback(input: {
+    organizationId: string;
+    gatewayRef: string;
+    status: 'SUCCEEDED' | 'FAILED';
+    eventId?: string;
+    timestamp?: string;
+    signature?: string;
+    rawBody?: Buffer;
+  }) {
+    // Se lee en cada request para no cachear un secreto ausente/cambiado.
+    const secret = process.env[DONATIONS_WEBHOOK_SECRET_ENV]?.trim();
+    if (!secret) {
+      throw new ServiceUnavailableException({
+        message: 'Webhook de donaciones no configurado',
+        error: 'WEBHOOK_NOT_CONFIGURED',
+      });
+    }
+
+    if (!Buffer.isBuffer(input.rawBody)) {
+      throw new UnauthorizedException(
+        'Cuerpo crudo requerido para verificar firma',
+      );
+    }
+
+    const eventId = input.eventId?.trim();
+    if (!isValidWebhookEventId(eventId)) {
+      throw new UnauthorizedException('x-webhook-event-id inválido o ausente');
+    }
+
+    const timestamp = input.timestamp?.trim();
+    if (!isValidWebhookTimestamp(timestamp)) {
+      throw new UnauthorizedException(
+        'x-webhook-timestamp inválido o fuera de ventana',
+      );
+    }
+
+    const signatureValid = verifyDonationsWebhookSignature({
+      secret,
+      timestamp: timestamp!,
+      eventId,
+      rawBody: input.rawBody,
+      signature: input.signature,
+    });
+    if (!signatureValid) {
+      throw new UnauthorizedException('Firma de webhook inválida');
+    }
+
+    return this.confirmDonation(
+      {
+        gatewayRef: input.gatewayRef,
+        organizationId: input.organizationId,
+      },
+      input.status,
+      { eventId },
+    );
   }
 
   // --- Endpoints para Portal Donante ---
