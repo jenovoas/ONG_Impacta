@@ -72,12 +72,7 @@ export class CampaignsController {
     @Param('pageId') pageId: string,
     @Body() dto: UpdateP2PPageDto,
   ) {
-    return this.campaignsService.updateP2PPageStatus(
-      orgId,
-      campaignId,
-      pageId,
-      dto.status,
-    );
+    return this.campaignsService.updateP2PPage(orgId, campaignId, pageId, dto);
   }
 
   @Patch(':id')

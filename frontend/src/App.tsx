@@ -16,6 +16,8 @@ const Missions = lazy(() => import('./pages/Missions').then(({ Missions }) => ({
 const Members = lazy(() => import('./pages/Members').then(({ Members }) => ({ default: Members })));
 const OrganizationProfile = lazy(() => import('./pages/OrganizationProfile').then(({ OrganizationProfile }) => ({ default: OrganizationProfile })));
 const PortalDonante = lazy(() => import('./pages/PortalDonante').then(({ PortalDonante }) => ({ default: PortalDonante })));
+const CampanaP2P = lazy(() => import('./pages/CampanaP2P').then(({ CampanaP2P }) => ({ default: CampanaP2P })));
+const P2PPublicPage = lazy(() => import('./pages/P2PPublicPage'));
 const queryClient = new QueryClient();
 
 // Un solo dominio usuario-facing: impacta.pinguinoseguro.cl sirve landing
@@ -69,6 +71,8 @@ function App() {
               <Route path="overview" element={<Overview />} />
               <Route path="donations" element={<Donations />} />
               <Route path="campaigns" element={<Campaigns />} />
+              <Route path="campaigns/:campaignId/p2p" element={<CampanaP2P />} />
+              <Route path="campaigns/:campaignId/p2p/:pageId" element={<CampanaP2P />} />
               <Route path="species" element={<Species />} />
               <Route path="missions" element={<Missions />} />
               <Route path="members" element={<Members />} />
@@ -78,6 +82,7 @@ function App() {
               path="/portal"
               element={accessToken ? <PortalDonante /> : <Navigate to="/login" />}
             />
+            <Route path="/p2p/:slug" element={<P2PPublicPage />} />
 
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>

@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
+import { UpdateP2PPageDto } from './dto/update-p2p-page.dto';
 
 @Injectable()
 export class CampaignsService {
@@ -134,11 +135,11 @@ export class CampaignsService {
     };
   }
 
-  async updateP2PPageStatus(
+  async updateP2PPage(
     orgId: string,
     campaignId: string,
     pageId: string,
-    status: 'ACTIVE' | 'CANCELLED' | 'COMPLETED',
+    dto: UpdateP2PPageDto,
   ) {
     const page = await this.prisma.campaignP2PPage.findFirst({
       where: { id: pageId, campaignId, organizationId: orgId },
@@ -148,10 +149,29 @@ export class CampaignsService {
       throw new NotFoundException('P2P Page not found');
     }
 
+    if (dto.memberId) {
+      const member = await this.prisma.member.findFirst({
+        where: { id: dto.memberId, organizationId: orgId, status: 'ACTIVE' },
+        select: { id: true },
+      });
+      if (!member) {
+        throw new NotFoundException(
+          'Active member not found in this organization',
+        );
+      }
+    }
+
     // Cancellation must not affect currentAmount or donations
     return this.prisma.campaignP2PPage.update({
       where: { id: pageId },
-      data: { status },
+      data: {
+        ...(dto.title !== undefined ? { title: dto.title } : {}),
+        ...(dto.memberId !== undefined ? { memberId: dto.memberId } : {}),
+        ...(dto.personalGoal !== undefined
+          ? { personalGoal: dto.personalGoal }
+          : {}),
+        ...(dto.status !== undefined ? { status: dto.status } : {}),
+      },
     });
   }
 
