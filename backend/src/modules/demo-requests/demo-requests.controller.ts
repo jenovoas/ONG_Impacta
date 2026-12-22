@@ -4,6 +4,7 @@ import { CreateDemoRequestDto } from './dto/create-demo-request.dto';
 import { Public } from '../../auth/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { CurrentTenant } from '../../common/decorators/current-tenant.decorator';
 
 @Controller('demo-requests')
 export class DemoRequestsController {
@@ -20,7 +21,7 @@ export class DemoRequestsController {
   @UseGuards(RolesGuard)
   @Roles('SUPERADMIN', 'ADMIN', 'OPERATOR')
   @Get()
-  findAll() {
-    return this.demoRequestsService.findAll();
+  findAll(@CurrentTenant() orgId: string) {
+    return this.demoRequestsService.findAll(orgId);
   }
 }

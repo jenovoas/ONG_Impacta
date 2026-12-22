@@ -5,18 +5,53 @@ import * as bcrypt from 'bcrypt';
 import { AppModule } from '../src/app.module';
 import { DatabaseService } from '../src/database/database.service';
 import { resetDb } from './helpers/reset-db';
+import { signDonationsWebhook } from '../src/modules/donations/webhook-signature';
 
 describe('Donations Flow (e2e)', () => {
   let app: INestApplication;
   let db: DatabaseService;
   let token: string;
+  let orgId: string;
   let memberId: string;
+  const previousSecret = process.env.DONATIONS_WEBHOOK_SECRET;
+  const webhookSecret = 'e2e-donations-webhook-secret';
+
+  const signedCallback = (
+    payload: {
+      gatewayRef: string;
+      status: 'SUCCEEDED' | 'FAILED';
+      organizationId: string;
+    },
+    eventId = `evt-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  ) => {
+    const rawBody = JSON.stringify(payload);
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    const signature = signDonationsWebhook(
+      webhookSecret,
+      timestamp,
+      eventId,
+      Buffer.from(rawBody, 'utf8'),
+    );
+    return {
+      rawBody,
+      eventId,
+      send: () =>
+        request(app.getHttpServer())
+          .post('/donations/callback')
+          .set('Content-Type', 'application/json')
+          .set('x-webhook-signature', `sha256=${signature}`)
+          .set('x-webhook-timestamp', timestamp)
+          .set('x-webhook-event-id', eventId)
+          .send(rawBody),
+    };
+  };
 
   beforeAll(async () => {
+    process.env.DONATIONS_WEBHOOK_SECRET = webhookSecret;
     const mod = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    app = mod.createNestApplication();
+    app = mod.createNestApplication({ rawBody: true });
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -29,7 +64,7 @@ describe('Donations Flow (e2e)', () => {
     await resetDb(db);
 
     const passwordHash = await bcrypt.hash('pw123456', 10);
-    await db.organization.create({
+    const org = await db.organization.create({
       data: {
         name: 'Demo Org',
         slug: 'demo',
@@ -39,6 +74,7 @@ describe('Donations Flow (e2e)', () => {
         },
       },
     });
+    orgId = org.id;
 
     token = (
       await request(app.getHttpServer())
@@ -58,7 +94,14 @@ describe('Donations Flow (e2e)', () => {
       });
     memberId = mem.body.id;
   });
-  afterAll(async () => await app.close());
+  afterAll(async () => {
+    await app.close();
+    if (previousSecret === undefined) {
+      delete process.env.DONATIONS_WEBHOOK_SECRET;
+    } else {
+      process.env.DONATIONS_WEBHOOK_SECRET = previousSecret;
+    }
+  });
 
   it('Flow: create pending donation → callback success → check summary', async () => {
     // 1. Create donation
@@ -79,10 +122,13 @@ describe('Donations Flow (e2e)', () => {
       .expect(200);
     expect(resSummary1.body.donationsCount).toBe(0);
 
-    // 3. Callback
-    await request(app.getHttpServer())
-      .post('/donations/callback')
-      .send({ gatewayRef, status: 'SUCCEEDED' })
+    // 3. Signed callback
+    await signedCallback({
+      gatewayRef,
+      status: 'SUCCEEDED',
+      organizationId: orgId,
+    })
+      .send()
       .expect(201);
 
     // 4. Summary should be updated

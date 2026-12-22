@@ -8,4 +8,9 @@ export class DonationCallbackDto {
 
   @IsIn(['SUCCEEDED', 'FAILED'])
   status: 'SUCCEEDED' | 'FAILED';
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  organizationId: string;
 }
