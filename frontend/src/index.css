@@ -383,3 +383,70 @@ html[data-nav-direction="back"]::view-transition-new(root) {
     animation: none !important;
   }
 }
+
+/* Motion guides the first read without trapping attention. */
+.hero-enter {
+  animation: hero-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero-enter-2 { animation-delay: 100ms; }
+.hero-enter-3 { animation-delay: 190ms; }
+.hero-enter-4 { animation-delay: 280ms; }
+
+@keyframes hero-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.glass-card {
+  box-shadow: 0 18px 55px rgba(0, 18, 28, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Soft radial veils keep copy readable over the moving globe without hiding it. */
+.text-readability-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+.text-readability-glow::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  inset: -1.5rem -2.5rem;
+  background: radial-gradient(ellipse at center, rgba(3, 12, 20, 0.94) 0%, rgba(3, 12, 20, 0.9) 72%, rgba(3, 12, 20, 0.55) 90%, transparent 100%);
+  filter: blur(10px);
+}
+
+.hero-copy-glow::before {
+  inset: -2rem -4rem;
+  background: radial-gradient(ellipse at center, rgba(3, 12, 20, 0.92) 0%, rgba(3, 12, 20, 0.86) 72%, rgba(3, 12, 20, 0.5) 90%, transparent 100%);
+}
+
+.how-heading-glow::before {
+  inset: -1.5rem -2.5rem;
+  background: radial-gradient(ellipse at 34% 48%, rgba(3, 12, 20, 0.9) 0%, rgba(3, 12, 20, 0.78) 58%, rgba(3, 12, 20, 0.28) 82%, transparent 100%);
+}
+
+.impact-copy-glow::before {
+  inset: -1.5rem -2rem;
+  background: radial-gradient(ellipse at 38% 46%, rgba(3, 12, 20, 0.93) 0%, rgba(3, 12, 20, 0.86) 62%, rgba(3, 12, 20, 0.36) 84%, transparent 100%);
+}
+
+.help-panel {
+  animation: panel-appear 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes panel-appear {
+  from { opacity: 0.65; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}

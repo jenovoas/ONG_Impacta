@@ -5,13 +5,16 @@ import {
   ArrowUpRight,
   DollarSign,
   HandHeart,
+  Megaphone,
+  Newspaper,
   RefreshCw,
   Target,
+  UserCog,
+  UserPlus,
+  UserRound,
   Users,
-  Newspaper,
   HeartHandshake,
   Link2,
-  UserCog,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -75,6 +78,30 @@ const StatCard = ({
     <p className="mt-3 text-xs leading-relaxed text-[#aeb8c4]">{helper}</p>
   </motion.article>
 );
+
+const firstSteps = [
+  {
+    to: '/dashboard/organization',
+    title: 'Completa tu perfil y logo',
+    description: 'Ayuda a las personas a reconocer tu organización.',
+    icon: UserRound,
+    iconClass: 'bg-primary/10 text-primary-fixed-dim',
+  },
+  {
+    to: '/dashboard/campaigns',
+    title: 'Publica tu primera campaña',
+    description: 'Invita a tu comunidad a apoyar una iniciativa.',
+    icon: Megaphone,
+    iconClass: 'bg-secondary/10 text-secondary',
+  },
+  {
+    to: '/dashboard/users',
+    title: 'Invita a tu equipo',
+    description: 'Suma a las personas que colaboran contigo.',
+    icon: UserPlus,
+    iconClass: 'bg-tertiary/10 text-tertiary',
+  },
+];
 
 const quickLinks = [
   { to: '/dashboard/publications', label: 'Publicaciones', description: 'Estado del módulo editorial', icon: Newspaper },
@@ -156,6 +183,35 @@ export const Overview: React.FC = () => {
           {refreshing ? 'Actualizando…' : 'Actualizar datos'}
         </button>
       </PageHeader>
+
+      <section aria-labelledby="first-steps-title" className="panel rounded-2xl p-5 sm:p-7">
+        <div className="mb-5">
+          <p className="text-sm font-semibold text-secondary">Para comenzar</p>
+          <h2 id="first-steps-title" className="mt-1 font-headline text-xl font-semibold text-white">
+            Tres primeros pasos sugeridos
+          </h2>
+        </div>
+        <ol className="grid gap-3 md:grid-cols-3">
+          {firstSteps.map((step) => (
+            <li key={step.title}>
+              <TransitionLink
+                to={step.to}
+                direction="forward"
+                className="interactive-card group flex h-full min-h-24 flex-col rounded-xl border border-white/8 bg-white/[0.03] p-4 transition-colors hover:border-primary/35"
+              >
+                <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${step.iconClass}`}>
+                  <step.icon aria-hidden="true" className="h-4 w-4" />
+                </span>
+                <span className="mt-3 flex items-start justify-between gap-2">
+                  <span className="font-semibold text-white">{step.title}</span>
+                  <ArrowUpRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-on-surface-variant transition-colors group-hover:text-primary-fixed-dim" />
+                </span>
+                <span className="mt-1 text-sm leading-relaxed text-on-surface-variant">{step.description}</span>
+              </TransitionLink>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <section aria-label="Indicadores de la organización" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard title="Recaudación confirmada" value={formatCLP(summary.totalAmount)} helper="Suma de donaciones con estado completado." icon={DollarSign} accent="primary" delay={0.03} />

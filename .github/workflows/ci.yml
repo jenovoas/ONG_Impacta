@@ -7,7 +7,9 @@ on:
 
 jobs:
   backend:
-    runs-on: [self-hosted, luna]
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
     services:
       postgres:
         image: postgres:16-alpine
@@ -41,7 +43,9 @@ jobs:
       - run: npm run test:e2e
 
   frontend:
-    runs-on: [self-hosted, luna]
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend
@@ -56,7 +60,9 @@ jobs:
       - run: npm run build
 
   landing:
-    runs-on: [self-hosted, luna]
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: landing
