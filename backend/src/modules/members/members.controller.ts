@@ -35,6 +35,12 @@ export class MembersController {
     });
   }
 
+  @Get('summary')
+  @Roles('SUPERADMIN', 'ADMIN', 'OPERATOR')
+  getDonorsSummary(@CurrentTenant() orgId: string) {
+    return this.membersService.getDonorsSummary(orgId);
+  }
+
   @Get(':id')
   @Roles('SUPERADMIN', 'ADMIN', 'OPERATOR')
   findOne(@CurrentTenant() orgId: string, @Param('id') id: string) {
