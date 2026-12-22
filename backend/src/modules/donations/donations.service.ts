@@ -355,6 +355,10 @@ export class DonationsService {
 
   // --- Endpoints para Portal Donante ---
 
+  private isAdminRole(role?: string): boolean {
+    return role === 'ADMIN' || role === 'SUPERADMIN';
+  }
+
   private async findMemberForUser(orgId: string, user: AuthUser) {
     if (!user || (!user.email && !user.rut)) {
       return null;
@@ -425,8 +429,9 @@ export class DonationsService {
     user: AuthUser,
     lookup: Prisma.DonationWhereInput,
   ): Promise<ReceiptDonation> {
-    const member = await this.findMemberForUser(orgId, user);
-    if (!member) {
+    const isAdmin = this.isAdminRole(user?.role);
+    const member = isAdmin ? null : await this.findMemberForUser(orgId, user);
+    if (!isAdmin && !member) {
       this.logger.warn(
         `denied_attempt: receipt ownership could not be resolved in org ${orgId}`,
       );
@@ -434,13 +439,15 @@ export class DonationsService {
     }
 
     const donation = await this.prisma.donation.findFirst({
-      where: { ...lookup, organizationId: orgId, memberId: member.id },
+      where: isAdmin
+        ? { ...lookup, organizationId: orgId }
+        : { ...lookup, organizationId: orgId, memberId: member!.id },
       include: receiptDonationInclude,
     });
 
-    if (!donation || !donation.member) {
+    if (!donation || (!isAdmin && !donation.member)) {
       this.logger.warn(
-        `denied_attempt: receipt ownership verification failed for member ${member.id} in org ${orgId}`,
+        `denied_attempt: receipt ownership verification failed in org ${orgId}`,
       );
       throw new NotFoundException('Receipt not found');
     }
@@ -452,9 +459,6 @@ export class DonationsService {
     orgId: string,
     donation: ReceiptDonation,
   ): Promise<Buffer> {
-    if (!donation.member) {
-      throw new NotFoundException('Receipt not found');
-    }
     const member = donation.member;
     const org = donation.organization;
     const pdfDoc = await PDFDocument.create();
@@ -523,8 +527,11 @@ export class DonationsService {
 
     drawRow('No. Recibo:', donation.id);
     drawRow('Fecha:', new Date(donation.createdAt).toISOString().slice(0, 10));
-    drawRow('Donante:', `${member.firstName} ${member.lastName}`);
-    drawRow('RUT Donante:', member.rut || 'N/A');
+    drawRow(
+      'Donante:',
+      member ? `${member.firstName} ${member.lastName}` : 'Donante anónimo',
+    );
+    drawRow('RUT Donante:', member?.rut || 'N/A');
     drawRow('Campana:', donation.campaign?.name || 'Aporte General');
 
     const amountClp = Math.round(Number(donation.amount));
@@ -575,8 +582,9 @@ export class DonationsService {
     donationId: string,
     status: 'PAUSED' | 'CANCELLED' | 'ACTIVE',
   ) {
-    const member = await this.findMemberForUser(orgId, user);
-    if (!member) {
+    const isAdmin = this.isAdminRole(user?.role);
+    const member = isAdmin ? null : await this.findMemberForUser(orgId, user);
+    if (!isAdmin && !member) {
       this.logger.warn(
         `denied_attempt: No member found for user ${user?.email} in org ${orgId}`,
       );
@@ -587,16 +595,25 @@ export class DonationsService {
       where: { id: donationId, organizationId: orgId },
     });
 
-    if (!donation || donation.memberId !== member.id) {
+    if (!donation || (!isAdmin && donation.memberId !== member!.id)) {
       this.logger.warn(
-        `denied_attempt: recurring status change on donation ${donationId} denied for member ${member.id} in org ${orgId}`,
+        `denied_attempt: recurring status change on donation ${donationId} denied in org ${orgId}`,
       );
       throw new NotFoundException('Donation not found');
     }
 
-    return this.prisma.donation.update({
+    const updated = await this.prisma.donation.update({
       where: { id: donation.id },
       data: { recurringStatus: status },
     });
+
+    if (donation.subscriptionId) {
+      await this.prisma.recurringSubscription.updateMany({
+        where: { id: donation.subscriptionId, organizationId: orgId },
+        data: { status },
+      });
+    }
+
+    return updated;
   }
 }
