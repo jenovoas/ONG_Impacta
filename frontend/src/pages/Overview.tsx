@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, ArrowUpRight, DollarSign, HandHeart, Target, Users } from 'lucide-react';
+import { Activity, ArrowUpRight, DollarSign, HandHeart, Target, Users, UserRound, Megaphone, UserPlus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 import client from '../api/client';
@@ -76,12 +76,23 @@ export const Overview: React.FC = () => {
   return (
     <div className="space-y-9 sm:space-y-11">
       <header className="max-w-3xl">
-        <p className="mb-3 text-sm font-semibold text-secondary">Resumen de tu organización</p>
-        <h1 className="font-headline text-3xl font-semibold tracking-tight text-white sm:text-4xl">Tu trabajo, en perspectiva</h1>
+        <h1 className="font-headline text-3xl font-semibold tracking-tight text-white sm:text-4xl">Resumen de tu organización</h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-on-surface-variant">
           Revisa los aportes recibidos, las personas activas y las campañas que están en marcha.
         </p>
       </header>
+
+      <section aria-labelledby="first-steps-title" className="glass-card rounded-2xl p-5 sm:p-7">
+        <div className="mb-5">
+          <p className="text-sm font-semibold text-secondary">Para comenzar</p>
+          <h2 id="first-steps-title" className="mt-1 font-headline text-xl font-semibold text-white">Tres primeros pasos sugeridos</h2>
+        </div>
+        <ol className="grid gap-3 md:grid-cols-3">
+          <li className="rounded-xl bg-surface-container-high/70 p-4"><UserRound aria-hidden="true" className="h-5 w-5 text-primary-fixed-dim" /><h3 className="mt-3 font-semibold text-white">Completa tu perfil y logo</h3><p className="mt-1 text-sm text-on-surface-variant">Ayuda a las personas a reconocer tu organización.</p></li>
+          <li className="rounded-xl bg-surface-container-high/70 p-4"><Megaphone aria-hidden="true" className="h-5 w-5 text-secondary" /><h3 className="mt-3 font-semibold text-white">Publica tu primera campaña</h3><p className="mt-1 text-sm text-on-surface-variant">Invita a tu comunidad a apoyar una iniciativa.</p></li>
+          <li className="rounded-xl bg-surface-container-high/70 p-4"><UserPlus aria-hidden="true" className="h-5 w-5 text-tertiary" /><h3 className="mt-3 font-semibold text-white">Invita a tu equipo</h3><p className="mt-1 text-sm text-on-surface-variant">Suma a las personas que colaboran contigo.</p></li>
+        </ol>
+      </section>
 
       <section aria-label="Indicadores de la organización" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard title="Recaudación recibida" value={formatCLP(summary.totalAmount)} icon={DollarSign} accent="bg-primary/10 text-primary-fixed-dim" delay={0.04} />
