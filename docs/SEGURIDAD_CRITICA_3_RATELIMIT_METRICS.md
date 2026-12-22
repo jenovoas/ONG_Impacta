@@ -13,7 +13,7 @@ Diseño corregido:
   - `development` local directo y tests sin proxy: vacío (`TRUST_PROXY=`), sin proxies confiables.
   - Tests que simulan nginx local: `127.0.0.1/32` (fijado dentro del test, no default).
   - **Fenix** (`cloudflared -> nginx -> backend`, red local Docker `172.24.0.0/16`, peer observado del gateway `172.24.0.1`): `TRUST_PROXY=172.24.0.0/16`. El backend confía solo en el CIDR del nginx; si se conoce la IP fija del contenedor nginx puede acotarse a `/32`.
-  - Kingu/borde con `infra/nginx` directo al backend: configurar el CIDR/IP exacto desde el que nginx llega al backend (p. ej. el WireGuard de Kingu); nunca un rango público ni el rango del gateway por defecto.
+  - Kingu/borde con `infra/nginx` directo al backend: configurar el CIDR/IP exacto desde el que nginx llega al backend (en la topología documentada Kingu es `10.88.0.2/32` por WireGuard; ajustar si cambia la red); nunca un rango público ni el rango del gateway por defecto.
 - Configurado en `main.ts` y en `TrustProxyMiddleware` global (antes de guards/interceptores, también en apps de pruebas).
 - `ClientIpThrottlerGuard` extiende `ThrottlerGuard` y usa `req.ip` normalizado (`::ffff:IPv4` → IPv4); no lee `X-Forwarded-For` por su cuenta.
 - **Proxies del repo:**
