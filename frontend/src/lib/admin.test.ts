@@ -4,6 +4,8 @@ import {
   buildP2PPageRefs,
   campaignProgress,
   formatCLP,
+  getApiErrorMessage,
+  getForbiddenErrorMessage,
   isRecurringDonation,
   type DonationForAdmin,
 } from './admin';
@@ -113,5 +115,29 @@ describe('admin helpers', () => {
     });
     const second = pages.find((page) => page.pageId === 'page-2');
     expect(second).toMatchObject({ registeredDonations: 1, totalSucceeded: 0 });
+  });
+
+  it('maps forbidden API errors to clear actionable Spanish messages', () => {
+    const apiError = (status: number, message?: string) =>
+      Object.assign(new Error('Request failed'), {
+        isAxiosError: true,
+        response: { status, data: message ? { message } : {} },
+      });
+
+    expect(getApiErrorMessage(apiError(403, 'No puedes asignar ese rol'), 'fallback')).toContain(
+      'No tienes permisos suficientes para asignar ese rol',
+    );
+    expect(
+      getApiErrorMessage(
+        apiError(403, 'No puedes gestionar un usuario de igual o mayor privilegio'),
+        'fallback',
+      ),
+    ).toContain('rol es igual o superior al tuyo');
+    expect(getApiErrorMessage(apiError(403, 'Acceso cross-tenant denegado'), 'fallback')).toContain(
+      'organización solicitada no coincide con la organización de tu sesión',
+    );
+    expect(getApiErrorMessage(apiError(403), 'fallback')).toContain('No tienes permisos suficientes');
+    expect(getApiErrorMessage(apiError(404), 'fallback')).toContain('No encontramos el recurso');
+    expect(getForbiddenErrorMessage('Otro motivo')).toContain('tu rol y la organización de tu sesión');
   });
 });
