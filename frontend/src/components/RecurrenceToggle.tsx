@@ -1,7 +1,9 @@
 import React from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
 import { Pause, Play, XCircle, Loader2, Repeat } from 'lucide-react';
 import client from '../api/client';
+import { getApiErrorMessage } from '../lib/admin';
 
 export type RecurrenceStatus = 'ACTIVE' | 'PAUSED' | 'CANCELLED';
 
@@ -25,12 +27,14 @@ export const RecurrenceToggle: React.FC<RecurrenceToggleProps> = ({
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['donations-me'] });
+      void queryClient.invalidateQueries({ queryKey: ['donations'] });
+      void queryClient.invalidateQueries({ queryKey: ['donation', donationId] });
     },
   });
 
   if (!isRecurring || !currentStatus) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/5 text-gray-400">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#aeb8c4]">
         Puntual
       </span>
     );
@@ -47,97 +51,104 @@ export const RecurrenceToggle: React.FC<RecurrenceToggleProps> = ({
     switch (normalizedStatus) {
       case 'ACTIVE':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-secondary/10 text-secondary border border-secondary/20">
-            <Repeat className="w-3 h-3" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-secondary/20 bg-secondary/10 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-secondary">
+            <Repeat className="h-3 w-3" aria-hidden="true" />
             Activa
           </span>
         );
       case 'PAUSED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-tertiary/10 text-tertiary border border-tertiary/20">
-            <Pause className="w-3 h-3" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-tertiary/20 bg-tertiary/10 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-tertiary">
+            <Pause className="h-3 w-3" aria-hidden="true" />
             Pausada
           </span>
         );
       case 'CANCELLED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-error/10 text-error border border-error/20">
-            <XCircle className="w-3 h-3" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-error/20 bg-error/10 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-error">
+            <XCircle className="h-3 w-3" aria-hidden="true" />
             Cancelada
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/5 text-gray-400">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#aeb8c4]">
             {normalizedStatus}
           </span>
         );
     }
   };
 
+  const errorMessage = mutation.isError
+    ? axios.isAxiosError(mutation.error) && (mutation.error.response?.status === 404 || mutation.error.response?.status === 403)
+      ? 'No se pudo actualizar la recurrencia con tu usuario actual.'
+      : getApiErrorMessage(mutation.error, 'No pudimos actualizar la recurrencia. Inténtalo de nuevo.')
+    : null;
+
   return (
-    <div className="flex items-center gap-2">
-      {getStatusBadge()}
-
-      {mutation.isPending && (
-        <Loader2 className="w-4 h-4 animate-spin text-primary" />
-      )}
-
-      {!mutation.isPending && (
-        <div className="flex items-center gap-1">
-          {normalizedStatus === 'ACTIVE' && (
-            <>
+    <div className="flex flex-col items-start gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
+        {getStatusBadge()}
+        {mutation.isPending && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin text-primary" />}
+        {!mutation.isPending && (
+          <div className="flex items-center gap-2">
+            {normalizedStatus === 'ACTIVE' && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Pausar donación recurrente"
+                  onClick={() => handleUpdate('PAUSED')}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-on-surface-variant transition-colors hover:bg-tertiary/20 hover:text-tertiary"
+                >
+                  <Pause className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Cancelar donación recurrente"
+                  onClick={() => handleUpdate('CANCELLED')}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-on-surface-variant transition-colors hover:bg-error/20 hover:text-error"
+                >
+                  <XCircle className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </>
+            )}
+            {normalizedStatus === 'PAUSED' && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Reanudar donación recurrente"
+                  onClick={() => handleUpdate('ACTIVE')}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-on-surface-variant transition-colors hover:bg-secondary/20 hover:text-secondary"
+                >
+                  <Play className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Cancelar donación recurrente"
+                  onClick={() => handleUpdate('CANCELLED')}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-on-surface-variant transition-colors hover:bg-error/20 hover:text-error"
+                >
+                  <XCircle className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </>
+            )}
+            {normalizedStatus === 'CANCELLED' && (
               <button
                 type="button"
-                onClick={() => handleUpdate('PAUSED')}
-                title="Pausar donación recurrente"
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-tertiary/20 text-gray-400 hover:text-tertiary transition-colors border border-white/5"
-              >
-                <Pause className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleUpdate('CANCELLED')}
-                title="Cancelar donación recurrente"
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-error/20 text-gray-400 hover:text-error transition-colors border border-white/5"
-              >
-                <XCircle className="w-3.5 h-3.5" />
-              </button>
-            </>
-          )}
-
-          {normalizedStatus === 'PAUSED' && (
-            <>
-              <button
-                type="button"
+                aria-label="Reactivar donación recurrente"
                 onClick={() => handleUpdate('ACTIVE')}
-                title="Reanudar donación recurrente"
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-secondary/20 text-gray-400 hover:text-secondary transition-colors border border-white/5"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-on-surface-variant transition-colors hover:bg-secondary/20 hover:text-secondary"
               >
-                <Play className="w-3.5 h-3.5" />
+                <Play className="h-4 w-4" aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                onClick={() => handleUpdate('CANCELLED')}
-                title="Cancelar donación recurrente"
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-error/20 text-gray-400 hover:text-error transition-colors border border-white/5"
-              >
-                <XCircle className="w-3.5 h-3.5" />
-              </button>
-            </>
-          )}
-
-          {normalizedStatus === 'CANCELLED' && (
-            <button
-              type="button"
-              onClick={() => handleUpdate('ACTIVE')}
-              title="Reactivar donación recurrente"
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-secondary/20 text-gray-400 hover:text-secondary transition-colors border border-white/5"
-            >
-              <Play className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
+      </div>
+      {errorMessage && (
+        <p role="alert" className="max-w-56 text-xs leading-relaxed text-[#ffd7d2]">
+          {errorMessage}
+        </p>
       )}
     </div>
   );
