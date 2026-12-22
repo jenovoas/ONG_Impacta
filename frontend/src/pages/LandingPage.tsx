@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { EarthBackground } from '../components/Background/EarthBackground';
 import {
   ArrowRight,
   ChevronDown,
@@ -78,8 +79,9 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#0e0e0e] text-[#e5e2e1] font-sans selection:bg-[#00a8ff]/30 selection:text-[#95ccff]">
-      <div className="flex min-h-screen flex-col">
+    <div className="relative min-h-screen overflow-x-clip bg-transparent text-[#e5e2e1] font-sans selection:bg-[#00a8ff]/30 selection:text-[#95ccff]">
+      <EarthBackground />
+      <div className="relative z-10 flex min-h-screen flex-col">
         {/* Top Navbar */}
         <header className="sticky top-0 z-50 border-b border-[#2a2a2a] bg-[#0e0e0e]">
           <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6 md:h-20 md:gap-6 md:py-0">
@@ -124,7 +126,7 @@ export const LandingPage: React.FC = () => {
         </header>
 
         <main id="main-content">
-        <section id="hero" className="border-b border-[#2a2a2a] bg-[#101416] py-16 sm:py-20 md:py-28">
+        <section id="hero" className="border-b border-[#2a2a2a]/80 bg-[#101416]/75 py-16 sm:py-20 md:py-28">
           <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
             {/* Pill Badge */}
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#49606a] bg-[#182126] px-4 py-2 text-xs font-semibold text-[#b9f4e4]">
