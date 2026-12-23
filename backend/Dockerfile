@@ -11,7 +11,9 @@ RUN npm run build
 
 FROM node:22.24-alpine3.25 AS runtime
 WORKDIR /app
-RUN apk upgrade --no-cache && apk add --no-cache openssl tini
+RUN apk upgrade --no-cache && apk add --no-cache openssl tini \
+  && addgroup -S -g 10001 impacta \
+  && adduser -S -D -H -u 10001 -G impacta impacta
 ENV NODE_ENV=production
 COPY package*.json ./
 COPY prisma ./prisma
@@ -21,5 +23,6 @@ RUN npm ci --omit=dev && npx prisma generate && npm cache clean --force \
        /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v1.22.22 /root/.npm
 COPY --from=builder /app/dist ./dist
 EXPOSE 3001
+USER 10001:10001
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["node", "dist/src/main"]

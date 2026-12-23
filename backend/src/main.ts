@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { Logger as PinoLogger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { configureTrustProxy } from './common/security/trust-proxy';
+import { buildCorsOptions } from './common/security/cors';
 
 const logger = new Logger('Bootstrap');
 
@@ -64,34 +65,7 @@ async function bootstrap(): Promise<void> {
     next();
   });
 
-  const isProd = process.env.NODE_ENV === 'production';
-  const configuredOrigins = (process.env.CORS_ORIGINS || '')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
-  const allowedOrigins = new Set<string>([
-    'https://impacta.pinguinoseguro.cl',
-    ...configuredOrigins,
-    ...(isProd
-      ? []
-      : [
-          'http://localhost:5173',
-          'http://localhost:3000',
-          'http://127.0.0.1:8085',
-        ]),
-  ]);
-
-  app.enableCors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.has(origin)) {
-        callback(null, true);
-        return;
-      }
-      callback(new Error(`CORS origin not allowed: ${origin}`), false);
-    },
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-    credentials: true,
-  });
+  app.enableCors(buildCorsOptions());
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
