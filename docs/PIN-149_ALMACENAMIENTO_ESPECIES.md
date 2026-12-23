@@ -23,6 +23,8 @@ Se reprodujeron dos fallos independientes:
   `AppModule` importa `StorageModule`. `GET /assets/ping` responde 200 y
   `/assets/<clave>` sirve imágenes con `Content-Type` derivado de la
   extensión permitida y `X-Content-Type-Options: nosniff` (cabecera global).
+  Los assets tienen límite propio de 300 req/min por IP para no heredar el
+  límite global de 30/min cuando el catálogo carga varias imágenes.
 - **Almacenamiento**: si `MINIO_ENDPOINT` está definido se mantiene el
   driver S3/MinIO; si no, se usa disco local en `UPLOAD_DIR` (por defecto
   `<tmpdir>/impacta-uploads`), creando el directorio de forma recursiva. Los fallos de

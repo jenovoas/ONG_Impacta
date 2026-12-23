@@ -170,6 +170,17 @@ describe('PIN-149 almacenamiento de assets y subida de especies (e2e)', () => {
     expect(res.body).toEqual(expect.objectContaining({ status: 'ok' }));
   });
 
+  it('assets tienen límite propio y no heredan el 30/min global', async () => {
+    const server = app.getHttpServer();
+    const ip = '203.0.113.201';
+    for (let i = 0; i < 35; i++) {
+      await request(server)
+        .get('/assets/ping')
+        .set('X-Forwarded-For', ip)
+        .expect(200);
+    }
+  });
+
   it('POST /species con imagen válida crea registro y sirve el asset', async () => {
     const res = await api()
       .post('/species')

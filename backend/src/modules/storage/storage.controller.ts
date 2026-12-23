@@ -11,9 +11,13 @@ import {
 } from '@nestjs/common';
 import { StorageService } from './storage.service';
 import type { Response } from 'express';
+import { Throttle } from '@nestjs/throttler';
 import { Public } from '../../auth/decorators/public.decorator';
 
 @Public()
+// Los assets son imágenes inmutables que el catálogo carga en lote; se les da
+// un límite propio más alto que el global (30/min) para no romper la UI.
+@Throttle({ default: { limit: 300, ttl: 60_000 } })
 @Controller('assets')
 export class StorageController {
   private readonly logger = new Logger(StorageController.name);
