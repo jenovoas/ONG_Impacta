@@ -52,6 +52,7 @@
 - 🏗️ **[ARQUITECTURA_TECNICA.md](ARQUITECTURA_TECNICA.md)**: Detalles sobre el aislamiento de datos (Tenants).
 - 🎨 **[DISENO_IDENTIDAD_VISUAL.md](DISENO_IDENTIDAD_VISUAL.md)**: Tokens de diseño y guía de estilo.
 - 🤖 **[AGENTS.md](AGENTS.md)**: Guía para agentes de IA que operan en este monorepo.
+- 🔒 **[docs/SEGURIDAD_CONTENEDORES_NO_ROOT_PIN146.md](docs/SEGURIDAD_CONTENEDORES_NO_ROOT_PIN146.md)**: Contenedores backend/frontend sin root, volúmenes existentes y verificación.
 
 ---
 
