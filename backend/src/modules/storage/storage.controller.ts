@@ -4,7 +4,10 @@ import {
   Param,
   Res,
   NotFoundException,
+  BadRequestException,
   Logger,
+  HttpException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { StorageService } from './storage.service';
 import type { Response } from 'express';
@@ -25,26 +28,52 @@ export class StorageController {
   @Public()
   @Get('*path')
   async getFile(@Param('path') path: string | string[], @Res() res: Response) {
-    const actualPath = Array.isArray(path) ? path.join('/') : path;
-    this.logger.debug(`Fetching asset: ${actualPath}`);
+    const rawPath = Array.isArray(path) ? path.join('/') : path;
+    if (!rawPath) {
+      throw new BadRequestException({
+        code: 'INVALID_ASSET_PATH',
+        message: 'Ruta de asset inválida.',
+      });
+    }
+
+    const contentType = this.storageService.getAssetContentType(rawPath);
+    if (!contentType) {
+      throw new NotFoundException({
+        code: 'ASSET_NOT_FOUND',
+        message: 'Asset no encontrado.',
+      });
+    }
+
+    this.logger.debug(`Fetching asset: ${rawPath}`);
     try {
-      const stream = await this.storageService.getFileStream(actualPath);
+      const stream = await this.storageService.getFileStream(rawPath);
 
-      // Headers de caché para mejorar el rendimiento
-      res.setHeader('Cache-Control', 'public, max-age=31536000');
+      // Headers de caché para mejorar el rendimiento (nombres generados).
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('Content-Type', contentType);
 
-      // Content-Type dinámico
-      if (actualPath.endsWith('.png'))
-        res.setHeader('Content-Type', 'image/png');
-      else if (actualPath.endsWith('.jpg') || actualPath.endsWith('.jpeg'))
-        res.setHeader('Content-Type', 'image/jpeg');
-      else if (actualPath.endsWith('.svg'))
-        res.setHeader('Content-Type', 'image/svg+xml');
-
+      stream.on('error', (error) => {
+        this.logger.error('Asset stream failed', error);
+        if (!res.headersSent) {
+          res.status(404).json({
+            statusCode: 404,
+            code: 'ASSET_NOT_FOUND',
+            message: 'Asset no encontrado.',
+          });
+        } else {
+          res.destroy(error);
+        }
+      });
       stream.pipe(res);
     } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
       this.logger.error('Failed to fetch asset', error);
-      throw new NotFoundException('Asset not found');
+      throw new ServiceUnavailableException({
+        code: 'STORAGE_UNAVAILABLE',
+        message: 'El almacenamiento de archivos no está disponible.',
+      });
     }
   }
 }
