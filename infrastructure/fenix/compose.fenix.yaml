@@ -39,6 +39,9 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3001
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - impacta_uploads:/data/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -93,3 +96,5 @@ networks:
 
 volumes:
   postgres_data:
+  impacta_uploads:
+    name: impacta_uploads

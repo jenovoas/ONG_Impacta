@@ -48,6 +48,14 @@ los volúmenes de datos no cambian de usuario. Si en el futuro se añade un
 volumen local para backend o frontend, deberá crearse con propietario
 `10001:10001` (backend) o `101:101` (frontend), o ajustarse antes de montarlo.
 
+> **Actualización PIN-155 (2026-12-23):** el backend ahora monta el volumen
+> con nombre `impacta_uploads` en `/data/uploads` con
+> `UPLOAD_DIR=/data/uploads`. El directorio se crea en la imagen con
+> propietario `10001:10001`; los volúmenes nuevos heredan ese propietario y
+> un volumen preexistente con contenido de root requiere
+> `chown -R 10001:10001`. Detalle en
+> [`docs/VOLUMEN_SUBIDAS_PIN155.md`](VOLUMEN_SUBIDAS_PIN155.md).
+
 ## Despliegue
 
 Requiere autorización del dueño para reconstruir/recrear contenedores; no se
