@@ -13,7 +13,10 @@ FROM node:22.24-alpine3.25 AS runtime
 WORKDIR /app
 RUN apk upgrade --no-cache && apk add --no-cache openssl tini \
   && addgroup -S -g 10001 impacta \
-  && adduser -S -D -H -u 10001 -G impacta impacta
+  && adduser -S -D -H -u 10001 -G impacta impacta \
+  && mkdir -p /data/uploads \
+  && chown 10001:10001 /data/uploads \
+  && chmod 0750 /data/uploads
 ENV NODE_ENV=production
 COPY package*.json ./
 COPY prisma ./prisma

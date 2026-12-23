@@ -6,6 +6,8 @@
 #  - sin sufijos :z (son de podman/SELinux; Alpine+docker no los usa)
 # Requiere .env en la raíz con JWT_SECRET (+ OAuth si aplica).
 # DATABASE_URL/REDIS_URL ya apuntan a los servicios internos del compose.
+# El volumen impacta_uploads (/data/uploads) y UPLOAD_DIR se heredan de
+# docker-compose.yml; se conserva al recrear el backend.
 services:
   postgres:
     ports: !override

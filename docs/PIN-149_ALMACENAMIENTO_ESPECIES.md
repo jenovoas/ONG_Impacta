@@ -81,10 +81,14 @@ No se aplicaron migraciones ni se desplegó nada.
 
 ## Pendientes operativos
 
-- En producción definir `UPLOAD_DIR` a un directorio persistente y
+- ~~En producción definir `UPLOAD_DIR` a un directorio persistente y
   escribible por el usuario del contenedor (montar un volumen con permisos
   acordes al usuario no root de PIN-146). Sin volumen, las imágenes
-  sobreviven reinicios del proceso pero no la recreación del contenedor.
+  sobreviven reinicios del proceso pero no la recreación del contenedor.~~
+  Resuelto en PIN-155 con el volumen `impacta_uploads` montado en
+  `/data/uploads` y `UPLOAD_DIR=/data/uploads`
+  ([`docs/VOLUMEN_SUBIDAS_PIN155.md`](VOLUMEN_SUBIDAS_PIN155.md)); requiere
+  desplegar el cambio en Fenix.
 - Si se prefiere MinIO/S3, configurar `MINIO_ENDPOINT` y credenciales; el
   driver se activa automáticamente.
 - Repetir la verificación en vivo tras autorizar despliegue:

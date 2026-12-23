@@ -49,8 +49,11 @@ services:
       # JWT secret y OAuth config se cargan desde .env (Docker Compose env_file)
       DATABASE_URL: ${DATABASE_URL_DOCKER:?Define DATABASE_URL_DOCKER en .env}
       REDIS_URL: redis://redis:6379/0
+      UPLOAD_DIR: /data/uploads
     env_file:
       - .env
+    volumes:
+      - impacta_uploads:/data/uploads
     ports:
       - "127.0.0.1:3001:3001"
     depends_on:
@@ -73,3 +76,5 @@ networks:
 volumes:
   postgres_data:
   redis_data:
+  impacta_uploads:
+    name: impacta_uploads
