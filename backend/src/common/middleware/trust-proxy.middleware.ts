@@ -10,11 +10,7 @@ import { applyTrustProxySetting } from '../security/trust-proxy';
 @Injectable()
 export class TrustProxyMiddleware implements NestMiddleware {
   use(req: Request, _res: Response, next: NextFunction): void {
-    applyTrustProxySetting(
-      req.app as unknown as {
-        set?: (name: string, value: unknown) => void;
-      },
-    );
+    applyTrustProxySetting(req.app);
     next();
   }
 }

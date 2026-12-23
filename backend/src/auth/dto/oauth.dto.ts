@@ -22,7 +22,7 @@ export type OAuthProvider = (typeof SUPPORTED_OAUTH_PROVIDERS)[number];
  */
 export class OAuthLoginDto {
   @IsString()
-  @IsIn(SUPPORTED_OAUTH_PROVIDERS as unknown as string[])
+  @IsIn(SUPPORTED_OAUTH_PROVIDERS)
   provider: OAuthProvider;
 
   /** Google: id_token del ID token (validamos firma con google-auth-library) */
