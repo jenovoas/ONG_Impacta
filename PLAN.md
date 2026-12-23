@@ -65,7 +65,7 @@ Las rutas ahora cargan sus pantallas por separado; el módulo de entrada bajó d
 - ✅ `demo-requests` — Lead form público del landing (sin tenant, sin auth). Endpoint `POST /api/demo-requests` con dedup de 5 min por email. Endpoint `GET /demo-requests` protegido por `@Roles`. Schema dedicado: `DemoRequest { id, name, email, org, phone?, message?, status: NEW|CONTACTED|REJECTED, createdAt }` con índice en `(email, createdAt)`.
 - ✅ `community` — Gestión de identidades, perfiles comunitarios y credenciales verificables
 - ✅ `ai-security` — Ingress guard, privacy sanitizer y telemetría segura
-- ✅ `ai-gateway` — Orquestador AI local con soporte OmniRoute y fallbacks seguros
+- ✅ `ai-gateway` — Orquestador AI local con soporte OmniRoute y fallbacks seguros (módulo retirado, recuperable desde git en 89ca08c6)
 
 **Módulos backend NO implementados (si existen):** revisar `ls src/modules/`
 

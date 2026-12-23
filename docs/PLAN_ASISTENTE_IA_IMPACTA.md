@@ -1,5 +1,7 @@
 # Impacta+ — Plan del asistente de IA
 
+> Nota: módulo retirado, recuperable desde git en 89ca08c6.
+
 ## Decisión inicial
 
 Impacta+ comenzará con **OmniRoute como gateway de IA**. Esto permite validar la
