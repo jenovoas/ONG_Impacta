@@ -131,6 +131,53 @@ GET asset tras recrear HTTP 200 content-type=image/png
 7602cc4afef24c9130779c292ffe9bcb1b53114995fc77bb09ae5dc3c62b0dcc  descargada.png
 ```
 
+También se levantó el stack con el propio `infrastructure/fenix/compose.fenix.yaml`
+(sin `/etc/impacta/app.env`; solo un override temporal de prueba con
+`DATABASE_URL`, `JWT_SECRET` y puerto local, sin variables `UPLOAD`, `MINIO`,
+`STORAGE` ni `S3`), usando la imagen real construida del repo con
+`flock /tmp/docker-build.lock`:
+
+```text
+$ IMPACTA_BACKEND_IMAGE=impacta-backend:pin155-compose-test docker compose \
+    -p pin155compose -f infrastructure/fenix/compose.fenix.yaml build backend
+# imagen impacta-backend:pin155-compose-test construida desde backend/Dockerfile
+
+$ docker compose ... config (backend)
+environment:
+  UPLOAD_DIR: /data/uploads
+volumes:
+  - type: volume
+    source: impacta_uploads
+    target: /data/uploads
+
+$ docker compose ... exec backend sh -c 'id; echo UPLOAD_DIR=$UPLOAD_DIR; stat -c "%u:%g %a %n" /data/uploads'
+uid=10001(impacta) gid=10001(impacta) groups=10001(impacta)
+UPLOAD_DIR=/data/uploads
+10001:10001 750 /data/uploads
+
+$ docker inspect pin155compose-backend-1
+ReadonlyRootfs=true CapDrop=[ALL] SecurityOpt=[no-new-privileges:true] User=10001:10001
+volume impacta_uploads -> /data/uploads
+
+$ curl -F commonName='PIN155 Compose Alerce' \
+    -F image=@docs/diagnostico-ui/login-390.png \
+    -H "Authorization: Bearer <JWT>" http://127.0.0.1:33155/species
+HTTP 201
+{"imageUrl":"/api/assets/organizations/11111111-1111-4111-8111-111111111111/species/5c1cc6fc-6f38-49d0-bc80-0fa075615069.png", ...}
+
+$ curl -o descargada.png http://127.0.0.1:33155/api/assets/.../5c1cc6fc-....png
+GET asset HTTP 200 content-type=image/png
+7602cc4afef24c9130779c292ffe9bcb1b53114995fc77bb09ae5dc3c62b0dcc  docs/diagnostico-ui/login-390.png
+7602cc4afef24c9130779c292ffe9bcb1b53114995fc77bb09ae5dc3c62b0dcc  descargada.png
+
+$ docker compose ... up -d --force-recreate backend
+OLD_ID=a6d5487ae12ccf3d01c83ffbd7dacde5debee378be765fe8fc5ce521e9fd378a
+NEW_ID=9e49becd0b280132d187e17fe5e24b3abdd07791f756d2e067767850a9ee4d2b
+GET asset tras force-recreate HTTP 200 content-type=image/png
+7602cc4afef24c9130779c292ffe9bcb1b53114995fc77bb09ae5dc3c62b0dcc  docs/diagnostico-ui/login-390.png
+7602cc4afef24c9130779c292ffe9bcb1b53114995fc77bb09ae5dc3c62b0dcc  descargada.png
+```
+
 También se comprobó el caso de un volumen preexistente con directorios
 `0:0` (contenido de root):
 
