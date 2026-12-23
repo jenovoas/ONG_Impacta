@@ -1,6 +1,6 @@
-FROM node:22-alpine AS builder
+FROM node:22.24-alpine3.25 AS builder
 WORKDIR /app
-RUN apk add --no-cache openssl
+RUN apk upgrade --no-cache && apk add --no-cache openssl
 COPY package*.json ./
 COPY prisma ./prisma
 RUN npm ci
@@ -9,13 +9,16 @@ COPY src ./src
 RUN npx prisma generate
 RUN npm run build
 
-FROM node:22-alpine AS runtime
+FROM node:22.24-alpine3.25 AS runtime
 WORKDIR /app
-RUN apk add --no-cache openssl tini
+RUN apk upgrade --no-cache && apk add --no-cache openssl tini
 ENV NODE_ENV=production
 COPY package*.json ./
 COPY prisma ./prisma
-RUN npm ci --omit=dev && npx prisma generate && npm cache clean --force
+RUN npm ci --omit=dev && npx prisma generate && npm cache clean --force \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+       /usr/local/lib/node_modules/corepack /usr/local/bin/corepack \
+       /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v1.22.22 /root/.npm
 COPY --from=builder /app/dist ./dist
 EXPOSE 3001
 ENTRYPOINT ["/sbin/tini", "--"]
