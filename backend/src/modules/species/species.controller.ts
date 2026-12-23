@@ -16,6 +16,11 @@ import { UpdateSpeciesDto } from './dto/update-species.dto';
 import { CurrentTenant } from '../../common/decorators/current-tenant.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { MAX_IMAGE_UPLOAD_BYTES } from '../storage/file-validation';
+
+const IMAGE_UPLOAD_OPTIONS = {
+  limits: { fileSize: MAX_IMAGE_UPLOAD_BYTES, files: 1 },
+};
 
 @Controller('species')
 @UseGuards(RolesGuard)
@@ -24,7 +29,7 @@ export class SpeciesController {
 
   @Post()
   @Roles('ADMIN')
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(FileInterceptor('image', IMAGE_UPLOAD_OPTIONS))
   create(
     @CurrentTenant() orgId: string,
     @Body() createSpeciesDto: CreateSpeciesDto,
@@ -45,7 +50,7 @@ export class SpeciesController {
 
   @Patch(':id')
   @Roles('ADMIN')
-  @UseInterceptors(FileInterceptor('image'))
+  @UseInterceptors(FileInterceptor('image', IMAGE_UPLOAD_OPTIONS))
   update(
     @CurrentTenant() orgId: string,
     @Param('id') id: string,

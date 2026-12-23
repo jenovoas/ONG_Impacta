@@ -30,6 +30,9 @@ yarn-error.log*
 /generated/prisma
 prisma/seed.js
 
+# Uploads locales (almacenamiento de imágenes)
+/uploads
+
 # IDE / editor
 .vscode
 .idea

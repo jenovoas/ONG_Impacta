@@ -11,6 +11,7 @@ import { MembersModule } from './modules/members/members.module';
 import { DonationsModule } from './modules/donations/donations.module';
 import { CampaignsModule } from './modules/campaigns/campaigns.module';
 import { SpeciesModule } from './modules/species/species.module';
+import { StorageModule } from './modules/storage/storage.module';
 import { MissionsModule } from './modules/missions/missions.module';
 import { DemoRequestsModule } from './modules/demo-requests/demo-requests.module';
 import { LoggerModule } from 'nestjs-pino';
@@ -92,6 +93,7 @@ const logTransport = isDevelopment
     DonationsModule,
     CampaignsModule,
     SpeciesModule,
+    StorageModule,
     MissionsModule,
     DemoRequestsModule,
     CommunityModule,
