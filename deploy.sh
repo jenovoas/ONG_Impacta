@@ -158,7 +158,7 @@ run_migrations() {
   require_data_services_healthy
   log "Construyendo imagen de API para aplicar una sola vez las migraciones del esquema compartido..."
   compose build backend
-  compose run --rm --no-deps backend npx prisma migrate deploy
+  compose run --rm --no-deps backend /app/node_modules/.bin/prisma migrate deploy
   ok "Migraciones aplicadas a la base multi-tenant compartida; no se ejecutan por organización"
 }
 
@@ -169,7 +169,7 @@ deploy_backend() {
   require_data_services_healthy
   log "Construyendo la API y comprobando el estado de migraciones antes del cambio..."
   compose build backend
-  compose run --rm --no-deps backend npx prisma migrate status
+  compose run --rm --no-deps backend /app/node_modules/.bin/prisma migrate status
   log "Actualizando solo el servicio backend; PostgreSQL y Redis no se recrean"
   compose up -d --no-deps backend
   for _ in $(seq 1 30); do
