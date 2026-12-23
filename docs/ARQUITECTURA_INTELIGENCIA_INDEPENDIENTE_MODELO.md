@@ -1,5 +1,7 @@
 # Impacta+ — Arquitectura de inteligencia independiente del modelo
 
+> Nota: módulo retirado, recuperable desde git en 89ca08c6.
+
 ## Decisión fundamental
 
 La inteligencia de Impacta+ pertenece a la plataforma y a su comunidad, no a un

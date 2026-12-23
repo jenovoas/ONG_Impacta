@@ -17,7 +17,6 @@ import { DemoRequestsModule } from './modules/demo-requests/demo-requests.module
 import { LoggerModule } from 'nestjs-pino';
 import { CommunityModule } from './modules/community/community.module';
 import { AiSecurityModule } from './modules/ai-security/ai-security.module';
-import { AiGatewayModule } from './modules/ai-gateway/ai-gateway.module';
 import { ObservabilityModule } from './modules/observability/observability.module';
 import { PublicationsModule } from './modules/publications/publications.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
@@ -98,7 +97,6 @@ const logTransport = isDevelopment
     DemoRequestsModule,
     CommunityModule,
     AiSecurityModule,
-    AiGatewayModule,
     ObservabilityModule,
     PublicationsModule,
     SubscriptionsModule,

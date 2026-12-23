@@ -1,5 +1,7 @@
 # Impacta+ — Plan maestro del cerebro operativo regional
 
+> Nota: módulo retirado, recuperable desde git en 89ca08c6.
+
 ## Objetivo
 
 Entregar un plan ejecutable para transformar Impacta+ en una plataforma regional
