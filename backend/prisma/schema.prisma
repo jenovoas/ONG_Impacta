@@ -32,6 +32,7 @@ model Organization {
   knowledgeDocs         KnowledgeDocument[]
   demoRequests          DemoRequest[]
   donationWebhookEvents DonationWebhookEvent[]
+  publications          Publication[]
 }
 
 model User {
@@ -55,6 +56,7 @@ model User {
   collectiveMemberships  CollectiveMembership[]
   roleAssignments        RoleAssignment[]         @relation("AssignedRole")
   grantedRoleAssignments RoleAssignment[]         @relation("GrantedRole")
+  publications           Publication[]
 
   @@unique([organizationId, email])
   @@index([email])
@@ -380,6 +382,27 @@ model RefreshToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+model Publication {
+  id             String    @id @default(uuid())
+  organizationId String
+  title          String
+  slug           String
+  summary        String?
+  content        String?
+  coverImageUrl  String?
+  status         String    @default("DRAFT") // DRAFT, IN_REVIEW, PUBLISHED, ARCHIVED
+  authorId       String
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  author       User         @relation(fields: [authorId], references: [id])
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, status, createdAt])
 }
 
 model KnowledgeDocument {

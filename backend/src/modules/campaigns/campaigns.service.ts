@@ -109,6 +109,42 @@ export class CampaignsService {
     });
   }
 
+  async listP2PPages(orgId: string, campaignId: string) {
+    const campaign = await this.prisma.campaign.findFirst({
+      where: { id: campaignId, organizationId: orgId },
+      select: { id: true },
+    });
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found in this organization');
+    }
+
+    return this.prisma.campaignP2PPage.findMany({
+      where: { campaignId, organizationId: orgId },
+      include: {
+        member: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+        campaign: { select: { id: true, name: true, status: true } },
+        _count: { select: { donations: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async listAllP2PPages(orgId: string) {
+    return this.prisma.campaignP2PPage.findMany({
+      where: { organizationId: orgId },
+      include: {
+        member: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+        campaign: { select: { id: true, name: true, status: true } },
+        _count: { select: { donations: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   async getP2PPageById(orgId: string, campaignId: string, pageId: string) {
     const page = await this.prisma.campaignP2PPage.findFirst({
       where: { id: pageId, campaignId, organizationId: orgId },
@@ -222,7 +258,15 @@ export class CampaignsService {
   }
 
   async completeCampaign(orgId: string, campaignId: string) {
-    return this.prisma.$transaction([
+    const existing = await this.prisma.campaign.findFirst({
+      where: { id: campaignId, organizationId: orgId },
+      select: { id: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('Campaign not found');
+    }
+
+    const [campaign] = await this.prisma.$transaction([
       this.prisma.campaign.update({
         where: { id: campaignId, organizationId: orgId },
         data: { status: 'COMPLETED' },
@@ -232,6 +276,7 @@ export class CampaignsService {
         data: { status: 'COMPLETED' },
       }),
     ]);
+    return campaign;
   }
 
   async updateCampaign(orgId: string, id: string, dto: UpdateCampaignDto) {
@@ -248,6 +293,9 @@ export class CampaignsService {
         description: dto.description,
         status: dto.status,
         goalAmount: dto.goalAmount,
+        ...(dto.endDate !== undefined
+          ? { endDate: new Date(dto.endDate) }
+          : {}),
       },
     });
   }

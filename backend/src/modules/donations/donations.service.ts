@@ -162,138 +162,150 @@ export class DonationsService {
     }
 
     const eventId = options?.eventId;
+    let lastConcurrencyError: unknown;
 
-    try {
-      return await this.prisma.$transaction(
-        async (tx) => {
-          if (eventId) {
-            const replay = await tx.donationWebhookEvent.findUnique({
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await this.prisma.$transaction(
+          async (tx) => {
+            if (eventId) {
+              const replay = await tx.donationWebhookEvent.findUnique({
+                where: {
+                  organizationId_eventId: {
+                    organizationId: reference.organizationId,
+                    eventId,
+                  },
+                },
+                select: { id: true },
+              });
+              if (replay) {
+                throw new ConflictException('Replay de webhook detectado');
+              }
+            }
+
+            const existing = await tx.donation.findFirst({
               where: {
-                organizationId_eventId: {
+                ...refWhere,
+                organizationId: reference.organizationId,
+              },
+              include: { p2pPage: { select: { id: true, campaignId: true } } },
+            });
+
+            if (!existing) {
+              throw new NotFoundException(
+                'Donation not found for this reference',
+              );
+            }
+
+            if (eventId) {
+              await tx.donationWebhookEvent.create({
+                data: {
                   organizationId: reference.organizationId,
                   eventId,
+                  donationId: existing.id,
+                  gatewayRef: reference.gatewayRef ?? existing.gatewayRef,
+                  status,
                 },
-              },
-              select: { id: true },
-            });
-            if (replay) {
-              throw new ConflictException('Replay de webhook detectado');
+              });
             }
-          }
 
-          const existing = await tx.donation.findFirst({
-            where: {
-              ...refWhere,
-              organizationId: reference.organizationId,
-            },
-            include: { p2pPage: { select: { id: true, campaignId: true } } },
-          });
+            // Un estado final (SUCCEEDED/FAILED) nunca se reescribe.
+            if (existing.status !== 'PENDING') {
+              return existing;
+            }
 
-          if (!existing) {
-            throw new NotFoundException(
-              'Donation not found for this reference',
-            );
-          }
-
-          if (eventId) {
-            await tx.donationWebhookEvent.create({
-              data: {
+            const transition = await tx.donation.updateMany({
+              where: {
+                id: existing.id,
                 organizationId: reference.organizationId,
-                eventId,
-                donationId: existing.id,
-                gatewayRef: reference.gatewayRef ?? existing.gatewayRef,
+                status: 'PENDING',
+              },
+              data: {
                 status,
+                ...(reference.captureId
+                  ? { captureId: reference.captureId }
+                  : {}),
+                ...(reference.gatewayRef
+                  ? { gatewayRef: reference.gatewayRef }
+                  : {}),
               },
             });
-          }
 
-          // Un estado final (SUCCEEDED/FAILED) nunca se reescribe.
-          if (existing.status !== 'PENDING') {
-            return existing;
-          }
+            if (transition.count === 0) {
+              const current = await tx.donation.findFirst({
+                where: {
+                  id: existing.id,
+                  organizationId: reference.organizationId,
+                },
+              });
+              return current ?? existing;
+            }
 
-          const transition = await tx.donation.updateMany({
-            where: {
-              id: existing.id,
-              organizationId: reference.organizationId,
-              status: 'PENDING',
-            },
-            data: {
-              status,
-              ...(reference.captureId
-                ? { captureId: reference.captureId }
-                : {}),
-              ...(reference.gatewayRef
-                ? { gatewayRef: reference.gatewayRef }
-                : {}),
-            },
-          });
+            if (status === 'SUCCEEDED') {
+              const amountToAdd = existing.amount;
 
-          if (transition.count === 0) {
-            const current = await tx.donation.findFirst({
+              if (existing.p2pPageId && existing.p2pPage?.campaignId) {
+                await tx.campaignP2PPage.update({
+                  where: {
+                    id: existing.p2pPageId,
+                    organizationId: reference.organizationId,
+                  },
+                  data: {
+                    currentAmount: { increment: amountToAdd },
+                  },
+                });
+
+                await tx.campaign.update({
+                  where: {
+                    id: existing.p2pPage.campaignId,
+                    organizationId: reference.organizationId,
+                  },
+                  data: {
+                    currentAmount: { increment: amountToAdd },
+                  },
+                });
+              } else if (existing.campaignId) {
+                await tx.campaign.update({
+                  where: {
+                    id: existing.campaignId,
+                    organizationId: reference.organizationId,
+                  },
+                  data: {
+                    currentAmount: { increment: amountToAdd },
+                  },
+                });
+              }
+            }
+
+            const updated = await tx.donation.findFirst({
               where: {
                 id: existing.id,
                 organizationId: reference.organizationId,
               },
             });
-            return current ?? existing;
-          }
-
-          if (status === 'SUCCEEDED') {
-            const amountToAdd = existing.amount;
-
-            if (existing.p2pPageId && existing.p2pPage?.campaignId) {
-              await tx.campaignP2PPage.update({
-                where: {
-                  id: existing.p2pPageId,
-                  organizationId: reference.organizationId,
-                },
-                data: {
-                  currentAmount: { increment: amountToAdd },
-                },
-              });
-
-              await tx.campaign.update({
-                where: {
-                  id: existing.p2pPage.campaignId,
-                  organizationId: reference.organizationId,
-                },
-                data: {
-                  currentAmount: { increment: amountToAdd },
-                },
-              });
-            } else if (existing.campaignId) {
-              await tx.campaign.update({
-                where: {
-                  id: existing.campaignId,
-                  organizationId: reference.organizationId,
-                },
-                data: {
-                  currentAmount: { increment: amountToAdd },
-                },
-              });
-            }
-          }
-
-          const updated = await tx.donation.findFirst({
-            where: {
-              id: existing.id,
-              organizationId: reference.organizationId,
-            },
-          });
-          return updated ?? existing;
-        },
-        { isolationLevel: 'Serializable' },
-      );
-    } catch (err) {
-      if (
-        err instanceof Prisma.PrismaClientKnownRequestError &&
-        err.code === 'P2002'
-      ) {
-        throw new ConflictException('Replay de webhook detectado');
+            return updated ?? existing;
+          },
+          { isolationLevel: 'Serializable' },
+        );
+      } catch (err) {
+        if (
+          err instanceof Prisma.PrismaClientKnownRequestError &&
+          err.code === 'P2002'
+        ) {
+          throw new ConflictException('Replay de webhook detectado');
+        }
+        if (
+          err instanceof Prisma.PrismaClientKnownRequestError &&
+          err.code === 'P2034'
+        ) {
+          lastConcurrencyError = err;
+          continue;
+        }
+        throw err;
       }
-      throw err;
     }
+
+    throw lastConcurrencyError;
   }
 
   async handleCallback(input: {
@@ -354,6 +366,10 @@ export class DonationsService {
   }
 
   // --- Endpoints para Portal Donante ---
+
+  private isAdminRole(role?: string): boolean {
+    return role === 'ADMIN' || role === 'SUPERADMIN';
+  }
 
   private async findMemberForUser(orgId: string, user: AuthUser) {
     if (!user || (!user.email && !user.rut)) {
@@ -425,8 +441,9 @@ export class DonationsService {
     user: AuthUser,
     lookup: Prisma.DonationWhereInput,
   ): Promise<ReceiptDonation> {
-    const member = await this.findMemberForUser(orgId, user);
-    if (!member) {
+    const isAdmin = this.isAdminRole(user?.role);
+    const member = isAdmin ? null : await this.findMemberForUser(orgId, user);
+    if (!isAdmin && !member) {
       this.logger.warn(
         `denied_attempt: receipt ownership could not be resolved in org ${orgId}`,
       );
@@ -434,13 +451,15 @@ export class DonationsService {
     }
 
     const donation = await this.prisma.donation.findFirst({
-      where: { ...lookup, organizationId: orgId, memberId: member.id },
+      where: isAdmin
+        ? { ...lookup, organizationId: orgId }
+        : { ...lookup, organizationId: orgId, memberId: member!.id },
       include: receiptDonationInclude,
     });
 
-    if (!donation || !donation.member) {
+    if (!donation || (!isAdmin && !donation.member)) {
       this.logger.warn(
-        `denied_attempt: receipt ownership verification failed for member ${member.id} in org ${orgId}`,
+        `denied_attempt: receipt ownership verification failed in org ${orgId}`,
       );
       throw new NotFoundException('Receipt not found');
     }
@@ -452,9 +471,6 @@ export class DonationsService {
     orgId: string,
     donation: ReceiptDonation,
   ): Promise<Buffer> {
-    if (!donation.member) {
-      throw new NotFoundException('Receipt not found');
-    }
     const member = donation.member;
     const org = donation.organization;
     const pdfDoc = await PDFDocument.create();
@@ -523,8 +539,11 @@ export class DonationsService {
 
     drawRow('No. Recibo:', donation.id);
     drawRow('Fecha:', new Date(donation.createdAt).toISOString().slice(0, 10));
-    drawRow('Donante:', `${member.firstName} ${member.lastName}`);
-    drawRow('RUT Donante:', member.rut || 'N/A');
+    drawRow(
+      'Donante:',
+      member ? `${member.firstName} ${member.lastName}` : 'Donante anónimo',
+    );
+    drawRow('RUT Donante:', member?.rut || 'N/A');
     drawRow('Campana:', donation.campaign?.name || 'Aporte General');
 
     const amountClp = Math.round(Number(donation.amount));
@@ -575,8 +594,9 @@ export class DonationsService {
     donationId: string,
     status: 'PAUSED' | 'CANCELLED' | 'ACTIVE',
   ) {
-    const member = await this.findMemberForUser(orgId, user);
-    if (!member) {
+    const isAdmin = this.isAdminRole(user?.role);
+    const member = isAdmin ? null : await this.findMemberForUser(orgId, user);
+    if (!isAdmin && !member) {
       this.logger.warn(
         `denied_attempt: No member found for user ${user?.email} in org ${orgId}`,
       );
@@ -587,16 +607,43 @@ export class DonationsService {
       where: { id: donationId, organizationId: orgId },
     });
 
-    if (!donation || donation.memberId !== member.id) {
+    if (!donation || (!isAdmin && donation.memberId !== member!.id)) {
       this.logger.warn(
-        `denied_attempt: recurring status change on donation ${donationId} denied for member ${member.id} in org ${orgId}`,
+        `denied_attempt: recurring status change on donation ${donationId} denied in org ${orgId}`,
       );
       throw new NotFoundException('Donation not found');
     }
 
-    return this.prisma.donation.update({
-      where: { id: donation.id },
-      data: { recurringStatus: status },
+    const updated = await this.prisma.$transaction(async (tx) => {
+      if (donation.subscriptionId) {
+        // El bloqueo de la fila de la suscripción serializa PATCH concurrentes
+        // y garantiza que suscripción y todas sus donaciones terminen iguales.
+        await tx.recurringSubscription.updateMany({
+          where: { id: donation.subscriptionId, organizationId: orgId },
+          data: { status },
+        });
+        await tx.donation.updateMany({
+          where: {
+            subscriptionId: donation.subscriptionId,
+            organizationId: orgId,
+          },
+          data: { recurringStatus: status },
+        });
+        const refreshed = await tx.donation.findFirst({
+          where: { id: donation.id, organizationId: orgId },
+        });
+        if (!refreshed) {
+          throw new NotFoundException('Donation not found');
+        }
+        return refreshed;
+      }
+
+      return tx.donation.update({
+        where: { id: donation.id },
+        data: { recurringStatus: status },
+      });
     });
+
+    return updated;
   }
 }

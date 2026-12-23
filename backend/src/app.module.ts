@@ -18,6 +18,8 @@ import { CommunityModule } from './modules/community/community.module';
 import { AiSecurityModule } from './modules/ai-security/ai-security.module';
 import { AiGatewayModule } from './modules/ai-gateway/ai-gateway.module';
 import { ObservabilityModule } from './modules/observability/observability.module';
+import { PublicationsModule } from './modules/publications/publications.module';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 
 const isDevelopment = process.env.NODE_ENV !== 'production';
 const lokiHost = process.env.LOKI_HOST?.trim();
@@ -96,6 +98,8 @@ const logTransport = isDevelopment
     AiSecurityModule,
     AiGatewayModule,
     ObservabilityModule,
+    PublicationsModule,
+    SubscriptionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
