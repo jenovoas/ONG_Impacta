@@ -311,7 +311,7 @@ export const PortalDonante: React.FC = () => {
 
         {/* Footer info */}
         <footer className="flex flex-col sm:flex-row items-center justify-between gap-2 text-gray-500 text-xs font-bold uppercase tracking-widest pt-4 border-t border-white/5">
-          <p>Impacta+ — Ecosistema de Conservación & Recaudación · Operado por Pingüino Seguro</p>
+          <p>Impacta+ — Ecosistema de Conservación & Recaudación · Operado por Pinguino Seguro</p>
           <p>Total registros: {donations.length}</p>
         </footer>
       </main>
