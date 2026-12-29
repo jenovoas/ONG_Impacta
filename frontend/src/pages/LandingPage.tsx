@@ -138,7 +138,7 @@ export const LandingPage: React.FC = () => {
       <div className="relative z-10 flex min-h-screen flex-col">
         {/* Top Navbar */}
         <header className="sticky top-0 z-50 border-b border-white/15 bg-[#07131b]/85 backdrop-blur-md">
-          <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6 md:h-20 md:gap-6 md:py-0">
+          <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6 md:h-20 md:gap-3 md:py-0 xl:gap-6">
             {/* Brand Logo */}
             <Link to="/" className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:gap-3">
               {/* TODO: reemplazar por el logo definitivo aprobado. */}
@@ -154,13 +154,13 @@ export const LandingPage: React.FC = () => {
             </Link>
 
             {/* Navigation Links */}
-            <nav aria-label="Navegación principal" className="hidden items-center gap-5 text-sm font-medium text-[#d1d8e0] lg:flex">
-              <a href="#hero" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Inicio</a>
-              <a href="#modules" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Qué hacemos</a>
-              <a href="#how-it-works" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Cómo funciona</a>
-              <a href="#why-us" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Por qué Impacta+</a>
-              <a href="#impact" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Impacto</a>
-              <Link to="/normativa" className="flex min-h-11 min-w-11 items-center justify-center px-1 hover:text-[#80d8ff]">Normativa</Link>
+            <nav aria-label="Navegación principal" className="hidden shrink-0 items-center gap-2 text-xs font-medium text-[#d1d8e0] lg:flex xl:gap-5 xl:text-sm">
+              <a href="#hero" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Inicio</a>
+              <a href="#modules" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Qué hacemos</a>
+              <a href="#how-it-works" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Cómo funciona</a>
+              <a href="#why-us" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Por qué Impacta+</a>
+              <a href="#impact" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Impacto</a>
+              <Link to="/normativa" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Normativa</Link>
             </nav>
 
             {/* Actions */}
@@ -171,8 +171,8 @@ export const LandingPage: React.FC = () => {
               >
                 Ingresar
               </Link>
-              <Link to="/login" className="hidden min-h-11 items-center whitespace-nowrap px-2 text-xs font-medium text-[#c2d4de] underline decoration-white/30 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:inline-flex sm:text-sm">
-                Crear página para apoyar
+              <Link to="/login" className="hidden min-h-11 items-center whitespace-nowrap px-1 text-xs font-medium text-[#c2d4de] underline decoration-white/30 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff] sm:inline-flex xl:px-2 xl:text-sm">
+                Crear campaña
               </Link>
             </div>
           </div>
@@ -205,7 +205,6 @@ export const LandingPage: React.FC = () => {
               </a>
               <a href="#how-it-works" className="flex min-h-11 items-center gap-2 px-1 text-sm font-semibold text-[#d3dbe3] underline decoration-white/35 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Conocer cómo participar <ChevronDown aria-hidden="true" className="h-4 w-4" /></a>
             </div>
-            <p className="hero-enter hero-enter-4 max-w-xl text-xs leading-relaxed text-[#aebbc3] sm:text-sm">Desde el panel, el equipo puede crear una página para una campaña y compartirla para reunir aportes.</p>
             </div>
             <div aria-hidden="true" className="hidden min-h-[18rem] md:block" />
           </div>
