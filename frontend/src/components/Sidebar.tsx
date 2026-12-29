@@ -323,7 +323,7 @@ export const Sidebar: React.FC = () => {
             Cerrar sesión
           </button>
           <p className="mt-2 text-center text-[11px] font-medium text-[#aab4c0]">
-            Operado por <span className="text-[#d5dce4]">Pingüino Seguro</span>
+            Operado por <span className="text-[#d5dce4]">Pinguino Seguro</span>
           </p>
         </div>
       </aside>
