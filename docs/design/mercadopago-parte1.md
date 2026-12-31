@@ -40,8 +40,13 @@ restringidos, si `MERCADOPAGO_ENV` no es `sandbox`, si el token no empieza con
   (`items` CLP entero, cantidad 1, `external_reference=id` de la donación,
   `payer.email` si viene, `notification_url`, `back_urls`) y devuelve
   `sandbox_init_point` validado contra hosts `*.mercadopago.*`.
-- `POST /p2p/:slug/donations` (público, UI mínima): misma creación para una
-  página P2P activa; cuerpo `{ amount, payerEmail? }`.
+- `POST /p2p/:slug/donations` (público, UI mínima): crea la donación para una
+  página P2P activa y devuelve **solo** `{ paymentUrl }` (nunca la fila interna
+  con `organizationId` ni otros ids). Si los pagos están apagados (flag global,
+  organización o credenciales no válidas) responde `503 PAYMENTS_UNAVAILABLE`
+  sin crear ninguna fila. Hereda el rate limit global de la app: **30 req/min
+  por IP real** (`ThrottlerGuard` global, sin `@Throttle` específico).
+  Cuerpo `{ amount, payerEmail? }`.
 - `GET /p2p/:slug/payments` (público): `{ enabled: boolean }` para la UI.
 - `POST /donations/mercadopago/webhook` (público, 200): verifica `x-signature`
   (`ts`/`v1`, HMAC-SHA256 sobre `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`,
@@ -61,4 +66,37 @@ restringidos, si `MERCADOPAGO_ENV` no es `sandbox`, si el token no empieza con
 La confirmación reutiliza `DonationsService.confirmDonation` (transacción
 `Serializable`) que actualiza contadores de campaña y página P2P una sola vez.
 Un pago rechazado/cancelado queda `FAILED` sin sumar; un reintento crea una
-donación nueva.
+donación nueva. Si en la misma preferencia un aviso `rejected` deja la donación
+`FAILED` y luego llega un `approved` verificado con otro id de pago, la donación
+pasa a `SUCCEEDED` y suma los contadores una sola vez. En cambio, un
+`rejected`/`cancelled` posterior a un `SUCCEEDED` nunca baja el estado.
+
+## Requisito de activación antes de cobrar de verdad
+
+**Pendiente bloqueante para producción:** los estados de Mercado Pago
+`refunded` (reembolso) y `charged_back` (contracargo) hoy se ignoran en la
+reconciliación; una donación reembolsada o con contracargo seguiría `SUCCEEDED`
+y sumada en los contadores de campaña/P2P. Antes de habilitar cobros reales
+(`MERCADOPAGO_ENV=production` o token no `TEST-`) se debe implementar la
+reversión auditada (por ejemplo estado local `REFUNDED`/`REVERSED` o
+`FAILED` con motivo, y decremento transaccional de contadores sin doble
+descuento por avisos repetidos). La Parte 1 en modo prueba no lo implementa.
+
+## Despliegue y proxy (Fenix)
+
+- `infrastructure/fenix/compose.fenix.yaml` monta en solo lectura el directorio
+  de claves `IMPACTA_MERCADOPAGO_SECRETS_DIR` (por defecto
+  `/etc/impacta/mercadopago` en host) en `/etc/impacta/mercadopago` y fija
+  `MERCADOPAGO_ENV_FILE=/etc/impacta/mercadopago/mercadopago.env`.
+  Variables del proceso con default apagado: `PAYMENTS_ENABLED=${PAYMENTS_ENABLED:-false}`,
+  `MERCADOPAGO_ENABLED_ORGS`, `PAYMENTS_API_PUBLIC_URL`, `MERCADOPAGO_WEBHOOK_URL`;
+  frontend recibe `VITE_PAYMENTS_ENABLED=${VITE_PAYMENTS_ENABLED:-false}` en build.
+- El backend corre como `USER 10001:10001` (`backend/Dockerfile`). El archivo
+  de claves debe ser propiedad de uid/gid `10001:10001` en el host y modo
+  `0600` (`chown 10001:10001`, `chmod 0600`); si el uid no coincide el backend
+  lo rechaza y queda apagado.
+- Los nginx de `infrastructure/fenix/nginx.conf` e
+  `infra/nginx/impacta.pinguinoseguro.cl.conf` reenvían `X-Request-Id` con
+  `proxy_set_header X-Request-Id $http_x_request_id;`, sin generarlo ni
+  reemplazarlo, porque `x-request-id` forma parte del manifest de firma del
+  webhook de Mercado Pago. No se debe añadir un proxy que lo sobrescriba.

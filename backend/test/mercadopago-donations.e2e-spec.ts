@@ -245,13 +245,25 @@ describe('Mercado Pago Parte 1 (e2e)', () => {
       .post(`/p2p/${page.slug}/donations`)
       .send({ amount: 15000, payerEmail: 'donante@example.com' })
       .expect(201);
-    expect(created.body.status).toBe('PENDING');
-    expect(created.body.paymentUrl).toContain('sandbox.mercadopago.com');
+    expect(created.body).toEqual({
+      paymentUrl: expect.stringContaining('sandbox.mercadopago.com'),
+    });
+    expect(Object.keys(created.body)).toEqual(['paymentUrl']);
+
+    const storedDonation = await db.donation.findFirstOrThrow({
+      where: {
+        organizationId: orgId,
+        p2pPageId: page.id,
+        status: 'PENDING',
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    const donationId = storedDonation.id;
 
     paymentsById.set('111111', {
       id: 111111,
       status: 'approved',
-      external_reference: created.body.id,
+      external_reference: donationId,
       transaction_amount: 15000,
       currency_id: 'CLP',
     });
@@ -277,7 +289,7 @@ describe('Mercado Pago Parte 1 (e2e)', () => {
     expect(replay.body).toMatchObject({ status: 'SUCCEEDED', duplicate: true });
     await expectSummary(1, 15000);
     const afterReplay = await db.donation.findUniqueOrThrow({
-      where: { id: created.body.id },
+      where: { id: donationId },
     });
     expect(afterReplay.status).toBe('SUCCEEDED');
     expect(afterReplay.captureId).toBe('111111');
@@ -429,5 +441,270 @@ describe('Mercado Pago Parte 1 (e2e)', () => {
     await request(app.getHttpServer())
       .get(`/donations/mercadopago/status/${created.body.id}/${'f'.repeat(64)}`)
       .expect(401);
+  });
+
+  it('ruta pública devuelve solo paymentUrl y con pagos apagados responde 503 sin crear nada', async () => {
+    const donor = await db.member.create({
+      data: {
+        organizationId: orgId,
+        firstName: 'Belen',
+        lastName: 'Soto',
+        email: 'belen@example.com',
+        rut: '2-7',
+      },
+    });
+    const campaign = await db.campaign.create({
+      data: {
+        organizationId: orgId,
+        name: 'Campaña pública',
+        goalAmount: 50000,
+      },
+    });
+    const page = await db.campaignP2PPage.create({
+      data: {
+        organizationId: orgId,
+        campaignId: campaign.id,
+        memberId: donor.id,
+        slug: 'reto-publico',
+        title: 'Reto público',
+        personalGoal: 50000,
+      },
+    });
+
+    const before = await db.donation.count();
+    const enabledRes = await request(app.getHttpServer())
+      .post(`/p2p/${page.slug}/donations`)
+      .send({ amount: 4000 })
+      .expect(201);
+    expect(enabledRes.body).toEqual({
+      paymentUrl: expect.stringContaining('sandbox.mercadopago.com'),
+    });
+    expect(Object.keys(enabledRes.body)).toEqual(['paymentUrl']);
+    expect(await db.donation.count()).toBe(before + 1);
+
+    const previousEnabled = process.env.PAYMENTS_ENABLED;
+    process.env.PAYMENTS_ENABLED = 'false';
+    try {
+      const beforeOff = await db.donation.count();
+      const offRes = await request(app.getHttpServer())
+        .post(`/p2p/${page.slug}/donations`)
+        .send({ amount: 4000 })
+        .expect(503);
+      expect(offRes.body).toMatchObject({ error: 'PAYMENTS_UNAVAILABLE' });
+      expect(await db.donation.count()).toBe(beforeOff);
+    } finally {
+      if (previousEnabled === undefined) delete process.env.PAYMENTS_ENABLED;
+      else process.env.PAYMENTS_ENABLED = previousEnabled;
+    }
+  });
+
+  it('rejected y luego approved con otro pago pasa a SUCCEEDED una sola vez; avisos repetidos e inverso no bajan el estado', async () => {
+    const donor = await db.member.create({
+      data: {
+        organizationId: orgId,
+        firstName: 'Carla',
+        lastName: 'Rojas',
+        email: 'carla@example.com',
+        rut: '3-5',
+      },
+    });
+    const campaign = await db.campaign.create({
+      data: {
+        organizationId: orgId,
+        name: 'Campaña transiciones',
+        goalAmount: 100000,
+      },
+    });
+    const page = await db.campaignP2PPage.create({
+      data: {
+        organizationId: orgId,
+        campaignId: campaign.id,
+        memberId: donor.id,
+        slug: 'reto-transiciones',
+        title: 'Reto transiciones',
+        personalGoal: 50000,
+      },
+    });
+
+    const baselineSummary = (
+      await request(app.getHttpServer())
+        .get('/organizations/me/summary')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200)
+    ).body;
+
+    const first = await request(app.getHttpServer())
+      .post('/donations')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        amount: 7000,
+        currency: 'CLP',
+        campaignId: campaign.id,
+        p2pPageId: page.id,
+      })
+      .expect(201);
+
+    paymentsById.set('888888', {
+      id: 888888,
+      status: 'rejected',
+      external_reference: first.body.id,
+      transaction_amount: 7000,
+      currency_id: 'CLP',
+    });
+    const rejected = await postWebhook('888888').expect(200);
+    expect(rejected.body).toMatchObject({
+      status: 'FAILED',
+      applied: true,
+    });
+    const afterRejectedSummary = (
+      await request(app.getHttpServer())
+        .get('/organizations/me/summary')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200)
+    ).body;
+    expect(afterRejectedSummary.donationsCount).toBe(
+      baselineSummary.donationsCount,
+    );
+    expect(Number(afterRejectedSummary.totalAmount)).toBe(
+      Number(baselineSummary.totalAmount),
+    );
+    expect(
+      Number(
+        (await db.campaignP2PPage.findUniqueOrThrow({ where: { id: page.id } }))
+          .currentAmount,
+      ),
+    ).toBe(0);
+
+    paymentsById.set('888889', {
+      id: 888889,
+      status: 'approved',
+      external_reference: first.body.id,
+      transaction_amount: 7000,
+      currency_id: 'CLP',
+    });
+    const approvedAfterRejected = await postWebhook('888889').expect(200);
+    expect(approvedAfterRejected.body).toMatchObject({
+      status: 'SUCCEEDED',
+      applied: true,
+    });
+
+    const afterApprovedSummary = (
+      await request(app.getHttpServer())
+        .get('/organizations/me/summary')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200)
+    ).body;
+    expect(afterApprovedSummary.donationsCount).toBe(
+      baselineSummary.donationsCount + 1,
+    );
+    expect(Number(afterApprovedSummary.totalAmount)).toBe(
+      Number(baselineSummary.totalAmount) + 7000,
+    );
+    expect(
+      Number(
+        (await db.campaignP2PPage.findUniqueOrThrow({ where: { id: page.id } }))
+          .currentAmount,
+      ),
+    ).toBe(7000);
+    expect(
+      Number(
+        (await db.campaign.findUniqueOrThrow({ where: { id: campaign.id } }))
+          .currentAmount,
+      ),
+    ).toBe(7000);
+    const storedFirst = await db.donation.findUniqueOrThrow({
+      where: { id: first.body.id },
+    });
+    expect(storedFirst.status).toBe('SUCCEEDED');
+    expect(storedFirst.captureId).toBe('888889');
+
+    const repeatedRejected = await postWebhook('888888').expect(200);
+    expect(repeatedRejected.body).toMatchObject({
+      status: 'SUCCEEDED',
+      applied: false,
+    });
+    const repeatedApproved = await postWebhook('888889').expect(200);
+    expect(repeatedApproved.body).toMatchObject({
+      status: 'SUCCEEDED',
+      duplicate: true,
+    });
+    const afterRepeatsSummary = (
+      await request(app.getHttpServer())
+        .get('/organizations/me/summary')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200)
+    ).body;
+    expect(afterRepeatsSummary.donationsCount).toBe(
+      baselineSummary.donationsCount + 1,
+    );
+    expect(Number(afterRepeatsSummary.totalAmount)).toBe(
+      Number(baselineSummary.totalAmount) + 7000,
+    );
+    expect(
+      Number(
+        (await db.campaignP2PPage.findUniqueOrThrow({ where: { id: page.id } }))
+          .currentAmount,
+      ),
+    ).toBe(7000);
+
+    // Orden inverso: approved primero y rejected después nunca baja SUCCEEDED.
+    const second = await request(app.getHttpServer())
+      .post('/donations')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        amount: 3000,
+        currency: 'CLP',
+        campaignId: campaign.id,
+        p2pPageId: page.id,
+      })
+      .expect(201);
+    paymentsById.set('888890', {
+      id: 888890,
+      status: 'approved',
+      external_reference: second.body.id,
+      transaction_amount: 3000,
+      currency_id: 'CLP',
+    });
+    const approvedFirst = await postWebhook('888890').expect(200);
+    expect(approvedFirst.body).toMatchObject({
+      status: 'SUCCEEDED',
+      applied: true,
+    });
+
+    paymentsById.set('888891', {
+      id: 888891,
+      status: 'rejected',
+      external_reference: second.body.id,
+      transaction_amount: 3000,
+      currency_id: 'CLP',
+    });
+    const rejectedLater = await postWebhook('888891').expect(200);
+    expect(rejectedLater.body).toMatchObject({
+      status: 'SUCCEEDED',
+      applied: false,
+    });
+    const storedSecond = await db.donation.findUniqueOrThrow({
+      where: { id: second.body.id },
+    });
+    expect(storedSecond.status).toBe('SUCCEEDED');
+    expect(storedSecond.captureId).toBe('888890');
+    const finalSummary = (
+      await request(app.getHttpServer())
+        .get('/organizations/me/summary')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200)
+    ).body;
+    expect(finalSummary.donationsCount).toBe(
+      baselineSummary.donationsCount + 2,
+    );
+    expect(Number(finalSummary.totalAmount)).toBe(
+      Number(baselineSummary.totalAmount) + 10000,
+    );
+    expect(
+      Number(
+        (await db.campaignP2PPage.findUniqueOrThrow({ where: { id: page.id } }))
+          .currentAmount,
+      ),
+    ).toBe(10000);
   });
 });

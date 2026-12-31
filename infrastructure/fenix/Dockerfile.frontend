@@ -6,6 +6,8 @@ RUN npm ci --include=dev
 COPY frontend/ ./
 ENV NODE_ENV=production
 ENV VITE_API_URL=
+ARG VITE_PAYMENTS_ENABLED=false
+ENV VITE_PAYMENTS_ENABLED=${VITE_PAYMENTS_ENABLED}
 RUN npm run build
 FROM nginxinc/nginx-unprivileged:1.31.7-alpine3.24
 USER root

@@ -284,12 +284,22 @@ export class MercadoPagoPaymentsService {
       };
     }
 
-    if (donation.status !== 'PENDING') {
+    // Un rechazo/cancelación posterior nunca baja una donación ya SUCCEEDED.
+    if (targetStatus === 'FAILED' && donation.status === 'SUCCEEDED') {
+      return {
+        donationId: donation.id,
+        status: 'SUCCEEDED',
+        applied: false,
+      };
+    }
+
+    // Estado ya en el destino (incluye aviso repetido): no re-confirmar.
+    if (donation.status === targetStatus) {
       return {
         donationId: donation.id,
         status: donation.status as LocalDonationStatus,
         applied: false,
-        duplicate: donation.status === targetStatus,
+        duplicate: true,
       };
     }
 
@@ -304,10 +314,15 @@ export class MercadoPagoPaymentsService {
         targetStatus,
         { eventId },
       );
+      const resultingStatus = (updated?.status ??
+        donation.status ??
+        targetStatus) as LocalDonationStatus;
+      const applied =
+        updated?.status === targetStatus && donation.status !== targetStatus;
       return {
         donationId: donation.id,
-        status: (updated?.status ?? targetStatus) as LocalDonationStatus,
-        applied: true,
+        status: resultingStatus,
+        applied,
       };
     } catch (error) {
       if (error instanceof ConflictException) {

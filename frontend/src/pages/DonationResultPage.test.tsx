@@ -46,7 +46,9 @@ describe('DonationResultPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Pago en proceso' })).toBeInTheDocument();
     expect(
-      screen.getByText('Estamos confirmando tu pago con Mercado Pago. Te avisaremos cuando se acredite.'),
+      screen.getByText(
+        'Estamos confirmando tu pago con Mercado Pago. Mercado Pago todavía está procesando tu pago. Vuelve a abrir esta página más tarde para ver el resultado.',
+      ),
     ).toBeInTheDocument();
   });
 
@@ -56,7 +58,7 @@ describe('DonationResultPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'No pudimos confirmar tu pago' })).toBeInTheDocument();
     expect(
-      screen.getByText('No pudimos confirmar tu pago. No se realizó ningún cargo. Puedes intentarlo nuevamente.'),
+      screen.getByText('No pudimos confirmar tu pago. Mercado Pago no aprobó el pago. Puedes intentarlo nuevamente.'),
     ).toBeInTheDocument();
   });
 

@@ -40,8 +40,23 @@ services:
       NODE_ENV: production
       PORT: 3001
       UPLOAD_DIR: /data/uploads
+      # Mercado Pago en modo prueba: apagado por defecto (dos llaves + credenciales).
+      PAYMENTS_ENABLED: ${PAYMENTS_ENABLED:-false}
+      MERCADOPAGO_ENV_FILE: /etc/impacta/mercadopago/mercadopago.env
+      MERCADOPAGO_ENABLED_ORGS: ${MERCADOPAGO_ENABLED_ORGS:-}
+      PAYMENTS_API_PUBLIC_URL: ${PAYMENTS_API_PUBLIC_URL:-}
+      MERCADOPAGO_WEBHOOK_URL: ${MERCADOPAGO_WEBHOOK_URL:-}
     volumes:
       - impacta_uploads:/data/uploads
+      # Archivo de claves fuera del repo. El backend corre como UID/GID 10001
+      # y exige dueño 10001:10001 y modo 0600; en host:
+      #   install -d -m 0700 -o 10001 -g 10001 /etc/impacta/mercadopago
+      #   install -m 0600 -o 10001 -g 10001 /dev/null \
+      #     /etc/impacta/mercadopago/mercadopago.env
+      # Montar el directorio permite que, si el archivo aún no existe, el
+      # contenedor arranque con pagos apagados en lugar de crear un directorio
+      # con el nombre del archivo. La ruta del host es configurable.
+      - ${IMPACTA_MERCADOPAGO_SECRETS_DIR:-/etc/impacta/mercadopago}:/etc/impacta/mercadopago:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -69,6 +84,10 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/fenix/Dockerfile.frontend
+      args:
+        # Apagado por defecto: el formulario mínimo solo se compila si se pide
+        # explícitamente y el backend además habilita la organización.
+        VITE_PAYMENTS_ENABLED: ${VITE_PAYMENTS_ENABLED:-false}
     ports:
       - "127.0.0.1:8085:8080"
     depends_on:

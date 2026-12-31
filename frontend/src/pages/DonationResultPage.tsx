@@ -59,7 +59,7 @@ export default function DonationResultPage() {
         <XCircle aria-hidden="true" className="mx-auto h-10 w-10 text-error" />
         <h1 className="mt-4 font-headline text-2xl font-semibold text-white">No pudimos confirmar tu pago</h1>
         <p className="mt-3 text-on-surface-variant">
-          No pudimos confirmar tu pago. No se realizó ningún cargo. Puedes intentarlo nuevamente.
+          No pudimos confirmar tu pago. Mercado Pago no aprobó el pago. Puedes intentarlo nuevamente.
         </p>
       </>
     );
@@ -69,7 +69,7 @@ export default function DonationResultPage() {
         <Clock3 aria-hidden="true" className="mx-auto h-10 w-10 text-tertiary" />
         <h1 className="mt-4 font-headline text-2xl font-semibold text-white">Pago en proceso</h1>
         <p className="mt-3 text-on-surface-variant">
-          Estamos confirmando tu pago con Mercado Pago. Te avisaremos cuando se acredite.
+          Estamos confirmando tu pago con Mercado Pago. Mercado Pago todavía está procesando tu pago. Vuelve a abrir esta página más tarde para ver el resultado.
         </p>
       </>
     );

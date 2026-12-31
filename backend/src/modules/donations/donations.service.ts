@@ -203,12 +203,32 @@ export class DonationsService {
   ) {
     const page = await this.prisma.campaignP2PPage.findFirst({
       where: { slug, status: 'ACTIVE' },
-      select: { id: true, organizationId: true, campaignId: true },
+      select: {
+        id: true,
+        organizationId: true,
+        campaignId: true,
+        organization: { select: { id: true, slug: true, config: true } },
+      },
     });
     if (!page) {
       throw new NotFoundException('Public P2P Page not found');
     }
-    return this.create(page.organizationId, {
+
+    const activation = this.paymentsConfig
+      ? this.paymentsConfig.resolveOrganization({
+          id: page.organization.id,
+          slug: page.organization.slug,
+          config: page.organization.config,
+        })
+      : { enabled: false, reason: 'payments_not_configured' };
+    if (!activation.enabled) {
+      throw new ServiceUnavailableException({
+        message: 'Las donaciones en línea no están disponibles.',
+        error: 'PAYMENTS_UNAVAILABLE',
+      });
+    }
+
+    const donation = await this.create(page.organizationId, {
       amount: dto.amount,
       currency: 'CLP',
       campaignId: page.campaignId,
@@ -216,6 +236,14 @@ export class DonationsService {
       sourceType: 'P2P',
       payerEmail: dto.payerEmail,
     });
+    if (!('paymentUrl' in donation) || !donation.paymentUrl) {
+      throw new ServiceUnavailableException({
+        message: 'Las donaciones en línea no están disponibles.',
+        error: 'PAYMENTS_UNAVAILABLE',
+      });
+    }
+    // Ruta pública: nunca exponer la fila interna (organizationId, ids, etc.).
+    return { paymentUrl: donation.paymentUrl };
   }
 
   async findAll(orgId: string) {
@@ -317,8 +345,14 @@ export class DonationsService {
               });
             }
 
-            // Un estado final (SUCCEEDED/FAILED) nunca se reescribe.
-            if (existing.status !== 'PENDING') {
+            // Reglas de transición:
+            // - PENDING -> SUCCEEDED/FAILED
+            // - FAILED -> SUCCEEDED (pago aprobado verificado con otra tarjeta
+            //   dentro de la misma preferencia; Checkout Pro puede reintentar)
+            // - SUCCEEDED nunca baja a FAILED (rechazo/cancelación posterior se ignora)
+            const allowedFrom =
+              status === 'SUCCEEDED' ? ['PENDING', 'FAILED'] : ['PENDING'];
+            if (!allowedFrom.includes(existing.status)) {
               return existing;
             }
 
@@ -326,7 +360,7 @@ export class DonationsService {
               where: {
                 id: existing.id,
                 organizationId: reference.organizationId,
-                status: 'PENDING',
+                status: { in: allowedFrom },
               },
               data: {
                 status,

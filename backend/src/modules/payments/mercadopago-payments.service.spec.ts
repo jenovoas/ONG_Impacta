@@ -173,6 +173,65 @@ describe('MercadoPagoPaymentsService', () => {
     );
   });
 
+  it('aprobado verificado tras FAILED con otro pago pasa a SUCCEEDED', async () => {
+    prisma.donation.findUnique.mockResolvedValue({
+      ...donationPending,
+      status: 'FAILED',
+      captureId: 'rejected-old',
+    });
+    client.getPayment.mockResolvedValue(payment({ id: '654321' }));
+    donationsService.confirmDonation.mockResolvedValue({
+      ...donationPending,
+      status: 'SUCCEEDED',
+      captureId: '654321',
+    });
+
+    const result = await service.handleWebhook({
+      ...webhookHeaders('654321'),
+      body: { type: 'payment', data: { id: '654321' } },
+      query: {},
+    });
+
+    expect(result).toMatchObject({
+      received: true,
+      status: 'SUCCEEDED',
+      applied: true,
+    });
+    expect(donationsService.confirmDonation).toHaveBeenCalledWith(
+      {
+        donationId: 'donation-1',
+        captureId: '654321',
+        organizationId: 'org-1',
+      },
+      'SUCCEEDED',
+      { eventId: 'mp_payment:654321:SUCCEEDED' },
+    );
+  });
+
+  it('rechazado posterior a SUCCEEDED no baja el estado ni re-confirma', async () => {
+    prisma.donation.findUnique.mockResolvedValue({
+      ...donationPending,
+      status: 'SUCCEEDED',
+      captureId: 'approved-old',
+    });
+    client.getPayment.mockResolvedValue(
+      payment({ id: '654322', status: 'rejected', rawStatus: 'rejected' }),
+    );
+
+    const result = await service.handleWebhook({
+      ...webhookHeaders('654322'),
+      body: { type: 'payment', data: { id: '654322' } },
+      query: {},
+    });
+
+    expect(result).toMatchObject({
+      received: true,
+      status: 'SUCCEEDED',
+      applied: false,
+    });
+    expect(donationsService.confirmDonation).not.toHaveBeenCalled();
+  });
+
   it('aviso repetido no duplica ni re-confirma', async () => {
     prisma.donation.findUnique
       .mockResolvedValueOnce(donationPending)

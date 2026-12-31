@@ -62,7 +62,10 @@ describe('DonationsService Mercado Pago checkout', () => {
       },
       member: { findUnique: jest.fn() },
       campaign: { findUnique: jest.fn() },
-      campaignP2PPage: { findUnique: jest.fn() },
+      campaignP2PPage: {
+        findUnique: jest.fn(),
+        findFirst: jest.fn(),
+      },
       donation: {
         create: jest.fn(),
         update: jest.fn(),
@@ -172,6 +175,84 @@ describe('DonationsService Mercado Pago checkout', () => {
       /^https:\/\/impacta\.test\/api\/donations\/mercadopago\/return\/donation-uuid-1\/[0-9a-f]{64}$/,
     );
     expect(prisma.donation.update).not.toHaveBeenCalled();
+  });
+
+  it('ruta pública P2P con pagos apagados responde 503 sin crear donación', async () => {
+    delete process.env.PAYMENTS_ENABLED;
+    prisma.campaignP2PPage.findFirst.mockResolvedValue({
+      id: 'page-1',
+      organizationId: orgId,
+      campaignId: 'campaign-1',
+      organization: {
+        id: orgId,
+        slug: 'impacta',
+        config: { paymentsEnabled: true },
+      },
+    });
+
+    await expect(
+      service.createPublicP2PDonation('reto', { amount: 5000 }),
+    ).rejects.toMatchObject({
+      status: 503,
+      response: { error: 'PAYMENTS_UNAVAILABLE' },
+    });
+    expect(prisma.donation.create).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('ruta pública P2P devuelve solo paymentUrl y no expone la fila interna', async () => {
+    process.env.PAYMENTS_ENABLED = 'true';
+    prisma.campaignP2PPage.findFirst.mockResolvedValue({
+      id: 'page-1',
+      organizationId: orgId,
+      campaignId: 'campaign-1',
+      organization: {
+        id: orgId,
+        slug: 'impacta',
+        config: { paymentsEnabled: true },
+      },
+    });
+    prisma.campaign.findUnique.mockResolvedValue({
+      id: 'campaign-1',
+      organizationId: orgId,
+      name: 'Bosque',
+    });
+    prisma.campaignP2PPage.findUnique.mockResolvedValue({
+      id: 'page-1',
+      organizationId: orgId,
+      campaignId: 'campaign-1',
+      title: 'Reto',
+    });
+    prisma.donation.create.mockImplementation(({ data }: any) =>
+      Promise.resolve({
+        id: 'donation-public-1',
+        organizationId: orgId,
+        campaignId: 'campaign-1',
+        p2pPageId: 'page-1',
+        ...data,
+      }),
+    );
+    (global.fetch as jest.Mock).mockResolvedValue(
+      jsonResponse({
+        id: 'pref-pub-1',
+        sandbox_init_point:
+          'https://sandbox.mercadopago.com/checkout/v1/redirect?pref=pub1',
+      }),
+    );
+
+    const result = await service.createPublicP2PDonation('reto', {
+      amount: 5000,
+      payerEmail: 'donante@example.com',
+    });
+
+    expect(result).toEqual({
+      paymentUrl:
+        'https://sandbox.mercadopago.com/checkout/v1/redirect?pref=pub1',
+    });
+    expect(Object.keys(result)).toEqual(['paymentUrl']);
+    expect(JSON.stringify(result)).not.toContain(orgId);
+    expect(JSON.stringify(result)).not.toContain('donation-public-1');
+    expect(prisma.donation.create).toHaveBeenCalledTimes(1);
   });
 
   it('con clave no-test no llama a MP y no devuelve paymentUrl de cobro', async () => {
