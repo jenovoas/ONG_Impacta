@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { EarthBackground } from '../components/Background/EarthBackground';
+import { PublicFaq } from '../components/PublicFaq';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -160,6 +161,7 @@ export const LandingPage: React.FC = () => {
               <a href="#how-it-works" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Cómo funciona</a>
               <a href="#why-us" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Por qué Impacta+</a>
               <a href="#impact" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Impacto</a>
+              <a href="#faq" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Preguntas frecuentes</a>
               <Link to="/normativa" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Normativa</Link>
             </nav>
 
@@ -440,6 +442,8 @@ export const LandingPage: React.FC = () => {
         </section>
 
 
+
+        <PublicFaq />
 
         {/* CTA Bottom Banner */}
         <section className="relative overflow-hidden border-y border-[#9bdfff]/15 bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,168,255,.17),rgba(4,16,24,.55)_58%,transparent_100%)] py-20">
