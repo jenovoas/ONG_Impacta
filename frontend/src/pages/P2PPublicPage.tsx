@@ -5,7 +5,6 @@ import client from '../api/client';
 import { formatCLP, formatDate } from '../lib/admin';
 import { PaymentsUnavailableNotice } from '../components/PaymentsUnavailableNotice';
 import { P2PDonationForm } from '../components/P2PDonationForm';
-import { PAYMENTS_ENABLED } from '../lib/payments';
 
 // Contrato público de GET /api/p2p/:slug: solo campos públicos,
 // sin IDs internos, email ni datos de socios o donantes.
@@ -31,7 +30,7 @@ export default function P2PPublicPage() {
     queryKey: ['public-p2p-payments', slug],
     queryFn: async () =>
       (await client.get<{ enabled: boolean }>(`/p2p/${slug}/payments`)).data,
-    enabled: Boolean(slug && PAYMENTS_ENABLED),
+    enabled: Boolean(slug),
     retry: false,
   });
 
@@ -61,7 +60,7 @@ export default function P2PPublicPage() {
   const goal = data.personalGoal == null ? null : Number(data.personalGoal);
   const percent = Math.max(0, Math.min(100, Number(data.percentRaised) || 0));
   const donations = data.donations ?? [];
-  const canDonateOnline = PAYMENTS_ENABLED && paymentsStatus?.enabled === true;
+  const canDonateOnline = paymentsStatus?.enabled === true;
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-surface-container-lowest px-4 py-8 text-on-surface sm:px-6 sm:py-12">
@@ -125,7 +124,7 @@ export default function P2PPublicPage() {
           </div>
         </header>
 
-        {canDonateOnline && slug ? <P2PDonationForm slug={slug} /> : <PaymentsUnavailableNotice enabled={false} />}
+        {canDonateOnline && slug ? <P2PDonationForm slug={slug} /> : <PaymentsUnavailableNotice />}
 
         <section className="panel rounded-3xl p-6 sm:p-8" aria-labelledby="p2p-recent-donations">
           <div className="flex items-center gap-3">

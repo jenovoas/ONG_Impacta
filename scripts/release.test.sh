@@ -222,6 +222,7 @@ migrate_line=$(grep -n '^migrate$' "$TEST_EVENTS" | cut -d: -f1)
 (( $(find "$test_root/tmp" -mindepth 1 -maxdepth 1 | wc -l) == 0 ))
 grep -q '/etc/impacta/app.env' "$compose_dir/compose.fenix.yaml"
 grep -q '/etc/impacta/postgres.env' "$compose_dir/compose.fenix.yaml"
+grep -q '/etc/impacta/payments.env' "$compose_dir/compose.fenix.yaml"
 grep -q 'impacta_uploads:/data/uploads' "$compose_dir/compose.fenix.yaml"
 grep -q '127.0.0.1:8085:8080' "$compose_dir/compose.fenix.yaml"
 grep -q 'no-new-privileges:true' "$compose_dir/compose.fenix.yaml"

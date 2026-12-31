@@ -151,13 +151,34 @@ describe('MercadoPagoClient', () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
-  it('valida hosts de redirección de Mercado Pago', () => {
+  it('valida hosts de redirección de Mercado Pago (solo dominios reales)', () => {
     expect(
       validateMercadoPagoRedirectUrl('https://sandbox.mercadopago.com/checkout')
         .hostname,
     ).toBe('sandbox.mercadopago.com');
+    expect(
+      validateMercadoPagoRedirectUrl('https://www.mercadopago.cl/checkout')
+        .hostname,
+    ).toBe('www.mercadopago.cl');
+    expect(
+      validateMercadoPagoRedirectUrl('https://mercadopago.com/checkout')
+        .hostname,
+    ).toBe('mercadopago.com');
+    expect(
+      validateMercadoPagoRedirectUrl('https://www.mercadolibre.com/checkout')
+        .hostname,
+    ).toBe('www.mercadolibre.com');
+    expect(() =>
+      validateMercadoPagoRedirectUrl('https://mercadopago.evil.com/x'),
+    ).toThrow(MercadoPagoClientError);
     expect(() =>
       validateMercadoPagoRedirectUrl('https://mercadopago.com.evil.com/x'),
+    ).toThrow(MercadoPagoClientError);
+    expect(() =>
+      validateMercadoPagoRedirectUrl('https://notmercadopago.com/x'),
+    ).toThrow(MercadoPagoClientError);
+    expect(() =>
+      validateMercadoPagoRedirectUrl('https://mercadolibre.com.evil.com/x'),
     ).toThrow(MercadoPagoClientError);
     expect(() =>
       validateMercadoPagoRedirectUrl('http://sandbox.mercadopago.com/x'),

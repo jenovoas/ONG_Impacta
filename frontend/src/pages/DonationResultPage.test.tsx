@@ -40,26 +40,36 @@ describe('DonationResultPage', () => {
     expect(client.get).toHaveBeenCalledWith(`/donations/mercadopago/status/d-1/${'a'.repeat(64)}`);
   });
 
-  it('muestra pendiente con el mensaje honesto', async () => {
+  it('muestra pendiente con el mensaje exacto sin texto duplicado', async () => {
     vi.mocked(client.get).mockResolvedValue({ data: { id: 'd-1', status: 'PENDING' } });
     renderAt('/pago/resultado/d-1/' + 'a'.repeat(64));
 
     expect(await screen.findByRole('heading', { name: 'Pago en proceso' })).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Estamos confirmando tu pago con Mercado Pago. Mercado Pago todavía está procesando tu pago. Vuelve a abrir esta página más tarde para ver el resultado.',
+        'Mercado Pago todavía está procesando tu pago. Vuelve a abrir esta página más tarde para ver el resultado.',
       ),
     ).toBeInTheDocument();
   });
 
-  it('muestra fallo sin prometer cobro cuando el backend informa FAILED', async () => {
+  it('muestra rechazo con título y texto nuevos y botón principal para volver a la campaña', async () => {
+    vi.mocked(client.get).mockResolvedValue({
+      data: { id: 'd-1', status: 'FAILED', p2pSlug: 'reto-camila' },
+    });
+    renderAt('/pago/resultado/d-1/' + 'a'.repeat(64));
+
+    expect(await screen.findByRole('heading', { name: 'Mercado Pago no aprobó el pago' })).toBeInTheDocument();
+    expect(screen.getByText('Puedes intentarlo nuevamente.')).toBeInTheDocument();
+    const retryLink = screen.getByRole('link', { name: 'Intentar nuevamente' });
+    expect(retryLink).toHaveAttribute('href', '/p2p/reto-camila');
+  });
+
+  it('rechazo sin campaña asociada cae a inicio', async () => {
     vi.mocked(client.get).mockResolvedValue({ data: { id: 'd-1', status: 'FAILED' } });
     renderAt('/pago/resultado/d-1/' + 'a'.repeat(64));
 
-    expect(await screen.findByRole('heading', { name: 'No pudimos confirmar tu pago' })).toBeInTheDocument();
-    expect(
-      screen.getByText('No pudimos confirmar tu pago. Mercado Pago no aprobó el pago. Puedes intentarlo nuevamente.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Mercado Pago no aprobó el pago' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/');
   });
 
   it('sin parámetros firmados muestra error sin consultar estado', () => {
