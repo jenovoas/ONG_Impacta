@@ -137,10 +137,22 @@ export function resolveMercadoPagoWebhookSecret(
 }
 
 /**
- * Comprueba, antes de cualquier llamada saliente, que el modo sea sandbox y
- * que el Access Token sea de prueba (prefijo TEST-). Una credencial de
- * producción o un placeholder nunca habilita llamadas a Mercado Pago.
+ * En modo sandbox se aceptan prefijos TEST- y APP_USR- (Checkout Pro crea la
+ * cuenta vendedora de prueba automáticamente y su Access Token de prueba usa
+ * APP_USR-). El prefijo no acredita que la cuenta sea de prueba: antes de
+ * cualquier preferencia o pago el cliente consulta GET /users/me y exige la
+ * marca explícita test_user.
  */
+export const MERCADOPAGO_TEST_ACCESS_TOKEN_RE =
+  /^(?:TEST-|APP_USR-)[A-Za-z0-9._-]{4,}$/;
+
+export function isMercadoPagoTestAccessToken(accessToken: string): boolean {
+  return (
+    accessToken.length <= 512 &&
+    MERCADOPAGO_TEST_ACCESS_TOKEN_RE.test(accessToken)
+  );
+}
+
 export function resolveMercadoPagoTestApiConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): TestApiConfigResult {
@@ -159,13 +171,10 @@ export function resolveMercadoPagoTestApiConfig(
   if (looksLikePlaceholder(accessToken)) {
     return { ok: false, reason: 'access_token_placeholder' };
   }
-  if (!accessToken.startsWith('TEST-')) {
+  if (!accessToken.startsWith('TEST-') && !accessToken.startsWith('APP_USR-')) {
     return { ok: false, reason: 'access_token_not_test' };
   }
-  if (
-    !/^TEST-[A-Za-z0-9._-]{4,}$/.test(accessToken) ||
-    accessToken.length > 512
-  ) {
+  if (!isMercadoPagoTestAccessToken(accessToken)) {
     return { ok: false, reason: 'access_token_invalid_format' };
   }
 

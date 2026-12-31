@@ -38,7 +38,8 @@ prueba y no realiza llamadas de red.
    (`POST /checkout/preferences`) con `items` (título, cantidad 1, CLP entero),
    `payer.email`, `external_reference = id de la donación`, `notification_url`
    y `back_urls`. Devolver al frontend la URL de inicio de MP
-   (`sandbox_init_point` en modo prueba; validar host `*.mercadopago.*`).
+   (`init_point`; no usar `sandbox_init_point`, validar host
+   `*.mercadopago.*`).
    Mientras la bandera esté apagada no se devuelve `paymentUrl` ni se llama a
    MP.
 3. El retorno del navegador y el webhook son solo disparadores: el estado se
@@ -94,15 +95,17 @@ y la bandera de landing se eliminaron.
 
 Dónde quedó:
 
-- `frontend/src/lib/payments.ts`: `PAYMENTS_ENABLED` (lee
-  `VITE_PAYMENTS_ENABLED === 'true'`, por defecto `false`) y
-  `PAYMENTS_DISABLED_MESSAGE` con el texto exacto.
+- `frontend/src/lib/payments.ts`: `PAYMENTS_DISABLED_MESSAGE` con el texto
+  exacto y `isMercadoPagoCheckoutUrl` para validar dominios reales de Mercado
+  Pago. No existe bandera de build en el frontend (se eliminó la variable
+  `VITE_*` de pagos); el estado se consulta al backend.
 - `frontend/src/components/PaymentsUnavailableNotice.tsx`: muestra el aviso
-  solo si los pagos están apagados; si se enciende la bandera no renderiza
-  nada (las Partes 1/2 agregarán la UI real cuando corresponda).
+  cuando los pagos están apagados; si `GET /p2p/:slug/payments` responde
+  `{ enabled: true }` la página muestra el formulario de donación.
 - `frontend/src/pages/P2PPublicPage.tsx:118`: único lugar donde se muestra el
   aviso, en la página pública de recaudación que sí ve un donante, que antes
-  no tenía botón de pago.
+  no tenía botón de pago. El estado de pagos se consulta al backend con
+  `GET /p2p/:slug/payments` (no con variable de entorno del frontend).
 - `frontend/src/pages/PortalDonante.tsx`: revisado; no ofrece botón/enlace de
   pago, por lo que no se le agregó un CTA.
 - `frontend/src/App.tsx`: sin ruta `/pay`; no se agrega ninguna mientras los
@@ -186,14 +189,15 @@ Impacta sin importar el repositorio ni duplicar tablas de cobros.
   logs solo pueden imprimir nombres de variables y longitudes.
 - **Comprobación previa a la primera llamada**: exigir modo prueba explícito
   (`MERCADOPAGO_ENV=sandbox`), rechazar tokens vacíos o con forma de
-  placeholder y no aceptar credenciales de producción. Para pago único, el
-  Access Token de prueba debe tener prefijo `TEST-`; para Suscripciones, MP
-  usa el Access Token de una aplicación creada dentro de una cuenta vendedora
-  **de prueba** (según `docs/api/payments.md` del repo revisado), por lo que
-  además de `sandbox` se debe exigir una confirmación explícita de cuenta de
-  prueba/identificador de usuario de prueba y abortar antes de cualquier
+  placeholder y no aceptar credenciales de producción. En sandbox el Access
+  Token de prueba puede empezar con `TEST-` o `APP_USR-` (Checkout Pro crea la
+  cuenta vendedora de prueba automáticamente y su credencial usa `APP_USR-`),
+  pero el prefijo no basta: antes de crear preferencias o consultar pagos se
+  debe comprobar con `GET /users/me` que la cuenta traiga `test_user` en
+  `tags`, según confirma la documentación oficial (ver
+  `docs/design/mercadopago-parte1.md`). Abortar antes de cualquier otra
   llamada HTTP si no se puede comprobar. Si falla la comprobación, no hay
-  llamada a MP.
+  llamada a preferencias/pagos.
 - **Sin cobros reales y sin red en pruebas**: todas las pruebas usan
   inyección de un `fetch` falso/dobles locales; el arranque con flag apagado o
   sin credenciales no importa SDKs ni llama a MP. No se usan claves de prueba
@@ -259,8 +263,9 @@ Cuando el código de las Partes 1 y 2 esté listo y probado con dobles locales:
 5. **Claves de prueba a pedir a Max solo cuando el código esté listo** (nunca
    por chat, git ni logs; entrega por archivo de entorno fuera del repo):
    - `MERCADOPAGO_ENV=sandbox`.
-   - `MERCADOPAGO_ACCESS_TOKEN` de prueba (`TEST-...`) de la aplicación de
-     Mercado Pago para donación única.
+   - `MERCADOPAGO_ACCESS_TOKEN` de prueba (`TEST-...` o `APP_USR-...`) de la
+     aplicación de Mercado Pago para donación única, correspondiente a una
+     cuenta con `test_user` verificable en `GET /users/me`.
    - `MERCADOPAGO_WEBHOOK_SECRET` del panel de Webhooks de la aplicación
      (mínimo 16 caracteres) y la URL pública HTTPS configurada para avisos.
    - Para Suscripciones: cuentas de prueba vendedora y compradora del mismo

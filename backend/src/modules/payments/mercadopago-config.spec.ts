@@ -46,10 +46,24 @@ describe('mercadopago config', () => {
     }
   });
 
-  it('rechaza access token de producción (sin prefijo TEST-)', () => {
+  it('acepta access token APP_USR- en sandbox (prefijo de credencial de prueba de Checkout Pro)', () => {
     writeFileSync(
       envFile,
-      VALID_ENV.replace('TEST-1234567890abcdef', 'APP_USR-real-token-9999'),
+      VALID_ENV.replace('TEST-1234567890abcdef', 'APP_USR-123456-abcdef-9999'),
+      { mode: 0o600 },
+    );
+    const result = resolveMercadoPagoTestApiConfig();
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.config.environment).toBe('sandbox');
+      expect(result.config.accessToken).toBe('APP_USR-123456-abcdef-9999');
+    }
+  });
+
+  it('rechaza access token sin prefijo TEST- ni APP_USR-', () => {
+    writeFileSync(
+      envFile,
+      VALID_ENV.replace('TEST-1234567890abcdef', 'PROD-token-real-9999'),
       { mode: 0o600 },
     );
     const result = resolveMercadoPagoTestApiConfig();
@@ -97,7 +111,7 @@ describe('mercadopago config', () => {
     });
   });
 
-  it('rechaza token placeholder aunque tenga prefijo TEST-', () => {
+  it('rechaza token placeholder aunque tenga prefijo TEST- o APP_USR-', () => {
     writeFileSync(
       envFile,
       VALID_ENV.replace('TEST-1234567890abcdef', 'TEST-CHANGEME-PLACEHOLDER'),
@@ -105,6 +119,16 @@ describe('mercadopago config', () => {
     );
     const result = resolveMercadoPagoTestApiConfig();
     expect(result).toEqual({ ok: false, reason: 'access_token_placeholder' });
+
+    writeFileSync(
+      envFile,
+      VALID_ENV.replace('TEST-1234567890abcdef', 'APP_USR-PLACEHOLDER-1234'),
+      { mode: 0o600 },
+    );
+    expect(resolveMercadoPagoTestApiConfig()).toEqual({
+      ok: false,
+      reason: 'access_token_placeholder',
+    });
   });
 
   it('exige bandera global y bandera por organización (config o allowlist)', () => {
