@@ -203,9 +203,9 @@ cmp -s "$compose_dir/compose.fenix.yaml" "$ROOT/infrastructure/fenix/compose.fen
 [[ $(cat "$compose_dir/.env") == $'IMPACTA_FRONTEND_IMAGE=impacta-frontend:'"$target"$'\nIMPACTA_BACKEND_IMAGE=impacta-backend:'"$target" ]]
 [[ $(cat "$TEST_STATE/front") == "impacta-frontend:$target" ]]
 [[ $(cat "$TEST_STATE/back") == "impacta-backend:$target" ]]
-load_front=$(rg -n "^load:impacta-frontend:$target$" "$TEST_EVENTS" | cut -d: -f1)
-load_back=$(rg -n "^load:impacta-backend:$target$" "$TEST_EVENTS" | cut -d: -f1)
-migrate_line=$(rg -n '^migrate$' "$TEST_EVENTS" | cut -d: -f1)
+load_front=$(grep -n "^load:impacta-frontend:$target$" "$TEST_EVENTS" | cut -d: -f1)
+load_back=$(grep -n "^load:impacta-backend:$target$" "$TEST_EVENTS" | cut -d: -f1)
+migrate_line=$(grep -n '^migrate$' "$TEST_EVENTS" | cut -d: -f1)
 (( load_front < migrate_line && load_back < migrate_line ))
 (( $(find "$test_root/tmp" -mindepth 1 -maxdepth 1 | wc -l) == 0 ))
 grep -q '/etc/impacta/app.env' "$compose_dir/compose.fenix.yaml"
