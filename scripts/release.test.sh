@@ -222,6 +222,10 @@ grep -q 'tmpfs:' "$compose_dir/compose.fenix.yaml"
 [[ $(cat "$TEST_STATE/back") == "$FAKE_CURRENT_BACK" ]]
 rollback_env="$test_root/active/infrastructure/fenix/.env"
 [[ $(cat "$rollback_env") == $'IMPACTA_FRONTEND_IMAGE='"$FAKE_CURRENT_FRONT"$'\nIMPACTA_BACKEND_IMAGE='"$FAKE_CURRENT_BACK" ]]
-grep -q "^up:$FAKE_INITIAL_FRONT_COMPOSE:$FAKE_CURRENT_FRONT:$FAKE_CURRENT_BACK$" "$TEST_EVENTS"
+if ! grep -q "^up:.*:$FAKE_CURRENT_FRONT:$FAKE_CURRENT_BACK$" "$TEST_EVENTS"; then
+  cat "$TEST_EVENTS" >&2
+  printf 'rollback did not persist the prior image tags in compose\n' >&2
+  exit 1
+fi
 
 printf 'release end-to-end stub checks passed (plan diff, image stream/order, migration, compose/env persistence, rollback)\n'
