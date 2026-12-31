@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { EarthBackground } from '../components/Background/EarthBackground';
+import { PublicFaq } from '../components/PublicFaq';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -147,19 +148,20 @@ export const LandingPage: React.FC = () => {
                 <span className="text-xl font-black tracking-tight text-white sm:text-2xl">
                   Impacta<span className="text-[#00d4aa]">+</span>
                 </span>
-                <span className="hidden text-[10px] font-semibold uppercase tracking-widest text-[#bec7d3] sm:block">
+                <span className="hidden text-[10px] font-semibold uppercase tracking-widest text-[#bec7d3] xl:block">
                   Conservación y comunidad
                 </span>
               </div>
             </Link>
 
             {/* Navigation Links */}
-            <nav aria-label="Navegación principal" className="hidden shrink-0 items-center gap-2 text-xs font-medium text-[#d1d8e0] lg:flex xl:gap-5 xl:text-sm">
+            <nav aria-label="Navegación principal" className="hidden shrink-0 items-center gap-1 text-xs font-medium text-[#d1d8e0] lg:flex xl:gap-3 2xl:gap-5 xl:text-sm">
               <a href="#hero" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Inicio</a>
               <a href="#modules" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Qué hacemos</a>
               <a href="#how-it-works" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Cómo funciona</a>
               <a href="#why-us" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Por qué Impacta+</a>
               <a href="#impact" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Impacto</a>
+              <a href="#faq" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Preguntas</a>
               <Link to="/normativa" className="flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1 hover:text-[#80d8ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#80d8ff]">Normativa</Link>
             </nav>
 
@@ -440,6 +442,8 @@ export const LandingPage: React.FC = () => {
         </section>
 
 
+
+        <PublicFaq />
 
         {/* CTA Bottom Banner */}
         <section className="relative overflow-hidden border-y border-[#9bdfff]/15 bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,168,255,.17),rgba(4,16,24,.55)_58%,transparent_100%)] py-20">
