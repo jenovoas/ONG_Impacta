@@ -17,6 +17,12 @@ need_commands() {
 remote() { ssh -o BatchMode=yes "$RELEASE_HOST" "$@"; }
 remote_shell() { remote "bash -s -- $(printf '%q ' "$@")"; }
 image_tag() { printf '%s:%s' "$1" "$2"; }
+compose_dir_for() { printf '%s/%s/infrastructure/fenix' "$RELEASE_RELEASES_DIR" "$1"; }
+compose_path_for() { printf '%s/%s' "$(compose_dir_for "$1")" "$RELEASE_COMPOSE_FILE"; }
+commit_for_image() {
+  local sha=${1##*:}
+  if git cat-file -e "$sha^{commit}" 2>/dev/null; then git rev-parse "$sha^{commit}"; fi
+}
 fetch_origin_main() { git fetch origin main --quiet; }
 
 validate_sha() {
@@ -43,6 +49,27 @@ set -euo pipefail
 docker inspect --format '{{.Config.Image}}' "$1"
 docker inspect --format '{{.Config.Image}}' "$2"
 REMOTE
+}
+
+active_compose_info() {
+  remote_shell "$RELEASE_FRONTEND_CONTAINER" "$RELEASE_BACKEND_CONTAINER" <<'REMOTE'
+set -euo pipefail
+frontend=$1 backend=$2
+frontend_files=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$frontend")
+backend_files=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$backend")
+frontend_path=${frontend_files%%,*}
+backend_path=${backend_files%%,*}
+[[ -r $frontend_path && -r $backend_path ]]
+printf '%s\n' "$frontend_path" "$(sha256sum "$frontend_path" | cut -d' ' -f1)" \
+  "$backend_path" "$(sha256sum "$backend_path" | cut -d' ' -f1)"
+REMOTE
+}
+
+stage_release_compose() {
+  local target=$1 path
+  path=$(compose_path_for "$target")
+  git show "$target:infrastructure/fenix/$RELEASE_COMPOSE_FILE" |
+    remote "sudo -n install -D -m 0644 /dev/stdin $(printf '%q' "$path")"
 }
 
 read_prisma_migrations() {
@@ -85,7 +112,8 @@ check_migrations() {
 }
 
 plan_release() {
-  local target=$1 images frontend_sha backend_sha frontend_commit backend_commit
+  local target=$1 images frontend_sha backend_sha frontend_commit backend_commit compose_info \
+    active_front active_front_sha active_back active_back_sha target_compose_sha
   need_commands git ssh || return $?
   fetch_origin_main || return 1
   validate_sha "$target" || return $?
@@ -93,8 +121,8 @@ plan_release() {
   frontend_sha=${images%%$'\n'*}
   backend_sha=${images#*$'\n'}
   printf 'En fenix:\n  frontend: %s\n  backend:  %s\nObjetivo:  %s\n' "$frontend_sha" "$backend_sha" "$target"
-  frontend_commit=$(git rev-parse "${frontend_sha##*:}^{commit}" 2>/dev/null || true)
-  backend_commit=$(git rev-parse "${backend_sha##*:}^{commit}" 2>/dev/null || true)
+  frontend_commit=$(commit_for_image "$frontend_sha" 2>/dev/null || true)
+  backend_commit=$(commit_for_image "$backend_sha" 2>/dev/null || true)
   if [[ -n $frontend_commit ]]; then printf '  frontend SHA: %s\n' "$frontend_commit"; else printf '  frontend SHA: no se pudo resolver localmente\n'; fi
   if [[ -n $backend_commit ]]; then printf '  backend SHA:  %s\n' "$backend_commit"; else printf '  backend SHA: no se pudo resolver localmente\n'; fi
   if [[ -n $frontend_commit ]]; then
@@ -102,6 +130,20 @@ plan_release() {
     git log --oneline "$frontend_commit..$target" || true
   else
     printf '\nNo se pudo relacionar la etiqueta frontend con un commit local.\n'
+  fi
+  compose_info=$(active_compose_info) || { error 'no se pudo leer el compose activo desde las etiquetas de los servicios'; return 1; }
+  active_front=$(sed -n '1p' <<< "$compose_info")
+  active_front_sha=$(sed -n '2p' <<< "$compose_info")
+  active_back=$(sed -n '3p' <<< "$compose_info")
+  active_back_sha=$(sed -n '4p' <<< "$compose_info")
+  target_compose_sha=$(git show "$target:infrastructure/fenix/$RELEASE_COMPOSE_FILE" | sha256sum | cut -d' ' -f1)
+  printf '\nCompose del objetivo: %s (%s)\n' "$(compose_path_for "$target")" "$target_compose_sha"
+  printf 'Compose activo frontend: %s (%s)\n' "$active_front" "$active_front_sha"
+  printf 'Compose activo backend:  %s (%s)\n' "$active_back" "$active_back_sha"
+  if [[ $target_compose_sha == "$active_front_sha" && $target_compose_sha == "$active_back_sha" ]]; then
+    printf 'Compose: sin cambios respecto de ambos servicios activos.\n'
+  else
+    printf 'Compose: CAMBIA respecto del compose activo; la publicación usará el archivo del SHA objetivo.\n'
   fi
   check_migrations "$target"
 }
@@ -124,16 +166,19 @@ REMOTE
 }
 
 build_images() {
-  local target=$1 stage epoch frontend backend
-  need_commands docker git tar || return $?
-  stage=$(mktemp -d)
-  trap 'rm -rf "$stage"' RETURN
-  epoch=$(git show -s --format=%ct "$target")
-  git archive "$target" | tar -x -C "$stage"
-  frontend=$(image_tag "$RELEASE_IMAGE_FRONTEND" "$target")
-  backend=$(image_tag "$RELEASE_IMAGE_BACKEND" "$target")
-  docker build -f "$stage/infrastructure/fenix/Dockerfile.frontend" --label "org.opencontainers.image.revision=$target" -t "$frontend" "$stage"
-  docker build -f "$stage/backend/Dockerfile" --label "org.opencontainers.image.revision=$target" --build-arg "SOURCE_DATE_EPOCH=$epoch" -t "$backend" "$stage/backend"
+  (
+    set -Eeuo pipefail
+    local target=$1 stage epoch frontend backend
+    need_commands docker git tar || return $?
+    stage=$(mktemp -d)
+    trap 'rm -rf "$stage"' EXIT
+    epoch=$(git show -s --format=%ct "$target")
+    git archive "$target" | tar -x -C "$stage"
+    frontend=$(image_tag "$RELEASE_IMAGE_FRONTEND" "$target")
+    backend=$(image_tag "$RELEASE_IMAGE_BACKEND" "$target")
+    docker build -f "$stage/infrastructure/fenix/Dockerfile.frontend" --label "org.opencontainers.image.revision=$target" -t "$frontend" "$stage"
+    docker build -f "$stage/backend/Dockerfile" --label "org.opencontainers.image.revision=$target" --build-arg "SOURCE_DATE_EPOCH=$epoch" -t "$backend" "$stage/backend"
+  )
 }
 
 transfer_image() {
@@ -146,13 +191,15 @@ transfer_image() {
 }
 
 remote_compose_images() {
-  local frontend=$1 backend=$2
-  remote_shell "$RELEASE_COMPOSE_DIR" "$RELEASE_COMPOSE_FILE" "$RELEASE_COMPOSE_PROJECT" "$RELEASE_FRONTEND_SERVICE" "$RELEASE_BACKEND_SERVICE" "$frontend" "$backend" <<'REMOTE'
+  local compose_dir=$1 frontend=$2 backend=$3
+  remote_shell "$compose_dir" "$RELEASE_COMPOSE_FILE" "$RELEASE_COMPOSE_PROJECT" "$RELEASE_FRONTEND_SERVICE" "$RELEASE_BACKEND_SERVICE" "$frontend" "$backend" <<'REMOTE'
 set -euo pipefail
 dir=$1 file=$2 project=$3 front_service=$4 back_service=$5 front_image=$6 back_image=$7
 cd "$dir"
-IMPACTA_FRONTEND_IMAGE="$front_image" IMPACTA_BACKEND_IMAGE="$back_image" \
-  docker compose -p "$project" -f "$file" up -d --no-deps "$back_service" "$front_service"
+env_file="$dir/.env"
+sudo -n install -d -m 0755 "$dir"
+sudo -n sh -c 'umask 022; printf "IMPACTA_FRONTEND_IMAGE=%s\nIMPACTA_BACKEND_IMAGE=%s\n" "$2" "$3" > "$1.tmp"; mv "$1.tmp" "$1"' sh "$env_file" "$front_image" "$back_image"
+docker compose -p "$project" --env-file "$env_file" -f "$file" up -d --no-deps "$back_service" "$front_service"
 REMOTE
 }
 
@@ -189,7 +236,7 @@ REMOTE
 }
 
 publish_release() {
-  local target=$1 images previous_frontend previous_backend frontend backend pending backup
+  local target=$1 images previous_frontend previous_backend previous_compose active_info frontend backend pending backup compose_dir
   need_commands git ssh docker gzip curl sha256sum || return $?
   fetch_origin_main || return 1
   validate_sha "$target" || return $?
@@ -198,17 +245,21 @@ publish_release() {
   images=$(running_images) || return 1
   previous_frontend=${images%%$'\n'*}
   previous_backend=${images#*$'\n'}
+  active_info=$(active_compose_info) || { error 'no se pudo guardar la referencia al compose activo para rollback'; return 1; }
+  previous_compose=$(sed -n '1p' <<< "$active_info")
 
   build_images "$target" || return 1
   frontend=$(image_tag "$RELEASE_IMAGE_FRONTEND" "$target")
   backend=$(image_tag "$RELEASE_IMAGE_BACKEND" "$target")
   transfer_image "$frontend" || return 1
   transfer_image "$backend" || return 1
+  stage_release_compose "$target" || { error 'no se pudo instalar en fenix el compose del SHA objetivo'; return 1; }
+  compose_dir=$(compose_dir_for "$target")
 
   if (( pending > 0 )); then
     backup="$RELEASE_BACKUP_DIR/impacta-$(date -u +%Y%m%dT%H%M%SZ).dump"
     backup_database "$backup" || { error 'respaldo ausente o inválido; no se migró ni se cambiaron imágenes'; return 1; }
-    remote_shell "$RELEASE_COMPOSE_DIR" "$RELEASE_COMPOSE_FILE" "$RELEASE_COMPOSE_PROJECT" "$RELEASE_BACKEND_SERVICE" "$backend" <<'REMOTE'
+    remote_shell "$compose_dir" "$RELEASE_COMPOSE_FILE" "$RELEASE_COMPOSE_PROJECT" "$RELEASE_BACKEND_SERVICE" "$backend" <<'REMOTE'
 set -euo pipefail
 dir=$1 file=$2 project=$3 service=$4 image=$5
 cd "$dir"
@@ -217,8 +268,8 @@ REMOTE
     verify_registry_for_target "$target" || { error 'Prisma terminó, pero el registro no coincide con el objetivo; no se cambiaron imágenes'; return 1; }
   fi
 
-  record_release attempt "$target" "$previous_frontend" "$previous_backend" "$frontend" "$backend"
-  if ! remote_compose_images "$frontend" "$backend" ||
+  record_release attempt "$target" "$previous_frontend" "$previous_backend" "$frontend" "$backend" "$previous_compose"
+  if ! remote_compose_images "$compose_dir" "$frontend" "$backend" ||
      ! wait_healthy "$RELEASE_BACKEND_CONTAINER" ||
      ! wait_healthy "$RELEASE_FRONTEND_CONTAINER" ||
      ! check_public_routes; then
@@ -226,29 +277,31 @@ REMOTE
       error 'migraciones Prisma ya aplicadas; no se revierten automáticamente. Usa scripts/release.sh volver para restaurar solo las imágenes.'
       return 1
     fi
-    remote_compose_images "$previous_frontend" "$previous_backend" || true
+    remote_compose_images "$(dirname "$previous_compose")" "$previous_frontend" "$previous_backend" || true
     wait_healthy "$RELEASE_BACKEND_CONTAINER" || true
     wait_healthy "$RELEASE_FRONTEND_CONTAINER" || true
     error 'verificación fallida; se intentó restaurar ambas imágenes anteriores'
     return 1
   fi
 
-  record_release release "$target" "$previous_frontend" "$previous_backend" "$frontend" "$backend"
+  record_release release "$target" "$previous_frontend" "$previous_backend" "$frontend" "$backend" "$previous_compose"
   printf 'Publicación correcta: %s (frontend %s, backend %s)\n' "$target" "$frontend" "$backend"
 }
 
 rollback_release() {
-  local values previous_frontend previous_backend
+  local values previous_frontend previous_backend previous_compose
   need_commands ssh || return $?
   values=$(remote_shell "$RELEASE_LOG" <<'REMOTE'
 set -euo pipefail
-sudo -n awk -F '\t' '$1 == "attempt" { f=$4; b=$5 } END { if (f != "" && b != "") print f "\n" b; else exit 1 }' "$1"
+sudo -n awk -F '\t' '$1 == "attempt" { f=$4; b=$5; c=$8 } END { if (f != "" && b != "" && c != "") print f "\n" b "\n" c; else exit 1 }' "$1"
 REMOTE
 ) || { error 'no hay una publicación completa registrada para volver'; return 1; }
   previous_frontend=${values%%$'\n'*}
-  previous_backend=${values#*$'\n'}
+  values=${values#*$'\n'}
+  previous_backend=${values%%$'\n'*}
+  previous_compose=${values#*$'\n'}
   printf 'Volviendo a frontend %s y backend %s. No se revierten migraciones Prisma.\n' "$previous_frontend" "$previous_backend"
-  remote_compose_images "$previous_frontend" "$previous_backend" || return 1
+  remote_compose_images "$(dirname "$previous_compose")" "$previous_frontend" "$previous_backend" || return 1
   wait_healthy "$RELEASE_BACKEND_CONTAINER" && wait_healthy "$RELEASE_FRONTEND_CONTAINER"
 }
 
