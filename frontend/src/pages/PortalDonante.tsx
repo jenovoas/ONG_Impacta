@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Download,
@@ -29,10 +29,75 @@ export interface MyDonation {
   status: 'SUCCEEDED' | 'PENDING' | 'FAILED' | string;
   createdAt: string;
   campaign?: Campaign | null;
+  recurringStatus?: RecurrenceStatus | string | null;
+  subscriptionId?: string | null;
   isRecurring?: boolean;
   recurrenceStatus?: RecurrenceStatus | string | null;
   receiptAvailable?: boolean;
 }
+
+export interface MySubscriptionDonation {
+  id: string;
+  status: string;
+  amount: number | string;
+  captureId: string | null;
+  createdAt: string;
+}
+
+export interface MySubscription {
+  id: string;
+  frequency: 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' | string;
+  amount: number | string;
+  status: 'ACTIVE' | 'PAUSED' | 'CANCELLED' | string;
+  nextChargeAt: string;
+  campaign?: Campaign | null;
+  donations?: MySubscriptionDonation[];
+}
+
+const FREQUENCY_PERIOD: Record<string, string> = {
+  MONTHLY: 'mes',
+  QUARTERLY: 'trimestre',
+  ANNUAL: 'año',
+};
+
+const SUBSCRIPTION_STATUS_CONFIG: Record<
+  string,
+  { label: string; className: string }
+> = {
+  ACTIVE: {
+    label: 'Activa',
+    className: 'bg-secondary/10 text-secondary border border-secondary/20',
+  },
+  PAUSED: {
+    label: 'Pausada',
+    className: 'bg-tertiary/10 text-tertiary border border-tertiary/20',
+  },
+  CANCELLED: {
+    label: 'Cancelada',
+    className: 'bg-error/10 text-error border border-error/20',
+  },
+};
+
+const formatLongDate = (value?: string | null): string => {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return new Intl.DateTimeFormat('es-CL', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date);
+};
+
+const subscriptionStatusConfig = (status?: string | null) => {
+  const normalized = (status ?? '').toUpperCase();
+  return (
+    SUBSCRIPTION_STATUS_CONFIG[normalized] ?? {
+      label: normalized || 'Sin estado',
+      className: 'bg-white/5 text-gray-400 border border-white/10',
+    }
+  );
+};
 
 const DEFAULT_STATUS_CONFIG = {
   icon: Clock,
@@ -60,6 +125,7 @@ const StatusBadge: React.FC<{ status: string }> = ({ status }) => {
 
 export const PortalDonante: React.FC = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
   const clearAuth = useAuthStore((state) => state.clearAuth);
 
@@ -83,6 +149,60 @@ export const PortalDonante: React.FC = () => {
     },
     retry: 1,
   });
+
+  const {
+    data: subscriptions = [],
+    isLoading: subscriptionsLoading,
+    isError: subscriptionsError,
+  } = useQuery<MySubscription[]>({
+    queryKey: ['subscriptions-me'],
+    queryFn: async () => {
+      const { data } = await client.get('/subscriptions/me');
+      return Array.isArray(data) ? data : [];
+    },
+    retry: false,
+  });
+
+  const subscriptionMutation = useMutation({
+    mutationFn: async ({
+      id,
+      status,
+    }: {
+      id: string;
+      status: 'ACTIVE' | 'PAUSED' | 'CANCELLED';
+    }) => {
+      const { data } = await client.patch(`/subscriptions/${id}`, { status });
+      return data;
+    },
+    onSuccess: (_data, { status }) => {
+      void queryClient.invalidateQueries({ queryKey: ['subscriptions-me'] });
+      void queryClient.invalidateQueries({ queryKey: ['donations-me'] });
+      showToast(
+        status === 'PAUSED'
+          ? 'Suscripción pausada.'
+          : status === 'CANCELLED'
+            ? 'Suscripción cancelada.'
+            : 'Suscripción reanudada.',
+      );
+    },
+    onError: () => {
+      showToast('No pudimos actualizar tu suscripción. Inténtalo de nuevo.');
+    },
+  });
+
+  const handleSubscriptionStatus = (
+    id: string,
+    status: 'ACTIVE' | 'PAUSED' | 'CANCELLED',
+  ) => {
+    if (subscriptionMutation.isPending) return;
+    if (
+      status === 'CANCELLED' &&
+      !window.confirm('¿Seguro que quieres cancelar esta suscripción?')
+    ) {
+      return;
+    }
+    subscriptionMutation.mutate({ id, status });
+  };
 
   const handleDownloadReceipt = async (donationId: string) => {
     setDownloadingId(donationId);
@@ -203,6 +323,135 @@ export const PortalDonante: React.FC = () => {
           </div>
         )}
 
+        {/* Subscriptions */}
+        <section className="space-y-4" aria-labelledby="subscriptions-title">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2
+                id="subscriptions-title"
+                className="text-lg font-black uppercase tracking-tight text-white"
+              >
+                Suscripciones
+              </h2>
+              <p className="mt-1 text-xs font-medium text-gray-500">
+                Gestiona la pausa, reanudación o cancelación de tus aportes recurrentes.
+              </p>
+            </div>
+          </div>
+
+          {subscriptionsLoading ? (
+            <div className="glass-card rounded-[32px] border border-white/5 px-8 py-12 text-center">
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+              <p className="mt-3 text-xs font-medium text-gray-500">Cargando suscripciones...</p>
+            </div>
+          ) : subscriptionsError ? (
+            <div className="glass-card rounded-[32px] border border-tertiary/20 px-8 py-10 text-center text-sm text-[#ffb4ab]">
+              No pudimos cargar tus suscripciones.
+            </div>
+          ) : subscriptions.length === 0 ? (
+            <div className="glass-card rounded-[32px] border border-white/5 px-8 py-12 text-center">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-white/5 bg-white/5 text-gray-500">
+                <Heart className="h-7 w-7" />
+              </div>
+              <p className="text-base font-bold text-white">Aún no tienes suscripciones recurrentes.</p>
+              <p className="mt-1 text-xs font-medium text-gray-500">Cuando actives una suscripción recurrente aparecerá aquí.</p>
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {subscriptions.map((subscription) => {
+                const statusConfig = subscriptionStatusConfig(subscription.status);
+                const status = (subscription.status ?? '').toUpperCase();
+                const period = FREQUENCY_PERIOD[subscription.frequency?.toUpperCase()] ?? subscription.frequency?.toLowerCase();
+                const amountFormatted = `$${Number(subscription.amount).toLocaleString('es-CL')} /${period}`;
+                const campaignName = subscription.campaign?.name || 'Aporte General';
+                const subDonations = subscription.donations ?? [];
+                const lastDonation = subDonations[0];
+                const donationsSummary =
+                  subDonations.length > 0 && lastDonation
+                    ? `${subDonations.length} ${subDonations.length === 1 ? 'donación' : 'donaciones'} · última $${Number(lastDonation.amount).toLocaleString('es-CL')}`
+                    : 'Sin donaciones registradas';
+                const isMutating =
+                  subscriptionMutation.isPending &&
+                  subscriptionMutation.variables?.id === subscription.id;
+
+                return (
+                  <div
+                    key={subscription.id}
+                    className="glass-card rounded-[28px] border border-white/5 p-6"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-base font-black text-white">{campaignName}</p>
+                        <p className="mt-1 text-xs font-medium text-gray-500">
+                          Próximo cargo {formatLongDate(subscription.nextChargeAt)}
+                        </p>
+                      </div>
+                      <span
+                        className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider ${statusConfig.className}`}
+                      >
+                        {statusConfig.label}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+                      <div>
+                        <p className="text-2xl font-black text-white">{amountFormatted}</p>
+                        <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                          {donationsSummary}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        {status === 'ACTIVE' && (
+                          <button
+                            type="button"
+                            onClick={() => handleSubscriptionStatus(subscription.id, 'PAUSED')}
+                            disabled={isMutating}
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-tertiary/20 hover:text-tertiary disabled:opacity-50"
+                          >
+                            {isMutating ? (
+                              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <Clock className="h-4 w-4" aria-hidden="true" />
+                            )}
+                            Pausar
+                          </button>
+                        )}
+                        {status === 'PAUSED' && (
+                          <button
+                            type="button"
+                            onClick={() => handleSubscriptionStatus(subscription.id, 'ACTIVE')}
+                            disabled={isMutating}
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-secondary/20 hover:text-secondary disabled:opacity-50"
+                          >
+                            {isMutating ? (
+                              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                            )}
+                            Reanudar
+                          </button>
+                        )}
+                        {(status === 'ACTIVE' || status === 'PAUSED') && (
+                          <button
+                            type="button"
+                            onClick={() => handleSubscriptionStatus(subscription.id, 'CANCELLED')}
+                            disabled={isMutating}
+                            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-error/20 hover:text-error disabled:opacity-50"
+                          >
+                            <XCircle className="h-4 w-4" aria-hidden="true" />
+                            Cancelar suscripción
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
         {/* Donations Table */}
         <div className="glass-card rounded-[32px] overflow-hidden border border-white/5">
           <div className="overflow-x-auto">
@@ -280,8 +529,11 @@ export const PortalDonante: React.FC = () => {
                         <td className="px-8 py-6">
                           <RecurrenceToggle
                             donationId={d.id}
-                            currentStatus={d.recurrenceStatus}
-                            isRecurring={d.isRecurring}
+                            currentStatus={d.recurringStatus ?? d.recurrenceStatus}
+                            isRecurring={
+                              d.isRecurring ??
+                              Boolean(d.recurringStatus ?? d.recurrenceStatus)
+                            }
                           />
                         </td>
 
