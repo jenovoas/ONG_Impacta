@@ -1,0 +1,5 @@
+# Impacta+
+> Impacta+ reúne herramientas para que organizaciones ordenen personas, campañas, biodiversidad y trabajo en terreno desde un mismo espacio.
+
+## Plataforma
+- [Impacta+](https://impacta.pinguinoseguro.cl/): Conoce la plataforma digital para organizaciones y su actividad pública disponible.
