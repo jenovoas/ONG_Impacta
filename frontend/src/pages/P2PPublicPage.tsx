@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Heart, LoaderCircle, Target } from 'lucide-react';
 import client from '../api/client';
 import { formatCLP, formatDate } from '../lib/admin';
+import { PaymentsUnavailableNotice } from '../components/PaymentsUnavailableNotice';
 
 // Contrato público de GET /api/p2p/:slug: solo campos públicos,
 // sin IDs internos, email ni datos de socios o donantes.
@@ -113,6 +114,8 @@ export default function P2PPublicPage() {
             )}
           </div>
         </header>
+
+        <PaymentsUnavailableNotice />
 
         <section className="panel rounded-3xl p-6 sm:p-8" aria-labelledby="p2p-recent-donations">
           <div className="flex items-center gap-3">
