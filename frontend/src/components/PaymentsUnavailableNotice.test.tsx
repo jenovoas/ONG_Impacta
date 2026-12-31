@@ -4,7 +4,7 @@ import { PaymentsUnavailableNotice } from './PaymentsUnavailableNotice';
 import { PAYMENTS_DISABLED_MESSAGE, PAYMENTS_ENABLED } from '../lib/payments';
 
 describe('PaymentsUnavailableNotice', () => {
-  it('keeps payments disabled by default and shows the honest message', () => {
+  it('keeps payments disabled by default and shows the campaign message', () => {
     expect(PAYMENTS_ENABLED).toBe(false);
     render(<PaymentsUnavailableNotice />);
 

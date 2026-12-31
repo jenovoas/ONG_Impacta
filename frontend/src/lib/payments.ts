@@ -3,4 +3,4 @@
 export const PAYMENTS_ENABLED = import.meta.env.VITE_PAYMENTS_ENABLED === 'true';
 
 export const PAYMENTS_DISABLED_MESSAGE =
-  'Las donaciones en línea no están disponibles por ahora. Si quieres aportar, contáctanos.';
+  'Esta campaña todavía no recibe donaciones en línea.';

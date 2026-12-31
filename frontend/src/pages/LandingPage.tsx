@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { EarthBackground } from '../components/Background/EarthBackground';
 import { PublicFaq } from '../components/PublicFaq';
-import { PaymentsUnavailableNotice } from '../components/PaymentsUnavailableNotice';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -268,8 +267,10 @@ export const LandingPage: React.FC = () => {
                   <div className="w-12 h-12 rounded-xl bg-[#00a8ff]/10 border border-[#00a8ff]/20 flex items-center justify-center text-[#00a8ff] mb-6 group-hover:scale-110 transition-transform">
                     <DollarSign className="w-6 h-6" />
                   </div>
-                  <h4 className="text-xl font-bold text-white mb-3 font-headline">Donaciones y pagos</h4>
-                  <PaymentsUnavailableNotice className="text-sm text-[#bec7d3] leading-relaxed" />
+                  <h4 className="text-xl font-bold text-white mb-3 font-headline">Donaciones y pagos en línea</h4>
+                  <p className="text-sm text-[#bec7d3] leading-relaxed">
+                    Próximamente: gestión de donaciones y pagos en línea.
+                  </p>
                 </div>
                 <button
                   onClick={() => setShowDemoModal(true)}

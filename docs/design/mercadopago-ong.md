@@ -12,12 +12,12 @@ prueba y no realiza llamadas de red.
   `paymentUrl = `${APP_PUBLIC_URL}/pay/${gatewayRef}``. No existe pasarela real.
 - `frontend/src/App.tsx:109` redirige cualquier ruta desconocida (`*`) a `/`;
   no hay ruta `/pay`, por lo que ese enlace no cobra y termina en la landing.
-- `landing/src/app/page.tsx:8-11` (Next.js de referencia) mostraba que la
-  plataforma "aún no integra una pasarela de pago real"; ya fue reemplazado por
-  el mensaje de pagos apagados.
-- `frontend/src/pages/LandingPage.tsx:271-272` mostraba la tarjeta
-  "Donaciones y pagos en línea" con "Próximamente: gestión de donaciones y
-  pagos en línea."; ya fue reemplazada por el aviso de pagos apagados.
+- `landing/src/app/page.tsx:8` (Next.js de referencia) se mantiene igual que
+  en `main`: habla a organizaciones que evalúan la plataforma y no es una
+  pantalla de donante.
+- `frontend/src/pages/LandingPage.tsx:270-272` se mantiene igual que en
+  `main`: es la landing para organizaciones y conserva su texto de módulo; no
+  se modificó en esta Parte 3.
 - `frontend/src/pages/P2PPublicPage.tsx` no tenía botón de donar ni enlace de
   pago; ahora muestra el aviso de pagos apagados (`:118`).
 - `frontend/src/pages/PortalDonante.tsx` solo muestra historial, recibos y
@@ -79,28 +79,30 @@ alcance de PR #38 sin duplicar lógica.
    o equivalente) y validando monto/moneda. Un pago rechazado o cancelado no
    suma al total; una suscripción cancelada no se reanuda sola.
 
-### Parte 3 — Mensaje del sitio con pagos apagados (implementado aquí)
+### Parte 3 — Aviso en la página pública de recaudación (P2P) (implementado aquí)
 
-Mientras `PAYMENTS_ENABLED` sea `false` (valor por defecto), ninguna pantalla
-ofrece donar o pagar con un enlace que no cobra. Texto final aplicado:
+Mientras `PAYMENTS_ENABLED` sea `false` (valor por defecto), la página pública
+que ve un donante no ofrece donar o pagar con un enlace que no cobra. Texto
+final aplicado, exacto:
 
-> **Las donaciones en línea no están disponibles por ahora. Si quieres aportar, contáctanos.**
+> **Esta campaña todavía no recibe donaciones en línea.**
 
-No se inventaron correos ni canales; el texto no incluye enlaces. Dónde quedó:
+Las landings (`frontend/src/pages/LandingPage.tsx` y `landing/`) hablan a
+organizaciones que evalúan la plataforma, no a donantes; se dejaron
+exactamente como en `main` y no se tocaron en este PR. `landing/src/lib/payments.ts`
+y la bandera de landing se eliminaron.
+
+Dónde quedó:
 
 - `frontend/src/lib/payments.ts`: `PAYMENTS_ENABLED` (lee
   `VITE_PAYMENTS_ENABLED === 'true'`, por defecto `false`) y
-  `PAYMENTS_DISABLED_MESSAGE`.
+  `PAYMENTS_DISABLED_MESSAGE` con el texto exacto.
 - `frontend/src/components/PaymentsUnavailableNotice.tsx`: muestra el aviso
   solo si los pagos están apagados; si se enciende la bandera no renderiza
   nada (las Partes 1/2 agregarán la UI real cuando corresponda).
-- `frontend/src/pages/LandingPage.tsx:271-272`: tarjeta "Donaciones y pagos"
-  con el aviso en lugar de "Próximamente...".
-- `frontend/src/pages/P2PPublicPage.tsx:118`: aviso visible en la página
-  pública de recaudación, que antes no tenía botón de pago.
-- `landing/src/app/page.tsx:9-11` y `landing/src/lib/payments.ts`: la landing
-  Next.js usa `NEXT_PUBLIC_PAYMENTS_ENABLED === 'true'` (por defecto `false`) y
-  reemplaza la referencia a "aún no integra una pasarela de pago real".
+- `frontend/src/pages/P2PPublicPage.tsx:118`: único lugar donde se muestra el
+  aviso, en la página pública de recaudación que sí ve un donante, que antes
+  no tenía botón de pago.
 - `frontend/src/pages/PortalDonante.tsx`: revisado; no ofrece botón/enlace de
   pago, por lo que no se le agregó un CTA.
 - `frontend/src/App.tsx`: sin ruta `/pay`; no se agrega ninguna mientras los
@@ -109,10 +111,10 @@ No se inventaron correos ni canales; el texto no incluye enlaces. Dónde quedó:
 Pruebas de la Parte 3 (sin red):
 
 - `frontend/src/components/PaymentsUnavailableNotice.test.tsx`: bandera
-  apagada por defecto, mensaje visible sin enlaces y ocultamiento cuando se
-  pasa `enabled`.
-- `frontend/src/pages/P2PPublicPage.test.tsx`: verifica el aviso y la ausencia
-  de enlaces de pago en la página pública P2P.
+  apagada por defecto, mensaje exacto visible sin enlaces y ocultamiento
+  cuando se pasa `enabled`.
+- `frontend/src/pages/P2PPublicPage.test.tsx`: verifica el aviso exacto y la
+  ausencia de enlaces de pago en la página pública P2P.
 
 ## 3. Reutilización de `pinguinoseguro_web` (solo lectura)
 
