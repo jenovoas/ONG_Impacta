@@ -72,6 +72,20 @@ stage_release_compose() {
     remote "sudo -n install -D -m 0644 /dev/stdin $(printf '%q' "$path")"
 }
 
+show_compose_diff() {
+  local target=$1 active_path=$2 active_tmp target_tmp rc=0
+  active_tmp=$(mktemp)
+  target_tmp=$(mktemp)
+  if ! remote "sudo -n cat $(printf '%q' "$active_path")" > "$active_tmp"; then
+    rm -f "$active_tmp" "$target_tmp"
+    return 1
+  fi
+  git show "$target:infrastructure/fenix/$RELEASE_COMPOSE_FILE" > "$target_tmp"
+  diff -u --label "fenix:$active_path" --label "target:$target/infrastructure/fenix/$RELEASE_COMPOSE_FILE" "$active_tmp" "$target_tmp" || rc=$?
+  rm -f "$active_tmp" "$target_tmp"
+  (( rc <= 1 ))
+}
+
 read_prisma_migrations() {
   remote_shell "$RELEASE_DB_CONTAINER" <<'REMOTE'
 set -euo pipefail
@@ -145,14 +159,17 @@ plan_release() {
   else
     printf 'Compose: CAMBIA respecto del compose activo; la publicación usará el archivo del SHA objetivo.\n'
   fi
+  printf '\nDiff compose activo de backend -> objetivo:\n'
+  show_compose_diff "$target" "$active_back" || { error 'no se pudo comparar el compose activo con el objetivo'; return 1; }
   check_migrations "$target"
   if [[ -n $backend_commit ]] && (( MIGRATIONS_PENDING == 0 )) &&
+     [[ $target_compose_sha == "$active_back_sha" ]] &&
      git diff --quiet "$backend_commit" "$target" -- backend; then
     backend_changed=0
     printf 'Backend: omitido; sin cambios desde %s y sin migraciones nuevas.\n' "$backend_commit"
   else
     backend_changed=1
-    printf 'Backend: se recompila (cambios en backend, SHA activo no disponible o migraciones nuevas).\n'
+    printf 'Backend: se recompila (cambios en backend/compose, SHA activo no disponible o migraciones nuevas).\n'
   fi
 }
 
@@ -260,7 +277,7 @@ REMOTE
 }
 
 publish_release() {
-  local target=$1 images previous_frontend previous_backend previous_compose active_info frontend backend pending backup compose_dir backend_changed backend_commit activation_failed
+  local target=$1 images previous_frontend previous_backend previous_compose previous_compose_sha active_info frontend backend pending backup compose_dir backend_changed backend_commit activation_failed
   need_commands git ssh docker gzip curl sha256sum || return $?
   fetch_origin_main || return 1
   validate_sha "$target" || return $?
@@ -270,11 +287,16 @@ publish_release() {
   previous_frontend=${images%%$'\n'*}
   previous_backend=${images#*$'\n'}
   active_info=$(active_compose_info) || { error 'no se pudo guardar la referencia al compose activo para rollback'; return 1; }
-  previous_compose=$(sed -n '1p' <<< "$active_info")
+  previous_compose=$(sed -n '3p' <<< "$active_info")
+  previous_compose_sha=$(sed -n '4p' <<< "$active_info")
+  printf 'Compose activo backend: %s (%s)\n' "$previous_compose" "$previous_compose_sha"
 
   backend_changed=1
   backend_commit=$(commit_for_image "$previous_backend" 2>/dev/null || true)
-  if [[ -n $backend_commit ]] && (( pending == 0 )) && git diff --quiet "$backend_commit" "$target" -- backend; then
+  local target_compose_sha
+  target_compose_sha=$(git show "$target:infrastructure/fenix/$RELEASE_COMPOSE_FILE" | sha256sum | cut -d' ' -f1)
+  if [[ -n $backend_commit ]] && (( pending == 0 )) && [[ $target_compose_sha == "$previous_compose_sha" ]] &&
+     git diff --quiet "$backend_commit" "$target" -- backend; then
     backend_changed=0
   fi
 

@@ -15,8 +15,6 @@ export FAKE_INITIAL_BACK_COMPOSE="$test_root/active/infrastructure/fenix/compose
 mkdir -p "$TEST_STATE"
 cp "$ROOT/infrastructure/fenix/compose.fenix.yaml" "$FAKE_INITIAL_FRONT_COMPOSE"
 printf '\n# active-only change for plan test\n' >> "$FAKE_INITIAL_FRONT_COMPOSE"
-cp "$ROOT/infrastructure/fenix/compose.fenix.yaml" "$test_root/active/backend-compose.yaml"
-export FAKE_INITIAL_BACK_COMPOSE="$test_root/active/backend-compose.yaml"
 
 cat > "$test_root/bin/git" <<'STUB'
 #!/usr/bin/env bash
@@ -83,7 +81,7 @@ case ${1:-} in
     format=${3:-}
     container=${4:-}
     if [[ $format == *project.config_files* ]]; then
-      if [[ $container == impacta-frontend-1 ]]; then printf '%s\n' "$FAKE_INITIAL_FRONT_COMPOSE"; else printf '%s\n' "${FAKE_ACTIVE_COMPOSE:-$FAKE_INITIAL_BACK_COMPOSE}"; fi
+      if [[ -r $TEST_STATE/active_compose ]]; then cat "$TEST_STATE/active_compose"; elif [[ $container == impacta-frontend-1 ]]; then printf '%s\n' "$FAKE_INITIAL_FRONT_COMPOSE"; else printf '%s\n' "$FAKE_INITIAL_BACK_COMPOSE"; fi
     elif [[ $format == *'.Config.Image'* ]]; then
       if [[ $container == impacta-frontend-1 ]]; then printf '%s\n' "$(cat "$TEST_STATE/front" 2>/dev/null || printf '%s' "$FAKE_CURRENT_FRONT")"; else printf '%s\n' "$(cat "$TEST_STATE/back" 2>/dev/null || printf '%s' "$FAKE_CURRENT_BACK")"; fi
     elif [[ $format == *'.State.Health'* ]]; then
@@ -140,7 +138,8 @@ case ${1:-} in
       printf '%s\n' "$front" > "$TEST_STATE/front"
       if [[ " $args " == *' backend '* ]]; then printf '%s\n' "$back" > "$TEST_STATE/back"; fi
       if [[ " $args " == *' frontend '* ]]; then printf '%s\n' "$front" > "$TEST_STATE/front"; fi
-      printf '%s\n' "$compose_file" > "$TEST_STATE/compose"
+      printf '%s/%s\n' "$PWD" "$compose_file" > "$TEST_STATE/compose"
+      printf '%s/%s\n' "$PWD" "$compose_file" > "$TEST_STATE/active_compose"
       export FAKE_ACTIVE_COMPOSE="$compose_file"
       log_event "up:$compose_file:$front:$back:$args"
     else
@@ -213,7 +212,9 @@ cmp -s "$compose_dir/compose.fenix.yaml" "$ROOT/infrastructure/fenix/compose.fen
 [[ $(cat "$compose_dir/.env") == $'IMPACTA_FRONTEND_IMAGE=impacta-frontend:'"$target"$'\nIMPACTA_BACKEND_IMAGE=impacta-backend:'"$target" ]]
 [[ $(cat "$TEST_STATE/front") == "impacta-frontend:$target" ]]
 [[ $(cat "$TEST_STATE/back") == "impacta-backend:$target" ]]
-[[ $(cat "$test_root/release.previous") == $'impacta-frontend:old-front\nimpacta-backend:old-back\n'"$FAKE_INITIAL_FRONT_COMPOSE" ]]
+[[ $(sed -n '1p' "$test_root/release.previous") == impacta-frontend:old-front ]]
+[[ $(sed -n '2p' "$test_root/release.previous") == impacta-backend:old-back ]]
+[[ $(sed -n '3p' "$test_root/release.previous") == "$FAKE_INITIAL_BACK_COMPOSE" ]]
 grep -q '^build:build -f .*backend/Dockerfile' "$TEST_EVENTS"
 load_front=$(grep -n "^load:impacta-frontend:$target$" "$TEST_EVENTS" | cut -d: -f1)
 load_back=$(grep -n "^load:impacta-backend:$target$" "$TEST_EVENTS" | cut -d: -f1)
@@ -251,6 +252,8 @@ fi
 printf '%s\n' "$FAKE_CURRENT_FRONT" > "$TEST_STATE/front"
 printf 'impacta-backend:%s\n' "$target" > "$TEST_STATE/back"
 export FAKE_CURRENT_BACK="impacta-backend:$target"
+cp "$ROOT/infrastructure/fenix/compose.fenix.yaml" "$FAKE_INITIAL_BACK_COMPOSE"
+printf '%s\n' "$FAKE_INITIAL_BACK_COMPOSE" > "$TEST_STATE/active_compose"
 if ! "$ROOT/scripts/release.sh" publicar "$target"; then cat "$TEST_EVENTS" >&2; exit 1; fi
 if grep -q '^build:.*backend/Dockerfile' "$TEST_EVENTS" ||
    grep -q '^load:impacta-backend:' "$TEST_EVENTS" ||
@@ -273,9 +276,35 @@ grep -q "^up:.*:$FAKE_CURRENT_FRONT:$FAKE_CURRENT_BACK:.*--no-deps backend front
   exit 1
 }
 
-grep -q '^build:.*backend/Dockerfile' "$TEST_EVENTS" && {
-  printf 'frontend-only publish unexpectedly built backend\n' >&2
+# A compose-only backend change must select and recreate backend, then rollback
+# must restore the exact prior compose and image tag.
+original_target=$target
+printf '%s\n' "$FAKE_INITIAL_BACK_COMPOSE" > "$TEST_STATE/active_compose"
+compose_only="$test_root/compose-only.yaml"
+sed 's/^      NODE_ENV: production$/      NODE_ENV: production\n      PIN313_COMPOSE_ONLY: enabled/' "$ROOT/infrastructure/fenix/compose.fenix.yaml" > "$compose_only"
+test_index="$test_root/index"
+GIT_INDEX_FILE="$test_index" /usr/bin/git -C "$ROOT" read-tree "$original_target"
+blob=$(/usr/bin/git -C "$ROOT" hash-object -w "$compose_only")
+GIT_INDEX_FILE="$test_index" /usr/bin/git -C "$ROOT" update-index --add --cacheinfo "100644,$blob,infrastructure/fenix/compose.fenix.yaml"
+tree=$(GIT_INDEX_FILE="$test_index" /usr/bin/git -C "$ROOT" write-tree)
+target=$(printf 'test: compose-only backend change\n' | /usr/bin/git -C "$ROOT" -c user.name=test -c user.email=test@example.com commit-tree "$tree" -p "$original_target")
+export TEST_TARGET="$target"
+: > "$TEST_EVENTS"
+: > "$TEST_STATE/loaded"
+plan_output=$("$ROOT/scripts/release.sh" plan "$target")
+[[ $plan_output == *'PIN313_COMPOSE_ONLY: enabled'* && $plan_output == *'Backend: se recompila'* ]]
+if ! "$ROOT/scripts/release.sh" publicar "$target"; then cat "$TEST_EVENTS" >&2; exit 1; fi
+[[ $(cat "$TEST_STATE/back") == "impacta-backend:$target" ]]
+grep -q '^build:.*backend/Dockerfile' "$TEST_EVENTS"
+grep -q '^up:.* backend frontend$' "$TEST_EVENTS"
+grep -q 'PIN313_COMPOSE_ONLY: enabled' "$TEST_RELEASES/$target/infrastructure/fenix/compose.fenix.yaml"
+"$ROOT/scripts/release.sh" volver
+[[ $(cat "$TEST_STATE/back") == "impacta-backend:$original_target" ]]
+rollback_compose=$(cat "$TEST_STATE/active_compose")
+cmp -s "$rollback_compose" "$FAKE_INITIAL_BACK_COMPOSE"
+if grep -q 'PIN313_COMPOSE_ONLY' "$rollback_compose"; then
+  printf 'rollback retained the compose-only backend change\n' >&2
   exit 1
-}
+fi
 
 printf 'release end-to-end stub checks passed (sudo boundary, plan diff, image stream/order, migration, frontend-only publish, compose/env persistence, rollback)\n'
