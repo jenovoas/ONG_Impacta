@@ -287,7 +287,7 @@ GIT_INDEX_FILE="$test_index" /usr/bin/git -C "$ROOT" read-tree "$original_target
 blob=$(/usr/bin/git -C "$ROOT" hash-object -w "$compose_only")
 GIT_INDEX_FILE="$test_index" /usr/bin/git -C "$ROOT" update-index --add --cacheinfo "100644,$blob,infrastructure/fenix/compose.fenix.yaml"
 tree=$(GIT_INDEX_FILE="$test_index" /usr/bin/git -C "$ROOT" write-tree)
-target=$(printf 'test: compose-only backend change\n' | /usr/bin/git -C "$ROOT" commit-tree "$tree" -p "$original_target")
+target=$(printf 'test: compose-only backend change\n' | /usr/bin/git -C "$ROOT" -c user.name=test -c user.email=test@example.com commit-tree "$tree" -p "$original_target")
 export TEST_TARGET="$target"
 : > "$TEST_EVENTS"
 : > "$TEST_STATE/loaded"
