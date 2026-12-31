@@ -20,6 +20,7 @@ import { AiSecurityModule } from './modules/ai-security/ai-security.module';
 import { ObservabilityModule } from './modules/observability/observability.module';
 import { PublicationsModule } from './modules/publications/publications.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 
 const isDevelopment = process.env.NODE_ENV !== 'production';
 const lokiHost = process.env.LOKI_HOST?.trim();
@@ -100,6 +101,7 @@ const logTransport = isDevelopment
     ObservabilityModule,
     PublicationsModule,
     SubscriptionsModule,
+    PaymentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

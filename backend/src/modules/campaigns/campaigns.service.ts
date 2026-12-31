@@ -1,13 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { CreateP2PPageDto } from './dto/p2p-page.dto';
 import { UpdateP2PPageDto } from './dto/update-p2p-page.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
+import { MercadoPagoConfigService } from '../payments/mercadopago-config.service';
 
 @Injectable()
 export class CampaignsService {
-  constructor(private readonly prisma: DatabaseService) {}
+  constructor(
+    private readonly prisma: DatabaseService,
+    @Optional() private readonly paymentsConfig?: MercadoPagoConfigService,
+  ) {}
 
   async create(orgId: string, dto: CreateCampaignDto) {
     return this.prisma.campaign.create({
@@ -215,6 +219,24 @@ export class CampaignsService {
         createdAt: donation.createdAt,
       })),
     };
+  }
+
+  async getPublicP2PPaymentsStatus(slug: string) {
+    const page = await this.prisma.campaignP2PPage.findFirst({
+      where: { slug, status: 'ACTIVE' },
+      select: {
+        organization: { select: { id: true, slug: true, config: true } },
+      },
+    });
+    if (!page) throw new NotFoundException('Public P2P Page not found');
+    const enabled = this.paymentsConfig
+      ? this.paymentsConfig.resolveOrganization({
+          id: page.organization.id,
+          slug: page.organization.slug,
+          config: page.organization.config,
+        }).enabled
+      : false;
+    return { enabled };
   }
 
   async updateP2PPage(

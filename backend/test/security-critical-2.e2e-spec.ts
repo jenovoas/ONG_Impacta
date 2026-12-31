@@ -313,7 +313,7 @@ describe('Security critical 2: webhook, demo-requests, species y P2P (e2e)', () 
       ).toBe(10000);
     });
 
-    it('un estado final nunca se reescribe (FAILED -> SUCCEEDED sigue FAILED)', async () => {
+    it('permite recuperar FAILED -> SUCCEEDED una vez y nunca baja SUCCEEDED a FAILED', async () => {
       const beforeCampaign = await db.campaign.findUniqueOrThrow({
         where: { id: campaignAId },
       });
@@ -321,7 +321,7 @@ describe('Security critical 2: webhook, demo-requests, species y P2P (e2e)', () 
         memberId: memberAId,
         campaignId: campaignAId,
       });
-      await signCallback({
+      const failed = await signCallback({
         payload: {
           gatewayRef: donation.gatewayRef,
           status: 'FAILED',
@@ -330,6 +330,7 @@ describe('Security critical 2: webhook, demo-requests, species y P2P (e2e)', () 
       })
         .send()
         .expect(201);
+      expect(failed.body.status).toBe('FAILED');
 
       const succeeded = await signCallback({
         payload: {
@@ -340,18 +341,38 @@ describe('Security critical 2: webhook, demo-requests, species y P2P (e2e)', () 
       })
         .send()
         .expect(201);
-      expect(succeeded.body.status).toBe('FAILED');
+      expect(succeeded.body.status).toBe('SUCCEEDED');
 
       const finalDonation = await db.donation.findUniqueOrThrow({
         where: { id: donation.id },
       });
-      expect(finalDonation.status).toBe('FAILED');
+      expect(finalDonation.status).toBe('SUCCEEDED');
       const afterCampaign = await db.campaign.findUniqueOrThrow({
         where: { id: campaignAId },
       });
-      expect(Number(afterCampaign.currentAmount)).toBe(
-        Number(beforeCampaign.currentAmount),
-      );
+      expect(
+        Number(afterCampaign.currentAmount) -
+          Number(beforeCampaign.currentAmount),
+      ).toBe(10000);
+
+      // Un FAILED posterior nunca baja un SUCCEEDED ni vuelve a sumar.
+      const lateFailed = await signCallback({
+        payload: {
+          gatewayRef: donation.gatewayRef,
+          status: 'FAILED',
+          organizationId: orgAId,
+        },
+      })
+        .send()
+        .expect(201);
+      expect(lateFailed.body.status).toBe('SUCCEEDED');
+      const afterLateFailed = await db.campaign.findUniqueOrThrow({
+        where: { id: campaignAId },
+      });
+      expect(
+        Number(afterLateFailed.currentAmount) -
+          Number(beforeCampaign.currentAmount),
+      ).toBe(10000);
     });
   });
 

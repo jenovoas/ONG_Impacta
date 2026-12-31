@@ -161,7 +161,7 @@ describe('DonationsService (portal donante)', () => {
         where: {
           id: 'donation-1',
           organizationId: orgId,
-          status: 'PENDING',
+          status: { in: ['PENDING', 'FAILED'] },
         },
         data: { status: 'SUCCEEDED', captureId: 'capture-1' },
       });
@@ -204,12 +204,64 @@ describe('DonationsService (portal donante)', () => {
       expect(tx.campaign.update).not.toHaveBeenCalled();
     });
 
-    it('never rewrites a final FAILED state to SUCCEEDED', async () => {
+    it('allows FAILED -> SUCCEEDED for a verified approved payment with another captureId and increments counters once', async () => {
       const existing = {
         id: 'donation-1',
         organizationId: orgId,
         amount: 250,
         status: 'FAILED',
+        captureId: 'rejected-capture',
+        p2pPageId: 'page-1',
+        p2pPage: { id: 'page-1', campaignId: 'campaign-1' },
+      };
+      const tx = {
+        donation: {
+          findFirst: jest
+            .fn()
+            .mockResolvedValueOnce(existing)
+            .mockResolvedValueOnce({
+              ...existing,
+              status: 'SUCCEEDED',
+              captureId: 'approved-capture',
+              p2pPage: undefined,
+            }),
+          updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        },
+        campaignP2PPage: { update: jest.fn() },
+        campaign: { update: jest.fn() },
+      };
+      prisma.$transaction.mockImplementation((callback) => callback(tx));
+
+      const result = await service.confirmDonation(
+        { captureId: 'approved-capture', organizationId: orgId },
+        'SUCCEEDED',
+      );
+
+      expect(result.status).toBe('SUCCEEDED');
+      expect(tx.donation.updateMany).toHaveBeenCalledWith({
+        where: {
+          id: 'donation-1',
+          organizationId: orgId,
+          status: { in: ['PENDING', 'FAILED'] },
+        },
+        data: { status: 'SUCCEEDED', captureId: 'approved-capture' },
+      });
+      expect(tx.campaignP2PPage.update).toHaveBeenCalledWith({
+        where: { id: 'page-1', organizationId: orgId },
+        data: { currentAmount: { increment: 250 } },
+      });
+      expect(tx.campaign.update).toHaveBeenCalledWith({
+        where: { id: 'campaign-1', organizationId: orgId },
+        data: { currentAmount: { increment: 250 } },
+      });
+    });
+
+    it('never downgrades SUCCEEDED to FAILED on a later rejected notice', async () => {
+      const existing = {
+        id: 'donation-1',
+        organizationId: orgId,
+        amount: 250,
+        status: 'SUCCEEDED',
         p2pPageId: 'page-1',
         p2pPage: { id: 'page-1', campaignId: 'campaign-1' },
       };
@@ -224,8 +276,8 @@ describe('DonationsService (portal donante)', () => {
       prisma.$transaction.mockImplementation((callback) => callback(tx));
 
       const result = await service.confirmDonation(
-        { captureId: 'capture-1', organizationId: orgId },
-        'SUCCEEDED',
+        { captureId: 'rejected-capture', organizationId: orgId },
+        'FAILED',
       );
 
       expect(result).toBe(existing);
