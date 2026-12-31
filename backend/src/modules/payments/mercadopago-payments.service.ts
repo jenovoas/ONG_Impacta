@@ -426,7 +426,7 @@ export class MercadoPagoPaymentsService {
   async getPublicStatus(input: {
     donationId: string;
     signature: string | undefined;
-  }): Promise<{ id: string; status: LocalDonationStatus }> {
+  }): Promise<{ id: string; status: LocalDonationStatus; p2pSlug?: string }> {
     const secret = this.configService.getWebhookSecret();
     if (!secret.ok) {
       throw new UnauthorizedException('Enlace de retorno inválido');
@@ -443,7 +443,11 @@ export class MercadoPagoPaymentsService {
 
     const donation = await this.prisma.donation.findUnique({
       where: { id: input.donationId },
-      select: { id: true, status: true },
+      select: {
+        id: true,
+        status: true,
+        p2pPage: { select: { slug: true, status: true } },
+      },
     });
     if (!donation) {
       throw new NotFoundException('Donación no encontrada');
@@ -452,6 +456,14 @@ export class MercadoPagoPaymentsService {
       donation.status === 'SUCCEEDED' || donation.status === 'FAILED'
         ? donation.status
         : 'PENDING';
-    return { id: donation.id, status };
+    const result: {
+      id: string;
+      status: LocalDonationStatus;
+      p2pSlug?: string;
+    } = { id: donation.id, status };
+    if (donation.p2pPage?.status === 'ACTIVE' && donation.p2pPage.slug) {
+      result.p2pSlug = donation.p2pPage.slug;
+    }
+    return result;
   }
 }

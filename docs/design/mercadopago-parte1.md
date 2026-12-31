@@ -16,8 +16,9 @@ Variables de entorno del proceso (no secretas):
 - `PAYMENTS_API_PUBLIC_URL` — base pública de la API detrás del proxy `/api`
   (por defecto `${APP_PUBLIC_URL}/api`).
 - `MERCADOPAGO_WEBHOOK_URL` — override opcional de la URL pública del webhook.
-- Frontend: `VITE_PAYMENTS_ENABLED=true` habilita el formulario mínimo de donación
-  en la página P2P; por defecto `false` y se muestra el aviso de pagos apagados.
+- Frontend: sin variable de build; consulta `GET /p2p/:slug/payments` y muestra
+  el formulario mínimo de donación solo si el servidor responde `{ enabled: true }`.
+  Si no, muestra el aviso «Esta campaña todavía no recibe donaciones en línea.».
 
 Contenido del archivo `0600` (nunca en git, logs, respuestas ni frontend):
 
@@ -39,7 +40,10 @@ restringidos, si `MERCADOPAGO_ENV` no es `sandbox`, si el token no empieza con
   organización y credenciales `TEST-` crea una preferencia de Checkout Pro
   (`items` CLP entero, cantidad 1, `external_reference=id` de la donación,
   `payer.email` si viene, `notification_url`, `back_urls`) y devuelve
-  `sandbox_init_point` validado contra hosts `*.mercadopago.*`.
+  `sandbox_init_point` validado contra dominios reales de Mercado Pago
+  (`mercadopago.com`, `mercadopago.cl`, `mercadolibre.com` y sus subdominios;
+  mismo criterio que `pinguinoseguro_web`). Rechaza hosts como
+  `mercadopago.evil.com`.
 - `POST /p2p/:slug/donations` (público, UI mínima): crea la donación para una
   página P2P activa y devuelve **solo** `{ paymentUrl }` (nunca la fila interna
   con `organizationId` ni otros ids). Si los pagos están apagados (flag global,
@@ -59,9 +63,12 @@ restringidos, si `MERCADOPAGO_ENV` no es `sandbox`, si el token no empieza con
   `payment_id`/`collection_id` o `captureId`, aplica el estado y redirige a
   `/pago/resultado/:donationId/:signature`.
 - `GET /donations/mercadopago/status/:donationId/:signature` (público, firmado):
-  devuelve `{ id, status }` local sin confiar en parámetros de la URL.
+  devuelve `{ id, status }` local (y `p2pSlug` si la donación pertenece a una
+  página P2P activa) sin confiar en parámetros de la URL.
 - Frontend `/pago/resultado/:donationId/:signature`: muestra éxito, fallo o
-  pendiente según el endpoint firmado, nunca según query params.
+  pendiente según el endpoint firmado, nunca según query params. En rechazo, el
+  botón principal «Intentar nuevamente» vuelve a `/p2p/:p2pSlug` para reintentar
+  en la campaña.
 
 La confirmación reutiliza `DonationsService.confirmDonation` (transacción
 `Serializable`) que actualiza contadores de campaña y página P2P una sola vez.
@@ -86,11 +93,24 @@ descuento por avisos repetidos). La Parte 1 en modo prueba no lo implementa.
 
 - `infrastructure/fenix/compose.fenix.yaml` monta en solo lectura el directorio
   de claves `IMPACTA_MERCADOPAGO_SECRETS_DIR` (por defecto
-  `/etc/impacta/mercadopago` en host) en `/etc/impacta/mercadopago` y fija
-  `MERCADOPAGO_ENV_FILE=/etc/impacta/mercadopago/mercadopago.env`.
-  Variables del proceso con default apagado: `PAYMENTS_ENABLED=${PAYMENTS_ENABLED:-false}`,
-  `MERCADOPAGO_ENABLED_ORGS`, `PAYMENTS_API_PUBLIC_URL`, `MERCADOPAGO_WEBHOOK_URL`;
-  frontend recibe `VITE_PAYMENTS_ENABLED=${VITE_PAYMENTS_ENABLED:-false}` en build.
+  `/etc/impacta/mercadopago` en host) en `/etc/impacta/mercadopago`.
+- Las variables de pago se leen del archivo estable
+  `/etc/impacta/payments.env` declarado como `env_file` con `required: false`
+  en el servicio `backend` (fuera de `/opt/impacta/releases/<sha>/`). Si el
+  archivo no existe, el backend arranca con pagos apagados por defecto.
+  Formato `KEY=VALUE` (nunca claves de Mercado Pago, solo configuración):
+  ```
+  PAYMENTS_ENABLED=false
+  MERCADOPAGO_ENV_FILE=/etc/impacta/mercadopago/mercadopago.env
+  MERCADOPAGO_ENABLED_ORGS=
+  PAYMENTS_API_PUBLIC_URL=
+  MERCADOPAGO_WEBHOOK_URL=
+  ```
+  `scripts/release.sh` y `rollback_release` solo escriben los pins
+  `IMPACTA_FRONTEND_IMAGE`/`IMPACTA_BACKEND_IMAGE` en
+  `/opt/impacta/releases/<sha>/.env` (y el `.env` del compose activo al volver);
+  nunca tocan `/etc/impacta/payments.env`. Verificado con `docker compose config`
+  y con la prueba de stubs de `scripts/release.test.sh`.
 - El backend corre como `USER 10001:10001` (`backend/Dockerfile`). El archivo
   de claves debe ser propiedad de uid/gid `10001:10001` en el host y modo
   `0600` (`chown 10001:10001`, `chmod 0600`); si el uid no coincide el backend

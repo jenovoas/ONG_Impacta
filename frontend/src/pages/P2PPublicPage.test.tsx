@@ -33,11 +33,20 @@ const publicPayload = {
   ],
 };
 
-function renderPublicPage(payload: typeof publicPayload) {
+function mockPublicApi(payload: typeof publicPayload, paymentsEnabled: boolean) {
+  vi.mocked(client.get).mockImplementation(async (url: string) => {
+    if (url.endsWith('/payments')) {
+      return { data: { enabled: paymentsEnabled } } as never;
+    }
+    return { data: payload } as never;
+  });
+}
+
+function renderPublicPage(payload: typeof publicPayload, paymentsEnabled = false) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  vi.mocked(client.get).mockResolvedValue({ data: payload });
+  mockPublicApi(payload, paymentsEnabled);
 
   return render(
     <QueryClientProvider client={queryClient}>
@@ -60,7 +69,9 @@ describe('P2PPublicPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Reto de Camila' })).toBeInTheDocument();
     expect(client.get).toHaveBeenCalledWith('/p2p/reto-de-camila');
-    expect(screen.getByText(PAYMENTS_DISABLED_MESSAGE)).toBeInTheDocument();
+    expect(client.get).toHaveBeenCalledWith('/p2p/reto-de-camila/payments');
+    expect(await screen.findByText(PAYMENTS_DISABLED_MESSAGE)).toBeInTheDocument();
+    expect(screen.queryByText('Donar en línea')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /donar|pagar/i })).not.toBeInTheDocument();
     expect(container.querySelector('a[href*="/pay"]')).toBeNull();
     expect(screen.getByText('Fundación Impacta', { selector: 'p' })).toBeInTheDocument();
@@ -85,6 +96,15 @@ describe('P2PPublicPage', () => {
     const text = container.textContent ?? '';
     expect(text).not.toContain('undefined');
     expect(text).not.toContain('NaN');
+  });
+
+  it('shows the donation form only when the server reports payments enabled', async () => {
+    renderPublicPage(publicPayload, true);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Reto de Camila' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Donar en línea' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Donar con Mercado Pago' })).toBeInTheDocument();
+    expect(screen.queryByText(PAYMENTS_DISABLED_MESSAGE)).not.toBeInTheDocument();
   });
 
   it('shows an honest empty state when there are no public donations', async () => {

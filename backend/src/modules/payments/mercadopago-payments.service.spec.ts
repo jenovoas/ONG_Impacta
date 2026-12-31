@@ -396,9 +396,26 @@ describe('MercadoPagoPaymentsService', () => {
     prisma.donation.findUnique.mockResolvedValue({
       id: 'donation-1',
       status: 'SUCCEEDED',
+      p2pPage: null,
     });
     await expect(
       service.getPublicStatus({ donationId: 'donation-1', signature }),
     ).resolves.toEqual({ id: 'donation-1', status: 'SUCCEEDED' });
+  });
+
+  it('status público incluye p2pSlug de la campaña activa para permitir reintento', async () => {
+    const signature = signMercadoPagoReturn(secret, 'donation-1');
+    prisma.donation.findUnique.mockResolvedValue({
+      id: 'donation-1',
+      status: 'FAILED',
+      p2pPage: { slug: 'reto-camila', status: 'ACTIVE' },
+    });
+    await expect(
+      service.getPublicStatus({ donationId: 'donation-1', signature }),
+    ).resolves.toEqual({
+      id: 'donation-1',
+      status: 'FAILED',
+      p2pSlug: 'reto-camila',
+    });
   });
 });

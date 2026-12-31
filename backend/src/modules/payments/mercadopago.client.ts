@@ -3,8 +3,9 @@ import type { MercadoPagoTestApiConfig } from './mercadopago-config';
 
 const MERCADOPAGO_API_BASE_URL = 'https://api.mercadopago.com';
 const MERCADOPAGO_REQUEST_TIMEOUT_MS = 10_000;
+// Mismo criterio que pinguinoseguro_web: solo dominios reales de Mercado Pago.
 const MERCADOPAGO_REDIRECT_HOST_RE =
-  /^([a-z0-9-]+\.)*mercadopago\.[a-z]{2,}(\.[a-z]{2,})?$/i;
+  /(^|\.)(mercadopago\.(com|cl)|mercadolibre\.com)$/i;
 const PAYMENT_ID_RE = /^\d{1,32}$/;
 
 export class MercadoPagoClientError extends Error {

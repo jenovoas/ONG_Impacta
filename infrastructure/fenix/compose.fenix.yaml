@@ -36,16 +36,18 @@ services:
     env_file:
       - path: /etc/impacta/app.env
         required: false
+      # Variables estables de pagos fuera de /opt/impacta/releases/<sha>/.env
+      # (release.sh y rollback solo escriben los pins de imágenes en .env).
+      # Si el archivo no existe, el backend arranca con pagos apagados.
+      # Formato: PAYMENTS_ENABLED=false, MERCADOPAGO_ENV_FILE=...,
+      # MERCADOPAGO_ENABLED_ORGS=..., PAYMENTS_API_PUBLIC_URL=...,
+      # MERCADOPAGO_WEBHOOK_URL=...
+      - path: /etc/impacta/payments.env
+        required: false
     environment:
       NODE_ENV: production
       PORT: 3001
       UPLOAD_DIR: /data/uploads
-      # Mercado Pago en modo prueba: apagado por defecto (dos llaves + credenciales).
-      PAYMENTS_ENABLED: ${PAYMENTS_ENABLED:-false}
-      MERCADOPAGO_ENV_FILE: /etc/impacta/mercadopago/mercadopago.env
-      MERCADOPAGO_ENABLED_ORGS: ${MERCADOPAGO_ENABLED_ORGS:-}
-      PAYMENTS_API_PUBLIC_URL: ${PAYMENTS_API_PUBLIC_URL:-}
-      MERCADOPAGO_WEBHOOK_URL: ${MERCADOPAGO_WEBHOOK_URL:-}
     volumes:
       - impacta_uploads:/data/uploads
       # Archivo de claves fuera del repo. El backend corre como UID/GID 10001
@@ -84,10 +86,6 @@ services:
     build:
       context: ../..
       dockerfile: infrastructure/fenix/Dockerfile.frontend
-      args:
-        # Apagado por defecto: el formulario mínimo solo se compila si se pide
-        # explícitamente y el backend además habilita la organización.
-        VITE_PAYMENTS_ENABLED: ${VITE_PAYMENTS_ENABLED:-false}
     ports:
       - "127.0.0.1:8085:8080"
     depends_on:
