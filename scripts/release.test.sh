@@ -39,7 +39,13 @@ STUB
 cat > "$test_root/bin/sudo" <<'STUB'
 #!/usr/bin/env bash
 set -Eeuo pipefail
-[[ ${1:-} == -n ]] && shift
+if [[ ${1:-} == -n ]]; then shift; else
+  if [[ " $* " == *'/opt/impacta'* ]]; then
+    echo 'Permission denied: /opt/impacta requires sudo -n' >&2
+    exit 13
+  fi
+fi
+if [[ ${FAKE_REMOTE:-0} == 1 ]]; then export FAKE_SUDO=1; fi
 [[ ${1:-} == true ]] && exit 0
 exec "$@"
 STUB
@@ -81,6 +87,7 @@ case ${1:-} in
     elif [[ $format == *'.Config.Image'* ]]; then
       if [[ $container == impacta-frontend-1 ]]; then printf '%s\n' "$(cat "$TEST_STATE/front" 2>/dev/null || printf '%s' "$FAKE_CURRENT_FRONT")"; else printf '%s\n' "$(cat "$TEST_STATE/back" 2>/dev/null || printf '%s' "$FAKE_CURRENT_BACK")"; fi
     elif [[ $format == *'.State.Health'* ]]; then
+      log_event "health:$container"
       printf 'healthy\n'
     else
       exit 92
@@ -108,6 +115,7 @@ case ${1:-} in
     fi
     ;;
   compose)
+    [[ ${FAKE_REMOTE:-0} != 1 || ${FAKE_SUDO:-0} == 1 ]] || { echo 'Permission denied: docker compose in /opt/impacta requires sudo -n' >&2; exit 13; }
     args="$*"
     if [[ $args == *' run '* && $args == *'prisma migrate deploy'* ]]; then
       [[ -f "$TEST_STATE/loaded" ]] || { echo 'migrate-before-load' >> "$TEST_EVENTS"; exit 93; }
@@ -130,10 +138,11 @@ case ${1:-} in
       front=$(sed -n 's/^IMPACTA_FRONTEND_IMAGE=//p' "$env_file")
       back=$(sed -n 's/^IMPACTA_BACKEND_IMAGE=//p' "$env_file")
       printf '%s\n' "$front" > "$TEST_STATE/front"
-      printf '%s\n' "$back" > "$TEST_STATE/back"
+      if [[ " $args " == *' backend '* ]]; then printf '%s\n' "$back" > "$TEST_STATE/back"; fi
+      if [[ " $args " == *' frontend '* ]]; then printf '%s\n' "$front" > "$TEST_STATE/front"; fi
       printf '%s\n' "$compose_file" > "$TEST_STATE/compose"
       export FAKE_ACTIVE_COMPOSE="$compose_file"
-      log_event "up:$compose_file:$front:$back"
+      log_event "up:$compose_file:$front:$back:$args"
     else
       exit 96
     fi
@@ -148,6 +157,7 @@ STUB
 cat > "$test_root/bin/curl" <<'STUB'
 #!/usr/bin/env bash
 set -Eeuo pipefail
+printf 'curl:%s\n' "$*" >> "$TEST_EVENTS"
 printf '200'
 STUB
 
@@ -203,6 +213,8 @@ cmp -s "$compose_dir/compose.fenix.yaml" "$ROOT/infrastructure/fenix/compose.fen
 [[ $(cat "$compose_dir/.env") == $'IMPACTA_FRONTEND_IMAGE=impacta-frontend:'"$target"$'\nIMPACTA_BACKEND_IMAGE=impacta-backend:'"$target" ]]
 [[ $(cat "$TEST_STATE/front") == "impacta-frontend:$target" ]]
 [[ $(cat "$TEST_STATE/back") == "impacta-backend:$target" ]]
+[[ $(cat "$test_root/release.previous") == $'impacta-frontend:old-front\nimpacta-backend:old-back\n'"$FAKE_INITIAL_FRONT_COMPOSE" ]]
+grep -q '^build:build -f .*backend/Dockerfile' "$TEST_EVENTS"
 load_front=$(grep -n "^load:impacta-frontend:$target$" "$TEST_EVENTS" | cut -d: -f1)
 load_back=$(grep -n "^load:impacta-backend:$target$" "$TEST_EVENTS" | cut -d: -f1)
 migrate_line=$(grep -n '^migrate$' "$TEST_EVENTS" | cut -d: -f1)
@@ -223,9 +235,46 @@ grep -q 'tmpfs:' "$compose_dir/compose.fenix.yaml"
 rollback_env="$test_root/active/infrastructure/fenix/.env"
 [[ $(cat "$rollback_env") == $'IMPACTA_FRONTEND_IMAGE='"$FAKE_CURRENT_FRONT"$'\nIMPACTA_BACKEND_IMAGE='"$FAKE_CURRENT_BACK" ]]
 if ! grep -q "^up:.*:$FAKE_CURRENT_FRONT:$FAKE_CURRENT_BACK$" "$TEST_EVENTS"; then
-  cat "$TEST_EVENTS" >&2
-  printf 'rollback did not persist the prior image tags in compose\n' >&2
-  exit 1
+  grep -q "^up:.*:$FAKE_CURRENT_FRONT:$FAKE_CURRENT_BACK:" "$TEST_EVENTS" || {
+    cat "$TEST_EVENTS" >&2
+    printf 'rollback did not persist the prior image tags in compose\n' >&2
+    exit 1
+  }
 fi
 
-printf 'release end-to-end stub checks passed (plan diff, image stream/order, migration, compose/env persistence, rollback)\n'
+# A frontend-only change with the active backend SHA in git and no pending
+# Prisma migrations must neither build/load nor restart the backend.
+: > "$TEST_EVENTS"
+: > "$TEST_STATE/loaded"
+: > "$TEST_STATE/migrated"
+printf '%s\n' "$FAKE_CURRENT_FRONT" > "$TEST_STATE/front"
+printf 'impacta-backend:%s\n' "$target" > "$TEST_STATE/back"
+export FAKE_CURRENT_BACK="impacta-backend:$target"
+if ! "$ROOT/scripts/release.sh" publicar "$target"; then cat "$TEST_EVENTS" >&2; exit 1; fi
+if grep -q '^build:.*backend/Dockerfile' "$TEST_EVENTS" ||
+   grep -q '^load:impacta-backend:' "$TEST_EVENTS" ||
+   grep -q '^migrate$' "$TEST_EVENTS"; then
+  printf 'frontend-only publish built/loaded backend or ran migrations\n' >&2
+  exit 1
+fi
+grep -q '^up:.* frontend$' "$TEST_EVENTS"
+if grep -q '^up:.* backend ' "$TEST_EVENTS"; then
+  printf 'frontend-only publish restarted backend\n' >&2
+  exit 1
+fi
+[[ $(cat "$TEST_STATE/back") == "$FAKE_CURRENT_BACK" ]]
+"$ROOT/scripts/release.sh" volver
+[[ $(cat "$TEST_STATE/front") == "$FAKE_CURRENT_FRONT" ]]
+[[ $(cat "$TEST_STATE/back") == "$FAKE_CURRENT_BACK" ]] || { printf 'frontend-only rollback changed backend image\n' >&2; exit 1; }
+grep -q "^up:.*:$FAKE_CURRENT_FRONT:$FAKE_CURRENT_BACK:.*--no-deps backend frontend$" "$TEST_EVENTS" || {
+  cat "$TEST_EVENTS" >&2
+  printf 'frontend-only rollback did not restore both saved image tags\n' >&2
+  exit 1
+}
+
+grep -q '^build:.*backend/Dockerfile' "$TEST_EVENTS" && {
+  printf 'frontend-only publish unexpectedly built backend\n' >&2
+  exit 1
+}
+
+printf 'release end-to-end stub checks passed (sudo boundary, plan diff, image stream/order, migration, frontend-only publish, compose/env persistence, rollback)\n'
