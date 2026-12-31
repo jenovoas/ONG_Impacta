@@ -5,12 +5,14 @@ import { CreateP2PPageDto } from './dto/p2p-page.dto';
 import { UpdateP2PPageDto } from './dto/update-p2p-page.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 import { MercadoPagoConfigService } from '../payments/mercadopago-config.service';
+import { MercadoPagoClient } from '../payments/mercadopago.client';
 
 @Injectable()
 export class CampaignsService {
   constructor(
     private readonly prisma: DatabaseService,
     @Optional() private readonly paymentsConfig?: MercadoPagoConfigService,
+    @Optional() private readonly mercadoPagoClient?: MercadoPagoClient,
   ) {}
 
   async create(orgId: string, dto: CreateCampaignDto) {
@@ -229,14 +231,25 @@ export class CampaignsService {
       },
     });
     if (!page) throw new NotFoundException('Public P2P Page not found');
-    const enabled = this.paymentsConfig
+    const activation = this.paymentsConfig
       ? this.paymentsConfig.resolveOrganization({
           id: page.organization.id,
           slug: page.organization.slug,
           config: page.organization.config,
-        }).enabled
-      : false;
-    return { enabled };
+        })
+      : null;
+    if (!activation || !activation.enabled || !this.mercadoPagoClient) {
+      return { enabled: false };
+    }
+    // Fail-closed: solo se reportan pagos habilitados si la cuenta vendedora
+    // queda confirmada como cuenta de prueba vía /users/me (cacheado en el
+    // cliente). Nunca se expone el token ni la respuesta de Mercado Pago.
+    try {
+      await this.mercadoPagoClient.ensureTestAccount(activation.config);
+    } catch {
+      return { enabled: false };
+    }
+    return { enabled: true };
   }
 
   async updateP2PPage(

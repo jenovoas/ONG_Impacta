@@ -207,9 +207,14 @@ export class MercadoPagoClient {
     return { isTestUser: isMercadoPagoTestUserResponse(data) };
   }
 
-  private async ensureTestAccount(
-    config: MercadoPagoTestApiConfig,
-  ): Promise<void> {
+  /**
+   * Confirma que la cuenta vendedora sea de prueba (marca `test_user` en
+   * GET /users/me). El resultado se cachea por huella del token: un `true`
+   * cacheado retorna de inmediato y un `false` cacheado lanza sin volver a
+   * llamar a la API. Lanza MercadoPagoClientError si la cuenta no queda
+   * confirmada; nunca expone el token ni la respuesta cruda.
+   */
+  async ensureTestAccount(config: MercadoPagoTestApiConfig): Promise<void> {
     if (config.environment !== 'sandbox') {
       throw new MercadoPagoClientError('mercadopago_not_sandbox');
     }
