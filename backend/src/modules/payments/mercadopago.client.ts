@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { MercadoPagoTestApiConfig } from './mercadopago-config';
+import { createHash } from 'node:crypto';
+import {
+  isMercadoPagoTestAccessToken,
+  type MercadoPagoTestApiConfig,
+} from './mercadopago-config';
 
 const MERCADOPAGO_API_BASE_URL = 'https://api.mercadopago.com';
 const MERCADOPAGO_REQUEST_TIMEOUT_MS = 10_000;
@@ -41,6 +45,27 @@ export interface MercadoPagoPayment {
   transactionAmount: unknown;
   currencyId: string;
   rawStatus: string;
+}
+
+export interface MercadoPagoUserProfile {
+  isTestUser: boolean;
+}
+
+/**
+ * Solo una respuesta de GET /users/me con `tags` como arreglo que contenga
+ * explícitamente "test_user" acredita una cuenta de prueba. No se infiere por
+ * prefijo del token, nickname, email ni por un campo booleano no documentado.
+ */
+export function isMercadoPagoTestUserResponse(
+  data: Record<string, unknown>,
+): boolean {
+  return (
+    Array.isArray(data.tags) && data.tags.some((tag) => tag === 'test_user')
+  );
+}
+
+function fingerprintAccessToken(accessToken: string): string {
+  return createHash('sha256').update(accessToken).digest('hex');
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -86,6 +111,41 @@ function validatePaymentId(value: string): string {
 
 @Injectable()
 export class MercadoPagoClient {
+  // Resultado de GET /users/me por huella SHA-256 del token; nunca guarda el
+  // token en claro ni la respuesta cruda.
+  private readonly testAccountCache = new Map<string, boolean>();
+
+  async getMe(
+    config: MercadoPagoTestApiConfig,
+  ): Promise<MercadoPagoUserProfile> {
+    const data = await this.call(config, 'GET', '/users/me');
+    return { isTestUser: isMercadoPagoTestUserResponse(data) };
+  }
+
+  private async ensureTestAccount(
+    config: MercadoPagoTestApiConfig,
+  ): Promise<void> {
+    if (config.environment !== 'sandbox') {
+      throw new MercadoPagoClientError('mercadopago_not_sandbox');
+    }
+    if (!isMercadoPagoTestAccessToken(config.accessToken)) {
+      throw new MercadoPagoClientError('mercadopago_access_token_not_test');
+    }
+
+    const fingerprint = fingerprintAccessToken(config.accessToken);
+    const cached = this.testAccountCache.get(fingerprint);
+    if (cached === true) return;
+    if (cached === false) {
+      throw new MercadoPagoClientError('mercadopago_account_not_test');
+    }
+
+    const profile = await this.getMe(config);
+    this.testAccountCache.set(fingerprint, profile.isTestUser);
+    if (!profile.isTestUser) {
+      throw new MercadoPagoClientError('mercadopago_account_not_test');
+    }
+  }
+
   async createPreference(
     config: MercadoPagoTestApiConfig,
     input: MercadoPagoPreferenceInput,
@@ -93,6 +153,7 @@ export class MercadoPagoClient {
     if (!Number.isSafeInteger(input.amount) || input.amount < 1) {
       throw new MercadoPagoClientError('mercadopago_invalid_amount');
     }
+    await this.ensureTestAccount(config);
 
     const body: Record<string, unknown> = {
       items: [
@@ -119,9 +180,10 @@ export class MercadoPagoClient {
       throw new MercadoPagoClientError('mercadopago_preference_missing');
     }
 
-    // En modo prueba se usa siempre sandbox_init_point; nunca init_point.
+    // Checkout Pro con cuenta vendedora de prueba: la referencia oficial pide
+    // usar init_point y no sandbox_init_point ("Do not use this parameter").
     const paymentUrl = validateMercadoPagoRedirectUrl(
-      data.sandbox_init_point,
+      data.init_point,
     ).toString();
 
     return { preferenceId, paymentUrl };
@@ -132,6 +194,7 @@ export class MercadoPagoClient {
     paymentId: string,
   ): Promise<MercadoPagoPayment> {
     const normalizedId = validatePaymentId(paymentId);
+    await this.ensureTestAccount(config);
     const data = await this.call(config, 'GET', `/v1/payments/${normalizedId}`);
     const returnedId = asIdString(data.id);
     if (!returnedId || returnedId !== normalizedId) {
@@ -171,7 +234,7 @@ export class MercadoPagoClient {
     if (config.environment !== 'sandbox') {
       throw new MercadoPagoClientError('mercadopago_not_sandbox');
     }
-    if (!config.accessToken.startsWith('TEST-')) {
+    if (!isMercadoPagoTestAccessToken(config.accessToken)) {
       throw new MercadoPagoClientError('mercadopago_access_token_not_test');
     }
     if (typeof fetch !== 'function') {

@@ -127,19 +127,24 @@ describe('DonationsService Mercado Pago checkout', () => {
     });
   });
 
-  it('con pagos activos y token TEST crea preferencia CLP entero con external_reference y devuelve sandbox_init_point', async () => {
+  it('con pagos activos y token TEST verificado como test_user crea preferencia CLP entero y devuelve init_point', async () => {
     process.env.PAYMENTS_ENABLED = 'true';
     prisma.donation.create.mockImplementation(({ data }: any) =>
       Promise.resolve({ id: 'donation-uuid-1', ...data }),
     );
-    (global.fetch as jest.Mock).mockResolvedValue(
-      jsonResponse({
-        id: 'pref-1',
-        sandbox_init_point:
-          'https://sandbox.mercadopago.com/checkout/v1/redirect?pref=1',
-        init_point: 'https://www.mercadopago.cl/checkout/v1/redirect?pref=1',
-      }),
-    );
+    const fetchMock = global.fetch as jest.Mock;
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse({ id: 1, tags: ['normal', 'test_user'] }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          id: 'pref-1',
+          init_point: 'https://www.mercadopago.cl/checkout/v1/redirect?pref=1',
+          sandbox_init_point:
+            'https://sandbox.mercadopago.com/checkout/v1/redirect?pref=1',
+        }),
+      );
 
     const result = await service.create(orgId, {
       amount: 15000,
@@ -148,12 +153,14 @@ describe('DonationsService Mercado Pago checkout', () => {
     });
 
     expect(result.status).toBe('PENDING');
-    expect(result.paymentUrl).toBe(
-      'https://sandbox.mercadopago.com/checkout/v1/redirect?pref=1',
+    expect((result as any).paymentUrl).toBe(
+      'https://www.mercadopago.cl/checkout/v1/redirect?pref=1',
     );
-    const fetchMock = global.fetch as jest.Mock;
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0];
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://api.mercadopago.com/users/me',
+    );
+    const [url, init] = fetchMock.mock.calls[1];
     expect(url).toBe('https://api.mercadopago.com/checkout/preferences');
     expect(init.headers.Authorization).toBe('Bearer TEST-1234567890abcdef');
     const body = JSON.parse(init.body);
@@ -175,6 +182,39 @@ describe('DonationsService Mercado Pago checkout', () => {
       /^https:\/\/impacta\.test\/api\/donations\/mercadopago\/return\/donation-uuid-1\/[0-9a-f]{64}$/,
     );
     expect(prisma.donation.update).not.toHaveBeenCalled();
+  });
+
+  it('acepta APP_USR verificado como test_user y crea preferencia', async () => {
+    process.env.PAYMENTS_ENABLED = 'true';
+    writeFileSync(envFile, envFileContents('APP_USR-123456-abcdef-9999'), {
+      mode: 0o600,
+    });
+    chmodSync(envFile, 0o600);
+    prisma.donation.create.mockImplementation(({ data }: any) =>
+      Promise.resolve({ id: 'donation-appusr-1', ...data }),
+    );
+    const fetchMock = global.fetch as jest.Mock;
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ id: 2, tags: ['test_user'] }))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          id: 'pref-appusr',
+          init_point:
+            'https://www.mercadopago.cl/checkout/v1/redirect?pref=appusr',
+        }),
+      );
+
+    const result = await service.create(orgId, {
+      amount: 5000,
+      currency: 'CLP',
+    });
+
+    expect((result as any).paymentUrl).toBe(
+      'https://www.mercadopago.cl/checkout/v1/redirect?pref=appusr',
+    );
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      'https://api.mercadopago.com/checkout/preferences',
+    );
   });
 
   it('ruta pública P2P con pagos apagados responde 503 sin crear donación', async () => {
@@ -232,13 +272,16 @@ describe('DonationsService Mercado Pago checkout', () => {
         ...data,
       }),
     );
-    (global.fetch as jest.Mock).mockResolvedValue(
-      jsonResponse({
-        id: 'pref-pub-1',
-        sandbox_init_point:
-          'https://sandbox.mercadopago.com/checkout/v1/redirect?pref=pub1',
-      }),
-    );
+    const fetchMock = global.fetch as jest.Mock;
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ id: 3, tags: ['test_user'] }))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          id: 'pref-pub-1',
+          init_point:
+            'https://www.mercadopago.cl/checkout/v1/redirect?pref=pub1',
+        }),
+      );
 
     const result = await service.createPublicP2PDonation('reto', {
       amount: 5000,
@@ -246,8 +289,7 @@ describe('DonationsService Mercado Pago checkout', () => {
     });
 
     expect(result).toEqual({
-      paymentUrl:
-        'https://sandbox.mercadopago.com/checkout/v1/redirect?pref=pub1',
+      paymentUrl: 'https://www.mercadopago.cl/checkout/v1/redirect?pref=pub1',
     });
     expect(Object.keys(result)).toEqual(['paymentUrl']);
     expect(JSON.stringify(result)).not.toContain(orgId);
@@ -255,9 +297,9 @@ describe('DonationsService Mercado Pago checkout', () => {
     expect(prisma.donation.create).toHaveBeenCalledTimes(1);
   });
 
-  it('con clave no-test no llama a MP y no devuelve paymentUrl de cobro', async () => {
+  it('con token sin prefijo permitido no llama a MP ni devuelve paymentUrl de cobro', async () => {
     process.env.PAYMENTS_ENABLED = 'true';
-    writeFileSync(envFile, envFileContents('APP_USR-token-de-produccion'), {
+    writeFileSync(envFile, envFileContents('PROD-token-de-produccion'), {
       mode: 0o600,
     });
     chmodSync(envFile, 0o600);
@@ -272,7 +314,85 @@ describe('DonationsService Mercado Pago checkout', () => {
 
     expect(result.status).toBe('PENDING');
     expect((result as any).paymentUrl).toBeUndefined();
-    expect(JSON.stringify(result)).not.toContain('APP_USR');
+    expect(JSON.stringify(result)).not.toContain('PROD-token');
     expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('con APP_USR de cuenta productiva consulta /users/me, rechaza sin preferencia ni fuga del token', async () => {
+    process.env.PAYMENTS_ENABLED = 'true';
+    writeFileSync(envFile, envFileContents('APP_USR-token-de-produccion'), {
+      mode: 0o600,
+    });
+    chmodSync(envFile, 0o600);
+    prisma.donation.create.mockImplementation(({ data }: any) =>
+      Promise.resolve({ id: 'donation-prod-1', ...data }),
+    );
+    const fetchMock = global.fetch as jest.Mock;
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({
+        id: 99,
+        nickname: 'CUENTA_REAL',
+        email: 'real@example.com',
+        tags: ['normal'],
+      }),
+    );
+
+    let caught: any;
+    try {
+      await service.create(orgId, { amount: 15000, currency: 'CLP' });
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toMatchObject({
+      status: 503,
+      response: { error: 'PAYMENTS_UNAVAILABLE' },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://api.mercadopago.com/users/me',
+    );
+    expect(JSON.stringify(caught)).not.toContain('APP_USR');
+    expect(JSON.stringify(caught)).not.toContain('real@example.com');
+  });
+
+  it('si /users/me falla no crea preferencia en ruta pública P2P', async () => {
+    process.env.PAYMENTS_ENABLED = 'true';
+    prisma.campaignP2PPage.findFirst.mockResolvedValue({
+      id: 'page-1',
+      organizationId: orgId,
+      campaignId: 'campaign-1',
+      organization: {
+        id: orgId,
+        slug: 'impacta',
+        config: { paymentsEnabled: true },
+      },
+    });
+    prisma.campaign.findUnique.mockResolvedValue({
+      id: 'campaign-1',
+      organizationId: orgId,
+      name: 'Bosque',
+    });
+    prisma.campaignP2PPage.findUnique.mockResolvedValue({
+      id: 'page-1',
+      organizationId: orgId,
+      campaignId: 'campaign-1',
+      title: 'Reto',
+    });
+    prisma.donation.create.mockImplementation(({ data }: any) =>
+      Promise.resolve({ id: 'donation-public-fail', ...data }),
+    );
+    const fetchMock = global.fetch as jest.Mock;
+    fetchMock.mockResolvedValueOnce(jsonResponse({ message: 'down' }, 500));
+
+    await expect(
+      service.createPublicP2PDonation('reto', { amount: 5000 }),
+    ).rejects.toMatchObject({
+      status: 503,
+      response: { error: 'PAYMENTS_UNAVAILABLE' },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://api.mercadopago.com/users/me',
+    );
   });
 });

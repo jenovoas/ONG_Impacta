@@ -97,13 +97,17 @@ describe('Mercado Pago Parte 1 (e2e)', () => {
     paymentsById = new Map();
     global.fetch = jest.fn((input: any, init?: any) => {
       const url = String(input);
+      if (url === 'https://api.mercadopago.com/users/me') {
+        return Promise.resolve(
+          jsonResponse({ id: 1, tags: ['normal', 'test_user'] }),
+        );
+      }
       if (url === 'https://api.mercadopago.com/checkout/preferences') {
         preferenceCounter += 1;
         return Promise.resolve(
           jsonResponse({
             id: `pref-${preferenceCounter}`,
-            init_point:
-              'https://www.mercadopago.cl/checkout/v1/redirect?pref=real',
+            init_point: `https://www.mercadopago.cl/checkout/v1/redirect?pref=${preferenceCounter}`,
             sandbox_init_point: `https://sandbox.mercadopago.com/checkout/v1/redirect?pref=${preferenceCounter}`,
           }),
         );
@@ -180,7 +184,7 @@ describe('Mercado Pago Parte 1 (e2e)', () => {
     expect(res.body.status).toBe('PENDING');
     expect(res.body.gatewayRef).toMatch(/^local_/);
     expect(res.body.paymentUrl).toMatch(
-      /^https:\/\/sandbox\.mercadopago\.com\/checkout\/v1\/redirect/,
+      /^https:\/\/www\.mercadopago\.cl\/checkout\/v1\/redirect/,
     );
     await expectSummary(0, 0);
 
@@ -246,7 +250,7 @@ describe('Mercado Pago Parte 1 (e2e)', () => {
       .send({ amount: 15000, payerEmail: 'donante@example.com' })
       .expect(201);
     expect(created.body).toEqual({
-      paymentUrl: expect.stringContaining('sandbox.mercadopago.com'),
+      paymentUrl: expect.stringContaining('www.mercadopago.cl'),
     });
     expect(Object.keys(created.body)).toEqual(['paymentUrl']);
 
@@ -401,7 +405,7 @@ describe('Mercado Pago Parte 1 (e2e)', () => {
     expect(retry.body.id).not.toBe(first.body.id);
     expect(retry.body.status).toBe('PENDING');
     expect(retry.body.gatewayRef).not.toBe(first.body.gatewayRef);
-    expect(retry.body.paymentUrl).toContain('sandbox.mercadopago.com');
+    expect(retry.body.paymentUrl).toContain('www.mercadopago.cl');
     await expectSummary(1, 15000);
   });
 
@@ -477,7 +481,7 @@ describe('Mercado Pago Parte 1 (e2e)', () => {
       .send({ amount: 4000 })
       .expect(201);
     expect(enabledRes.body).toEqual({
-      paymentUrl: expect.stringContaining('sandbox.mercadopago.com'),
+      paymentUrl: expect.stringContaining('www.mercadopago.cl'),
     });
     expect(Object.keys(enabledRes.body)).toEqual(['paymentUrl']);
     expect(await db.donation.count()).toBe(before + 1);
