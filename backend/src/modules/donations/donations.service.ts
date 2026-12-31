@@ -130,6 +130,24 @@ export class DonationsService {
           'Los pagos en línea en Mercado Pago requieren un monto entero en CLP',
         );
       }
+      // Confirmar la cuenta vendedora ANTES de insertar la donación: si
+      // /users/me falla o no confirma test_user, se responde 503 sin dejar
+      // una fila PENDING huérfana (revisión PIN-140 Parte 2A).
+      if (this.mercadoPagoClient) {
+        try {
+          await this.mercadoPagoClient.ensureTestAccount(activation.config);
+        } catch (error: any) {
+          const code = error?.code ?? 'mercadopago_account_check_failed';
+          this.logger.warn(
+            `payment_account_check_failed code=${String(code).slice(0, 64)}`,
+          );
+          throw new ServiceUnavailableException({
+            message:
+              'No pudimos iniciar el pago en línea por un problema técnico. Intenta más tarde o contáctanos.',
+            error: 'PAYMENTS_UNAVAILABLE',
+          });
+        }
+      }
     }
 
     // Referencia local única: nunca simula un identificador de cobro real.
