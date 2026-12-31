@@ -1,11 +1,14 @@
 import DemoButton from "@/components/DemoButton";
+import { PAYMENTS_DISABLED_MESSAGE, PAYMENTS_ENABLED } from "@/lib/payments";
 
 const appUrl = "https://impacta.pinguinoseguro.cl";
 
 const modules = [
   {
     title: "Campañas y donaciones",
-    description: "Consulta campañas y donaciones registradas para tu organización. La plataforma aún no integra una pasarela de pago real.",
+    description: PAYMENTS_ENABLED
+      ? "Consulta campañas y donaciones registradas para tu organización."
+      : `Consulta campañas y donaciones registradas para tu organización. ${PAYMENTS_DISABLED_MESSAGE}`,
   },
   {
     title: "Miembros",
@@ -62,7 +65,7 @@ export default function LandingPage() {
 
       <section id="alcance" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
         <h2 className="text-2xl font-bold text-white sm:text-3xl">Alcance actual</h2>
-        <p className="mt-4 max-w-3xl leading-relaxed text-[#d0d5db]">El aislamiento por organización se aplica en las solicitudes de la API autenticadas. Los medios de pago, la gestión de suscripciones, informes exportables, mapas de misiones y clasificación UICN están fuera del alcance habilitado actualmente.</p>
+        <p className="mt-4 max-w-3xl leading-relaxed text-[#d0d5db]">El aislamiento por organización se aplica en las solicitudes de la API autenticadas. Las donaciones en línea, la gestión de suscripciones, informes exportables, mapas de misiones y clasificación UICN están fuera del alcance habilitado actualmente.</p>
         <p className="mt-4 max-w-3xl leading-relaxed text-[#d0d5db]">Esta aplicación Next.js es una referencia visual. La dirección pública de acceso y el panel operativo están en la aplicación Vite de producción.</p>
       </section>
 

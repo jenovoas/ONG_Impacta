@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import client from '../api/client';
 import { formatCLP } from '../lib/admin';
+import { PAYMENTS_DISABLED_MESSAGE } from '../lib/payments';
 import P2PPublicPage from './P2PPublicPage';
 
 vi.mock('../api/client', () => ({
@@ -59,6 +60,9 @@ describe('P2PPublicPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Reto de Camila' })).toBeInTheDocument();
     expect(client.get).toHaveBeenCalledWith('/p2p/reto-de-camila');
+    expect(screen.getByText(PAYMENTS_DISABLED_MESSAGE)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /donar|pagar/i })).not.toBeInTheDocument();
+    expect(container.querySelector('a[href*="/pay"]')).toBeNull();
     expect(screen.getByText('Fundación Impacta', { selector: 'p' })).toBeInTheDocument();
     expect(screen.getByText('Protege el bosque nativo')).toBeInTheDocument();
     expect(screen.getByText(/te invita a apoyar/i)).toBeInTheDocument();
