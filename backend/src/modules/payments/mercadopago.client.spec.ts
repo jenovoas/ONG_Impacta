@@ -405,4 +405,239 @@ describe('MercadoPagoClient', () => {
       validateMercadoPagoRedirectUrl('http://sandbox.mercadopago.com/x'),
     ).toThrow(MercadoPagoClientError);
   });
+
+  describe('preapprovals (suscripciones)', () => {
+    const preapprovalResponse = {
+      id: 292912345678901,
+      status: 'pending',
+      external_reference: 'sub-uuid-1',
+      init_point:
+        'https://www.mercadopago.cl/subscriptions/checkout?preapproval_id=292912345678901',
+      sandbox_init_point:
+        'https://sandbox.mercadopago.com/subscriptions/checkout?preapproval_id=292912345678901',
+    };
+
+    it('createPreapproval envía payload correcto con auto_recurring CLP entero', async () => {
+      const fetchMock = global.fetch as jest.Mock;
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse(testUserResponse()))
+        .mockResolvedValueOnce(jsonResponse(preapprovalResponse));
+
+      const result = await client.createPreapproval(config, {
+        reason: 'Aporte mensual a Impacta',
+        externalReference: 'sub-uuid-1',
+        payerEmail: 'donante@example.com',
+        backUrl: 'https://impacta.test/portal/suscripciones',
+        amount: 15000,
+        frequency: 1,
+      });
+
+      expect(result).toEqual({
+        id: '292912345678901',
+        status: 'pending',
+        externalReference: 'sub-uuid-1',
+        initPoint:
+          'https://www.mercadopago.cl/subscriptions/checkout?preapproval_id=292912345678901',
+        sandboxInitPoint:
+          'https://sandbox.mercadopago.com/subscriptions/checkout?preapproval_id=292912345678901',
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(fetchMock.mock.calls[0][0]).toBe(
+        'https://api.mercadopago.com/users/me',
+      );
+      const [url, init] = fetchMock.mock.calls[1];
+      expect(url).toBe('https://api.mercadopago.com/preapproval');
+      expect(init.method).toBe('POST');
+      expect(init.headers.Authorization).toBe('Bearer TEST-1234567890abcdef');
+      const body = JSON.parse(init.body);
+      expect(body).toEqual({
+        reason: 'Aporte mensual a Impacta',
+        external_reference: 'sub-uuid-1',
+        payer_email: 'donante@example.com',
+        back_url: 'https://impacta.test/portal/suscripciones',
+        auto_recurring: {
+          frequency: 1,
+          frequency_type: 'months',
+          transaction_amount: 15000,
+          currency_id: 'CLP',
+        },
+      });
+      expect(Number.isInteger(body.auto_recurring.transaction_amount)).toBe(
+        true,
+      );
+    });
+
+    it('createPreapproval rechaza frecuencia y monto inválidos sin llamar a fetch', async () => {
+      const base = {
+        reason: 'Aporte',
+        externalReference: 'sub-1',
+        payerEmail: 'donante@example.com',
+        backUrl: 'https://impacta.test/portal',
+        amount: 15000,
+        frequency: 1 as const,
+      };
+      await expect(
+        client.createPreapproval(config, { ...base, frequency: 7 as any }),
+      ).rejects.toMatchObject({ code: 'mercadopago_invalid_frequency' });
+      await expect(
+        client.createPreapproval(config, { ...base, amount: 15000.5 }),
+      ).rejects.toMatchObject({ code: 'mercadopago_invalid_amount' });
+      await expect(
+        client.createPreapproval(config, { ...base, payerEmail: '' }),
+      ).rejects.toMatchObject({ code: 'mercadopago_invalid_payer_email' });
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it('getPreapproval usa GET /preapproval/{id} y normaliza campos', async () => {
+      const fetchMock = global.fetch as jest.Mock;
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse(testUserResponse()))
+        .mockResolvedValueOnce(
+          jsonResponse({
+            ...preapprovalResponse,
+            status: 'authorized',
+          }),
+        );
+      const preapproval = await client.getPreapproval(
+        config,
+        '292912345678901',
+      );
+      expect(preapproval).toMatchObject({
+        id: '292912345678901',
+        status: 'authorized',
+        externalReference: 'sub-uuid-1',
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      const [url, init] = fetchMock.mock.calls[1];
+      expect(url).toBe(
+        'https://api.mercadopago.com/preapproval/292912345678901',
+      );
+      expect(init.method).toBe('GET');
+    });
+
+    it('getPreapproval rechaza id que no coincide con el devuelto', async () => {
+      const fetchMock = global.fetch as jest.Mock;
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse(testUserResponse()))
+        .mockResolvedValueOnce(
+          jsonResponse({ ...preapprovalResponse, id: 999 }),
+        );
+      await expect(
+        client.getPreapproval(config, '292912345678901'),
+      ).rejects.toMatchObject({ code: 'mercadopago_preapproval_id_mismatch' });
+    });
+
+    it('rechaza id de preapproval peligroso sin llamar a fetch', async () => {
+      await expect(
+        client.getPreapproval(config, '../v1/payments'),
+      ).rejects.toMatchObject({ code: 'mercadopago_invalid_preapproval_id' });
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    it('pause/reanudar/cancelar usan PUT con el status correcto', async () => {
+      const cases = [
+        ['pausePreapproval', 'paused'],
+        ['resumePreapproval', 'authorized'],
+        ['cancelPreapproval', 'cancelled'],
+      ] as const;
+
+      const fetchMock = global.fetch as jest.Mock;
+      // La primera llamada es GET /users/me (verificación de cuenta de prueba);
+      // las siguientes PUT reutilizan la caché dentro de la misma instancia.
+      fetchMock.mockResolvedValueOnce(jsonResponse(testUserResponse()));
+      for (const [, status] of cases) {
+        fetchMock.mockResolvedValueOnce(
+          jsonResponse({
+            ...preapprovalResponse,
+            status,
+          }),
+        );
+      }
+
+      for (const [method, status] of cases) {
+        const result = await (client as any)[method](config, '292912345678901');
+        expect(result.status).toBe(status);
+        const [url, init] = fetchMock.mock.calls.at(-1);
+        expect(url).toBe(
+          'https://api.mercadopago.com/preapproval/292912345678901',
+        );
+        expect(init.method).toBe('PUT');
+        expect(JSON.parse(init.body)).toEqual({ status });
+      }
+    });
+
+    it('acepta el alias ortográfico canceled (una L) como cancelled', async () => {
+      const fetchMock = global.fetch as jest.Mock;
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse(testUserResponse()))
+        .mockResolvedValueOnce(
+          jsonResponse({ ...preapprovalResponse, status: 'canceled' }),
+        );
+      const preapproval = await client.cancelPreapproval(
+        config,
+        '292912345678901',
+      );
+      expect(preapproval.status).toBe('cancelled');
+    });
+
+    it('rechaza si MP no confirma el status pedido', async () => {
+      const fetchMock = global.fetch as jest.Mock;
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse(testUserResponse()))
+        .mockResolvedValueOnce(
+          jsonResponse({ ...preapprovalResponse, status: 'paused' }),
+        );
+      await expect(
+        client.cancelPreapproval(config, '292912345678901'),
+      ).rejects.toMatchObject({
+        code: 'mercadopago_preapproval_status_mismatch',
+      });
+    });
+
+    it('convierte errores HTTP en MercadoPagoClientError sin filtrar secretos', async () => {
+      const fetchMock = global.fetch as jest.Mock;
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse(testUserResponse()))
+        .mockResolvedValueOnce(
+          jsonResponse(
+            {
+              message: 'invalid access token',
+              error: config.accessToken,
+            },
+            401,
+          ),
+        );
+      const error = await client
+        .getPreapproval(config, '292912345678901')
+        .catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(MercadoPagoClientError);
+      expect(error).toMatchObject({
+        code: 'mercadopago_http_401',
+        status: 401,
+      });
+      const serialized =
+        JSON.stringify(error) + String((error as Error).message);
+      expect(serialized).not.toContain(config.accessToken);
+      expect(serialized).not.toContain('webhook-secret-1234567890');
+    });
+
+    it('no llama a fetch para preapprovals si el token no es de prueba', async () => {
+      // APP_USR- ya se acepta como prefijo de prueba (se verifica vía
+      // /users/me); aquí se usa un prefijo no reconocido para el corte temprano.
+      await expect(
+        client.createPreapproval(
+          { ...config, accessToken: 'PROD-token-real' },
+          {
+            reason: 'Aporte',
+            externalReference: 'sub-1',
+            payerEmail: 'donante@example.com',
+            backUrl: 'https://impacta.test/portal',
+            amount: 15000,
+            frequency: 1,
+          },
+        ),
+      ).rejects.toMatchObject({ code: 'mercadopago_access_token_not_test' });
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+  });
 });

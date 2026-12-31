@@ -11,6 +11,16 @@ const MERCADOPAGO_REQUEST_TIMEOUT_MS = 10_000;
 const MERCADOPAGO_REDIRECT_HOST_RE =
   /(^|\.)(mercadopago\.(com|cl)|mercadolibre\.com)$/i;
 const PAYMENT_ID_RE = /^\d{1,32}$/;
+// Los ids de preapproval de MP son numéricos, pero se acepta un subconjunto
+// alfanumérico seguro (sin / . ? # ni espacios) para no romper con formatos
+// nuevos y evitar inyección de rutas.
+const PREAPPROVAL_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const PREAPPROVAL_STATUSES = new Set([
+  'pending',
+  'authorized',
+  'paused',
+  'cancelled',
+]);
 
 export class MercadoPagoClientError extends Error {
   readonly code: string;
@@ -68,6 +78,27 @@ function fingerprintAccessToken(accessToken: string): string {
   return createHash('sha256').update(accessToken).digest('hex');
 }
 
+/** Frecuencia de cobro recurrente en meses (mensual/trimestral/anual). */
+export type MercadoPagoPreapprovalFrequency = 1 | 3 | 12;
+
+export interface MercadoPagoPreapprovalInput {
+  reason: string;
+  externalReference: string;
+  payerEmail: string;
+  backUrl: string;
+  amount: number;
+  frequency: MercadoPagoPreapprovalFrequency;
+}
+
+export interface MercadoPagoPreapproval {
+  id: string;
+  /** Estado crudo de MP en minúsculas: pending|authorized|paused|cancelled. */
+  status: string;
+  externalReference: string | null;
+  initPoint: string | null;
+  sandboxInitPoint: string | null;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -107,6 +138,60 @@ function validatePaymentId(value: string): string {
     throw new MercadoPagoClientError('mercadopago_invalid_payment_id');
   }
   return normalized;
+}
+
+function validatePreapprovalId(value: string): string {
+  const normalized = value.trim();
+  if (!PREAPPROVAL_ID_RE.test(normalized)) {
+    throw new MercadoPagoClientError('mercadopago_invalid_preapproval_id');
+  }
+  return normalized;
+}
+
+function asOptionalUrl(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  return validateMercadoPagoRedirectUrl(value).toString();
+}
+
+function asNullableReference(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  return value.trim();
+}
+
+/**
+ * Valida el estado de un preapproval. Valores según la API v1 de Suscripciones
+ * de Mercado Pago (pending/authorized/paused/cancelled); la documentación
+ * oficial devolvió 403 al verificar, así que se conservan los valores del
+ * contrato usado por el adaptador de referencia; se acepta además la variante
+ * ortográfica 'canceled' (una L) que MP ha usado históricamente.
+ */
+function normalizePreapprovalStatus(value: unknown): string {
+  const status = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (status === 'canceled') return 'cancelled';
+  if (!PREAPPROVAL_STATUSES.has(status)) {
+    throw new MercadoPagoClientError('mercadopago_preapproval_status_invalid');
+  }
+  return status;
+}
+
+function parsePreapproval(
+  data: Record<string, unknown>,
+  expectedId?: string,
+): MercadoPagoPreapproval {
+  const id = asIdString(data.id);
+  if (!id) {
+    throw new MercadoPagoClientError('mercadopago_preapproval_missing');
+  }
+  if (expectedId !== undefined && id !== expectedId) {
+    throw new MercadoPagoClientError('mercadopago_preapproval_id_mismatch');
+  }
+  return {
+    id,
+    status: normalizePreapprovalStatus(data.status),
+    externalReference: asNullableReference(data.external_reference),
+    initPoint: asOptionalUrl(data.init_point),
+    sandboxInitPoint: asOptionalUrl(data.sandbox_init_point),
+  };
 }
 
 @Injectable()
@@ -225,9 +310,127 @@ export class MercadoPagoClient {
     };
   }
 
+  /**
+   * Crea una Suscripción (preapproval) de MP para aportes mensuales. MP crea
+   * el preapproval en estado 'pending' por defecto, por lo que no se envía
+   * `status`. La URL de autorización se devuelve tipada y validada contra los
+   * dominios reales de MP (mercadopago.com/cl, mercadolibre.com); el portal
+   * nunca ve PAN/CVV.
+   */
+  async createPreapproval(
+    config: MercadoPagoTestApiConfig,
+    input: MercadoPagoPreapprovalInput,
+  ): Promise<MercadoPagoPreapproval> {
+    if (!Number.isSafeInteger(input.amount) || input.amount < 1) {
+      throw new MercadoPagoClientError('mercadopago_invalid_amount');
+    }
+    if (![1, 3, 12].includes(input.frequency)) {
+      throw new MercadoPagoClientError('mercadopago_invalid_frequency');
+    }
+    const payerEmail =
+      typeof input.payerEmail === 'string' ? input.payerEmail.trim() : '';
+    if (!payerEmail || /\s/.test(payerEmail)) {
+      throw new MercadoPagoClientError('mercadopago_invalid_payer_email');
+    }
+    const externalReference =
+      typeof input.externalReference === 'string'
+        ? input.externalReference.trim()
+        : '';
+    if (!externalReference) {
+      throw new MercadoPagoClientError(
+        'mercadopago_external_reference_missing',
+      );
+    }
+    const backUrl =
+      typeof input.backUrl === 'string' ? input.backUrl.trim() : '';
+    if (!backUrl) {
+      throw new MercadoPagoClientError('mercadopago_back_url_missing');
+    }
+    const reason =
+      typeof input.reason === 'string' ? input.reason.trim().slice(0, 256) : '';
+
+    await this.ensureTestAccount(config);
+
+    const body: Record<string, unknown> = {
+      reason,
+      external_reference: externalReference,
+      payer_email: payerEmail,
+      back_url: backUrl,
+      auto_recurring: {
+        frequency: input.frequency,
+        frequency_type: 'months',
+        transaction_amount: input.amount,
+        currency_id: 'CLP',
+      },
+    };
+
+    const data = await this.call(config, 'POST', '/preapproval', body);
+    return parsePreapproval(data);
+  }
+
+  /** Consulta un preapproval; el id devuelto debe coincidir con el pedido. */
+  async getPreapproval(
+    config: MercadoPagoTestApiConfig,
+    preapprovalId: string,
+  ): Promise<MercadoPagoPreapproval> {
+    const normalizedId = validatePreapprovalId(preapprovalId);
+    await this.ensureTestAccount(config);
+    const data = await this.call(config, 'GET', `/preapproval/${normalizedId}`);
+    return parsePreapproval(data, normalizedId);
+  }
+
+  /** Pausa la suscripción en MP ({ status: 'paused' }). */
+  async pausePreapproval(
+    config: MercadoPagoTestApiConfig,
+    preapprovalId: string,
+  ): Promise<MercadoPagoPreapproval> {
+    return this.updatePreapprovalStatus(config, preapprovalId, 'paused');
+  }
+
+  /** Reanuda la suscripción en MP ({ status: 'authorized' }). */
+  async resumePreapproval(
+    config: MercadoPagoTestApiConfig,
+    preapprovalId: string,
+  ): Promise<MercadoPagoPreapproval> {
+    return this.updatePreapprovalStatus(config, preapprovalId, 'authorized');
+  }
+
+  /** Cancela la suscripción en MP ({ status: 'cancelled' }). */
+  async cancelPreapproval(
+    config: MercadoPagoTestApiConfig,
+    preapprovalId: string,
+  ): Promise<MercadoPagoPreapproval> {
+    return this.updatePreapprovalStatus(config, preapprovalId, 'cancelled');
+  }
+
+  private async updatePreapprovalStatus(
+    config: MercadoPagoTestApiConfig,
+    preapprovalId: string,
+    status: 'paused' | 'authorized' | 'cancelled',
+  ): Promise<MercadoPagoPreapproval> {
+    const normalizedId = validatePreapprovalId(preapprovalId);
+    await this.ensureTestAccount(config);
+    const data = await this.call(
+      config,
+      'PUT',
+      `/preapproval/${normalizedId}`,
+      {
+        status,
+      },
+    );
+    const updated = parsePreapproval(data, normalizedId);
+    // Solo se devuelve si MP confirma el estado pedido.
+    if (updated.status !== status) {
+      throw new MercadoPagoClientError(
+        'mercadopago_preapproval_status_mismatch',
+      );
+    }
+    return updated;
+  }
+
   private async call(
     config: MercadoPagoTestApiConfig,
-    method: 'GET' | 'POST',
+    method: 'GET' | 'POST' | 'PUT',
     path: string,
     body?: Record<string, unknown>,
   ): Promise<Record<string, unknown>> {
