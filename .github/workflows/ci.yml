@@ -9,6 +9,12 @@ on:
     branches: [main]
 
 jobs:
+  release-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/release.test.sh
+
   backend:
     permissions:
       contents: read
