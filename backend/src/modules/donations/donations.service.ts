@@ -6,13 +6,21 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
   Logger,
+  Optional,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { DatabaseService } from '../../database/database.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
 import { CampaignsService } from '../campaigns/campaigns.service';
 import { AuthUser } from '../../auth/decorators/current-user.decorator';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { Prisma } from '@prisma/client';
+import {
+  MercadoPagoConfigService,
+  type OrganizationPaymentsActivation,
+} from '../payments/mercadopago-config.service';
+import { MercadoPagoClient } from '../payments/mercadopago.client';
+import { signMercadoPagoReturn } from '../payments/mercadopago-signature';
 import {
   DONATIONS_WEBHOOK_SECRET_ENV,
   isValidWebhookEventId,
@@ -47,9 +55,15 @@ export class DonationsService {
   constructor(
     private readonly prisma: DatabaseService,
     private readonly campaignsService: CampaignsService,
+    @Optional() private readonly paymentsConfig?: MercadoPagoConfigService,
+    @Optional() private readonly mercadoPagoClient?: MercadoPagoClient,
   ) {}
 
   async create(orgId: string, dto: CreateDonationDto) {
+    let memberEmail: string | undefined;
+    let campaignName: string | undefined;
+    let p2pPageTitle: string | undefined;
+
     // Si se provee memberId, verificar que exista y pertenezca a la organización
     if (dto.memberId) {
       const member = await this.prisma.member.findUnique({
@@ -58,6 +72,7 @@ export class DonationsService {
       if (!member || member.organizationId !== orgId) {
         throw new NotFoundException('Member not found in this organization');
       }
+      memberEmail = member.email;
     }
 
     // Si se provee campaignId, verificar que exista
@@ -68,6 +83,7 @@ export class DonationsService {
       if (!campaign || campaign.organizationId !== orgId) {
         throw new NotFoundException('Campaign not found in this organization');
       }
+      campaignName = campaign.name;
     }
 
     // Si se provee p2pPageId, verificar que exista y esté activo
@@ -81,11 +97,42 @@ export class DonationsService {
       if (dto.campaignId && p2pPage.campaignId !== dto.campaignId) {
         throw new NotFoundException('P2P page not found in this organization');
       }
+      p2pPageTitle = p2pPage.title;
     }
 
     const sourceType = dto.sourceType || (dto.p2pPageId ? 'P2P' : 'DIRECT');
     const sourceId = dto.p2pPageId || dto.campaignId || null;
+    const currency = (dto.currency || 'CLP').toUpperCase();
 
+    let organizationName = 'Impacta+';
+    let activation: OrganizationPaymentsActivation = {
+      enabled: false,
+      reason: 'payments_not_configured',
+    };
+    if (this.paymentsConfig) {
+      const organization = await this.prisma.organization.findUnique({
+        where: { id: orgId },
+        select: { id: true, slug: true, config: true, name: true },
+      });
+      if (organization) {
+        organizationName = organization.name;
+        activation = this.paymentsConfig.resolveOrganization(organization);
+      }
+    }
+
+    if (activation.enabled) {
+      if (
+        !Number.isSafeInteger(dto.amount) ||
+        dto.amount < 1 ||
+        currency !== 'CLP'
+      ) {
+        throw new BadRequestException(
+          'Los pagos en línea en Mercado Pago requieren un monto entero en CLP',
+        );
+      }
+    }
+
+    // Referencia local única: nunca simula un identificador de cobro real.
     const donation = await this.prisma.donation.create({
       data: {
         organizationId: orgId,
@@ -93,24 +140,82 @@ export class DonationsService {
         campaignId: dto.campaignId,
         p2pPageId: dto.p2pPageId,
         amount: dto.amount,
-        currency: dto.currency || 'CLP',
+        currency,
         status: 'PENDING',
         sourceType,
         sourceId,
+        gatewayRef: `local_${randomUUID()}`,
       },
     });
 
-    const gatewayRef = `mock_ref_${Math.random().toString(36).substring(7)}`;
+    if (
+      !activation.enabled ||
+      !activation.config ||
+      !this.mercadoPagoClient ||
+      !this.paymentsConfig
+    ) {
+      return donation;
+    }
 
-    const updatedDonation = await this.prisma.donation.update({
-      where: { id: donation.id },
-      data: { gatewayRef },
+    let paymentUrl: string;
+    try {
+      const returnSignature = signMercadoPagoReturn(
+        activation.config.webhookSecret,
+        donation.id,
+      );
+      const returnUrl = `${this.paymentsConfig.getPublicApiBaseUrl()}/donations/mercadopago/return/${donation.id}/${returnSignature}`;
+      const title = p2pPageTitle
+        ? `Donación a ${p2pPageTitle}`
+        : campaignName
+          ? `Donación a ${campaignName}`
+          : `Donación a ${organizationName}`;
+
+      const preference = await this.mercadoPagoClient.createPreference(
+        activation.config,
+        {
+          externalReference: donation.id,
+          title,
+          amount: dto.amount,
+          payerEmail: dto.payerEmail || memberEmail,
+          notificationUrl: this.paymentsConfig.getWebhookUrl(),
+          backUrl: returnUrl,
+        },
+      );
+      paymentUrl = preference.paymentUrl;
+    } catch (error: any) {
+      const code = error?.code ?? 'mercadopago_preference_failed';
+      this.logger.warn(
+        `payment_preference_failed code=${String(code).slice(0, 64)}`,
+      );
+      throw new ServiceUnavailableException({
+        message:
+          'No pudimos iniciar el pago en línea por un problema técnico. Intenta más tarde o contáctanos.',
+        error: 'PAYMENTS_UNAVAILABLE',
+      });
+    }
+
+    return { ...donation, paymentUrl };
+  }
+
+  async createPublicP2PDonation(
+    slug: string,
+    dto: { amount: number; payerEmail?: string },
+  ) {
+    const page = await this.prisma.campaignP2PPage.findFirst({
+      where: { slug, status: 'ACTIVE' },
+      select: { id: true, organizationId: true, campaignId: true },
     });
-
-    return {
-      ...updatedDonation,
-      paymentUrl: `${process.env.APP_PUBLIC_URL ?? 'https://impacta.pinguinoseguro.cl'}/pay/${updatedDonation.gatewayRef}`,
-    };
+    if (!page) {
+      throw new NotFoundException('Public P2P Page not found');
+    }
+    return this.create(page.organizationId, {
+      amount: dto.amount,
+      currency: 'CLP',
+      campaignId: page.campaignId,
+      p2pPageId: page.id,
+      sourceType: 'P2P',
+      payerEmail: dto.payerEmail,
+    });
   }
 
   async findAll(orgId: string) {
@@ -140,6 +245,7 @@ export class DonationsService {
 
   async confirmDonation(
     reference: {
+      donationId?: string;
       gatewayRef?: string;
       captureId?: string;
       organizationId: string;
@@ -151,11 +257,13 @@ export class DonationsService {
       throw new BadRequestException('organizationId is required');
     }
 
-    const refWhere = reference.captureId
-      ? { captureId: reference.captureId }
-      : reference.gatewayRef
-        ? { gatewayRef: reference.gatewayRef }
-        : null;
+    const refWhere = reference.donationId
+      ? { id: reference.donationId }
+      : reference.captureId
+        ? { captureId: reference.captureId }
+        : reference.gatewayRef
+          ? { gatewayRef: reference.gatewayRef }
+          : null;
 
     if (!refWhere) {
       throw new NotFoundException('Payment reference not provided');

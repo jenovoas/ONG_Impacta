@@ -29,6 +29,7 @@ const OrganizationProfile = lazy(() => import('./pages/OrganizationProfile').the
 const PortalDonante = lazy(() => import('./pages/PortalDonante').then(({ PortalDonante }) => ({ default: PortalDonante })));
 const CampanaP2P = lazy(() => import('./pages/CampanaP2P').then(({ CampanaP2P }) => ({ default: CampanaP2P })));
 const P2PPublicPage = lazy(() => import('./pages/P2PPublicPage'));
+const DonationResultPage = lazy(() => import('./pages/DonationResultPage'));
 const queryClient = new QueryClient();
 
 // Un solo dominio usuario-facing: impacta.pinguinoseguro.cl sirve landing
@@ -104,6 +105,8 @@ function App() {
                   element={accessToken ? <PortalDonante /> : <Navigate to="/login" />}
                 />
                 <Route path="/p2p/:slug" element={<P2PPublicPage />} />
+                <Route path="/pago/resultado" element={<DonationResultPage />} />
+                <Route path="/pago/resultado/:donationId/:signature" element={<DonationResultPage />} />
                 <Route path="/normativa" element={<NormativaPublicPage />} />
 
                 <Route path="*" element={<Navigate to="/" />} />

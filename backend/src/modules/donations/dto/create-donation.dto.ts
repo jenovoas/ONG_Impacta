@@ -1,9 +1,11 @@
 import {
+  IsEmail,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
   IsUUID,
+  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -16,6 +18,12 @@ export class CreateDonationDto {
   @IsString()
   @IsOptional()
   currency?: string;
+
+  @IsString()
+  @IsEmail()
+  @IsOptional()
+  @MaxLength(254)
+  payerEmail?: string;
 
   @IsUUID()
   @IsOptional()
